@@ -47,7 +47,7 @@ android {
         minSdk = 29
         targetSdk = 37
 
-        applicationId = "willemw12.simpletask"
+        applicationId = "xiangming.simpletask.multiwidgets"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -55,7 +55,7 @@ android {
     productFlavors {
         create("cloudless") {
             dimension = "main"
-            applicationId = "willemw12.simpletask"
+            applicationId = "xiangming.simpletask.multiwidgets"
         }
     }
 
