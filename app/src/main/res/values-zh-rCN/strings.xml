@@ -2,7 +2,7 @@
 <resources>
     <string name="invalid_context">清单名称无效</string>
     <string name="invalid_project">标签名称无效</string>
-    <string name="app_label">Simpletask</string>
+    <string name="app_label">SimpleTask Slim</string>
     <string name="add_task_failed">无法添加任务</string>
     <string name="save_task">保存任务</string>
     <string name="update_task_failed">无法更新任务</string>

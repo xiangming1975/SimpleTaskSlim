@@ -2,7 +2,7 @@
 <resources>
     <string name="invalid_context">無効なリスト名</string>
     <string name="invalid_project">無効なタグ名</string>
-    <string name="app_label">シンプルタスク</string>
+    <string name="app_label">SimpleTask Slim</string>
     <string name="added_task">タスクを追加しました</string>
     <string name="add_task_failed">タスクを追加できませんでした</string>
     <string name="save_task">タスクを保存</string>

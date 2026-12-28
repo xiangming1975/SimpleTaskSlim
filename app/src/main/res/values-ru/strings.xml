@@ -2,7 +2,7 @@
 <resources>
     <string name="invalid_context">Неверное название списка</string>
     <string name="invalid_project">Неверное название метки</string>
-    <string name="app_label">Simpletask</string>
+    <string name="app_label">SimpleTask Slim</string>
     <string name="added_task">Добавлена задача</string>
     <string name="add_task_failed">Не могу добавить задачу</string>
     <string name="save_task">Сохранить задачу</string>

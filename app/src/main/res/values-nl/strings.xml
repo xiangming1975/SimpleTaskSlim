@@ -2,7 +2,7 @@
 <resources>
     <string name="invalid_context">Ongeldige lijstnaam</string>
     <string name="invalid_project">Ongeldige labelnaam</string>
-    <string name="app_label">Simpletask</string>
+    <string name="app_label">SimpleTask Slim</string>
     <string name="added_task">De taak is toegevoegd</string>
     <string name="add_task_failed">De taak kan niet worden toegevoegd</string>
     <string name="save_task">Taak opslaan</string>

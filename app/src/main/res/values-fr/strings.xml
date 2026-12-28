@@ -2,7 +2,7 @@
 <resources>
     <string name="invalid_context">Nom de liste invalide</string>
     <string name="invalid_project">Nom de balise invalide</string>
-    <string name="app_label">Simpletask</string>
+    <string name="app_label">SimpleTask Slim</string>
     <string name="added_task">Tâche ajoutée</string>
     <string name="add_task_failed">Impossible d\'ajouter la tâche</string>
     <string name="save_task">Enregistrer la tâche</string>

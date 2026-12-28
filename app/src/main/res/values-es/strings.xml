@@ -170,7 +170,7 @@ Cualquier cambio que no haya sido sincronizado se perderá después de desconect
     <!-- Spanish Help localisation -->
     <string name="help_locale">es</string>
     <string name="invalid_project">Nombre de etiqueta no válido</string>
-    <string name="app_label">Simpletask</string>
+    <string name="app_label">SimpleTask Slim</string>
     <string name="invalid_context">Nombre de lista no válido</string>
     <string name="added_task">Tarea agregada</string>
     <string name="add_task_failed">No se pudo agregar la tarea</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="invalid_context">Nome da lista inválido</string>
     <string name="invalid_project">Nome de etiqueta inválido</string>
-    <string name="app_label">Simpletask</string>
+    <string name="app_label">SimpleTask Slim</string>
     <string name="added_task">Tarefa adicionada</string>
     <string name="add_task_failed">Impossível adicionar tarefa</string>
     <string name="save_task">Guardar tarefa</string>
