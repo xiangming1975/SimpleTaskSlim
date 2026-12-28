@@ -17,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     // compileSdk { version = release(36) { minorApiLevel = 1 } }
     compileSdk = 37
-    flavorDimensions += "main"
+    flavorDimensions += listOf("main", "lua")
     namespace = "nl.mpcjanssen.simpletask"
 
     buildFeatures {
@@ -39,8 +39,8 @@ android {
     }
 
     defaultConfig {
-        versionCode = 1000400
-        versionName = "1.0.4"
+        versionCode = 2000000
+        versionName = "2.0.0"
         buildConfigField("String", "GIT_VERSION", "\"" + androidGitVersion.name() + "\"")
 
         // minSdk = 23
@@ -56,6 +56,13 @@ android {
         create("cloudless") {
             dimension = "main"
             applicationId = "xiangming.simpletask.multiwidgets"
+        }
+        create("withlua") {
+            dimension = "lua"
+        }
+        create("nolua") {
+            dimension = "lua"
+            applicationIdSuffix = ".nolua"
         }
     }
 
@@ -107,7 +114,7 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.commonmark)
     implementation(libs.hirondelle.date4j)
-    implementation(libs.luaj.jse)
+    add("withluaImplementation", libs.luaj.jse)
     implementation(libs.material)
 
     annotationProcessor(libs.androidx.room.compiler)

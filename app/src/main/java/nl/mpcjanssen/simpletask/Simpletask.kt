@@ -617,6 +617,9 @@ class Simpletask : ThemedNoActionBarActivity() {
                 }
 
                 inflater.inflate(R.menu.main, menu)
+                if (!resources.getBoolean(R.bool.has_lua)) {
+                    menu.findItem(R.id.open_lua)?.isVisible = false
+                }
 
                 populateSearch(menu)
 
@@ -915,7 +918,7 @@ class Simpletask : ThemedNoActionBarActivity() {
 
             R.id.context_archive -> archiveTasks(TodoApplication.config.showConfirmationDialogs)
             R.id.help -> showHelp()
-            R.id.open_lua -> openLuaConfig()
+            R.id.open_lua -> if (resources.getBoolean(R.bool.has_lua)) openLuaConfig()
             R.id.sync -> {
                 broadcastFileSync(TodoApplication.app.localBroadCastManager)
             }

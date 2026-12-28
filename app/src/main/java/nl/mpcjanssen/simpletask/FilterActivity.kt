@@ -135,16 +135,18 @@ class FilterActivity : ThemedNoActionBarActivity() {
         }
         pagerAdapter!!.add(sortTab)
 
-        val scriptTab = FilterScriptFragment()
-        scriptFragment = scriptTab
-        scriptTab.arguments = Bundle().apply {
-            putString(Query.INTENT_LUA_MODULE, environment)
-            putBoolean(Query.INTENT_USE_SCRIPT_FILTER, mFilter.useScript)
-            putString(Query.INTENT_SCRIPT_FILTER, mFilter.script)
-            putString(Query.INTENT_SCRIPT_TEST_TASK_FILTER, mFilter.scriptTestTask)
-            putString(TAB_TYPE, SCRIPT_TAB)
+        if (resources.getBoolean(R.bool.has_lua)) {
+            val scriptTab = FilterScriptFragment()
+            scriptFragment = scriptTab
+            scriptTab.arguments = Bundle().apply {
+                putString(Query.INTENT_LUA_MODULE, environment)
+                putBoolean(Query.INTENT_USE_SCRIPT_FILTER, mFilter.useScript)
+                putString(Query.INTENT_SCRIPT_FILTER, mFilter.script)
+                putString(Query.INTENT_SCRIPT_TEST_TASK_FILTER, mFilter.scriptTestTask)
+                putString(TAB_TYPE, SCRIPT_TAB)
+            }
+            pagerAdapter!!.add(scriptTab)
         }
-        pagerAdapter!!.add(scriptTab)
 
         pager = findViewById<ViewPager>(R.id.pager)
         pager!!.adapter = pagerAdapter
@@ -180,6 +182,9 @@ class FilterActivity : ThemedNoActionBarActivity() {
         // Inflate the menu; this adds items to the action bar if it is present.
         val inflater = menuInflater
         inflater.inflate(R.menu.filter, menu)
+        if (!resources.getBoolean(R.bool.has_lua)) {
+            menu.findItem(R.id.menu_filter_load_script)?.isVisible = false
+        }
         m_menu = menu
         return true
     }

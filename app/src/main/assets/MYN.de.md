@@ -25,7 +25,7 @@ Für jede MYN-Liste, fügen wir also eine versteckte Aufgabe hinzu, z.B.:
 Einrichten der Sortierung für MYN
 ---------------------------------
 
-![](./images/MYN_sort.png) 
+![](./images/MYN_sort.webp) 
 
 Um Aufgaben in Simpletask bis zur Wiedervorlage auszublenden ("Defer-To-Do" und "Defer-To-Review" in MYN), kann man ihnen mit `t:yyyy-mm-dd` Anfangsdaten zuweisen. 
 

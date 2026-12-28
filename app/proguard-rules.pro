@@ -1,18 +1,18 @@
-# Workaround for conflict with certain OEM-modified versions of the Android appcompat
-# support libs, especially Samsung + Android 4.2.2
-# See this thread for more info:
-#   https://code.google.com/p/android/issues/detail?can=2&start=0&num=100&q=&colspec=ID%20Type%20Status%20Owner%20Summary%20Stars&groupby=&sort=&id=78377
--keepattributes **
-# Keep all classes except the ones indicated by the patterns preceded by an exclamation mark
--keep class !android.support.v7.view.menu.**,!android.support.design.internal.NavigationMenu,!android.support.design.internal.NavigationMenuPresenter,!android.support.design.internal.NavigationSubMenu,** {*;}
-# Skip preverification
--dontpreverify
-# Specifies not to optimize the input class files
--dontoptimize
-# Specifies not to shrink the input class files
--dontshrink
-# Specifies not to warn about unresolved references and other important problems at all
--dontwarn **
-# Specifies not to print notes about potential mistakes or omissions in the configuration, such as
-# typos in class names or missing options that might be useful
--dontnote **
+# R8 configuration for release builds.
+#
+# The previous configuration disabled shrinking and optimization and kept every
+# class, which made the APK unnecessarily large. Modern AndroidX/Material/Room
+# libraries ship their own consumer rules, so only app-specific reflection
+# surfaces need to be kept here.
+
+# LuaJ executes user Lua scripts at runtime. Keep the runtime, standard
+# libraries and the Lua-to-bytecode compiler used by LuaSandbox. The unused
+# subpackages (luajc, parser, ast, script, server) are shrunk away.
+-keep class org.luaj.vm2.* { *; }
+-keep class org.luaj.vm2.lib.** { *; }
+-keep class org.luaj.vm2.compiler.** { *; }
+-dontwarn org.luaj.**
+-dontwarn javax.script.**
+
+# Keep line numbers for readable crash stack traces in release builds.
+-keepattributes SourceFile,LineNumberTable

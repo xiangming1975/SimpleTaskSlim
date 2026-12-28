@@ -23,7 +23,7 @@ Así que, para hacer las listas MYN persistentes, añada una tarea escondida par
 Configurando la ordenación para MYN
 -----------------------------------
 
-![](./images/MYN_sort.es.png)
+![](./images/MYN_sort.es.webp)
 
 Para diferir tareas en Simpletask a Diferir-Hacer o Diferir-Revisar  utilizamos la función fecha umbral. Asegurese de que en ajustes el `Diferir por fecha umbral` está marcado. Entonces puede usar la fecha umbral `t:yyyy-mm-dd` como fecha de comienzo en MYN/1MTD.
 
