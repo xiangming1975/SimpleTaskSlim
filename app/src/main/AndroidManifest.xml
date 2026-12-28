@@ -1,0 +1,430 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+LICENSE:
+
+Simpletask is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
+License as published by the Free Software Foundation, either version 2 of the License, or (at your option) any
+later version.
+
+Simpletask is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more
+details.
+
+You should have received a copy of the GNU General Public License along with Simpletask.  If not, see
+<http://www.gnu.org/licenses/>.
+
+@author Mark Janssen <mpc.janssen@gmail.com>
+@license http://www.gnu.org/licenses/gpl.html
+@copyright 2009-2012 Todo.txt contributors (http://todotxt.com)
+@copyright 2012-2013  Mark Janssen
+@copyright 2015 Vojtech Kral
+-->
+
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
+    <uses-permission android:name="com.android.launcher.permission.INSTALL_SHORTCUT" />
+
+    <supports-screens
+        android:anyDensity="true"
+        android:largeScreens="true"
+        android:normalScreens="true"
+        android:resizeable="true"
+        android:smallScreens="true"
+        android:xlargeScreens="true" />
+    <application
+        android:name=".TodoApplication"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_label"
+        android:supportsRtl="true"
+        android:theme="@style/LaunchScreen">
+        <!-- tools:ignore="UnusedAttribute" -->
+        <activity
+            android:name=".HelpScreen"
+            android:label="@string/help"
+            android:parentActivityName=".Simpletask"
+            tools:ignore="UnusedAttribute" />
+        <activity
+            android:name=".ScriptConfigScreen"
+            android:label="@string/lua_config_screen"
+            android:parentActivityName=".Simpletask"
+            tools:ignore="UnusedAttribute" />
+        <activity
+            android:name=".DebugInfoScreen"
+            android:label="@string/debug_info"
+            android:parentActivityName=".Preferences"
+            tools:ignore="UnusedAttribute" />
+        <activity
+            android:name=".HistoryScreen"
+            android:label="@string/history"
+            android:parentActivityName=".Preferences"
+            tools:ignore="UnusedAttribute" />
+        <activity
+            android:name=".Preferences"
+            android:label="@string/set_preferences"
+            android:parentActivityName=".Simpletask"
+            tools:ignore="UnusedAttribute" />
+        <activity
+            android:name=".AddTask"
+            android:exported="true"
+            android:label="@string/addtask"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            tools:ignore="UnusedAttribute">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".AddTaskBackground"
+            android:enabled="true"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="nl.mpcjanssen.simpletask.BACKGROUND_TASK" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="com.google.android.gm.action.AUTO_SEND" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <!-- For use with toasts only: android:theme="@android:style/Theme.Translucent.NoTitleBar"> -->
+        <activity
+            android:name=".AddLinkBackground"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/share_link"
+            android:theme="@style/SimpleAddLinkTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="nl.mpcjanssen.simpletask.BACKGROUND_LINK" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".AddTaskShortcut"
+            android:exported="true"
+            android:label="@string/shortcut_addtask_name">
+            <intent-filter>
+                <action android:name="android.intent.action.CREATE_SHORTCUT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".Simpletask"
+            android:exported="true"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.MULTIWINDOW_LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.START_WITH_FILTER" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.provider.calendar.action.HANDLE_CUSTOM_EVENT" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="vnd.android.cursor.item/event" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
+        </activity>
+
+        <activity
+            android:name=".FilterActivity"
+            android:exported="true"
+            android:label="@string/title_activity_filter">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- One receiver per widget size, 2x2 through 4x6 -->
+        <receiver
+            android:name=".MyAppWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label_2x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget2x3"
+            android:exported="true"
+            android:label="@string/widget_label_2x3">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_2x3" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget2x4"
+            android:exported="true"
+            android:label="@string/widget_label_2x4">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_2x4" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget2x5"
+            android:exported="true"
+            android:label="@string/widget_label_2x5">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_2x5" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget2x6"
+            android:exported="true"
+            android:label="@string/widget_label_2x6">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_2x6" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget3x2"
+            android:exported="true"
+            android:label="@string/widget_label_3x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_3x2" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget3x3"
+            android:exported="true"
+            android:label="@string/widget_label_3x3">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_3x3" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget3x4"
+            android:exported="true"
+            android:label="@string/widget_label_3x4">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_3x4" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget3x5"
+            android:exported="true"
+            android:label="@string/widget_label_3x5">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_3x5" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget3x6"
+            android:exported="true"
+            android:label="@string/widget_label_3x6">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_3x6" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget4x2"
+            android:exported="true"
+            android:label="@string/widget_label_4x2">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_4x2" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget4x3"
+            android:exported="true"
+            android:label="@string/widget_label_4x3">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_4x3" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget4x4"
+            android:exported="true"
+            android:label="@string/widget_label_4x4">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_4x4" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget4x5"
+            android:exported="true"
+            android:label="@string/widget_label_4x5">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_4x5" />
+        </receiver>
+
+        <receiver
+            android:name=".Widget4x6"
+            android:exported="true"
+            android:label="@string/widget_label_4x6">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="nl.mpcjanssen.simpletask.ADD_TASK_FROM_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/appwidget_info_4x6" />
+        </receiver>
+
+        <service
+            android:name=".AppWidgetService"
+            android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <service android:name=".MarkTaskDone" />
+
+        <receiver android:name="nl.mpcjanssen.simpletask.AlarmReceiver" />
+
+        <uses-library
+            android:name="com.sec.android.app.multiwindow"
+            android:required="false" />
+
+        <meta-data
+            android:name="com.sec.android.support.multiwindow"
+            android:value="true" />
+        <meta-data
+            android:name="com.sec.android.multiwindow.DEFAULT_SIZE_W"
+            android:resource="@dimen/app_defaultsize_w" />
+        <meta-data
+            android:name="com.sec.android.multiwindow.DEFAULT_SIZE_H"
+            android:resource="@dimen/app_defaultsize_h" />
+        <meta-data
+            android:name="com.sec.android.multiwindow.MINIMUM_SIZE_W"
+            android:resource="@dimen/app_minimumsize_w" />
+        <meta-data
+            android:name="com.sec.android.multiwindow.MINIMUM_SIZE_H"
+            android:resource="@dimen/app_minimumsize_h" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
+    </application>
+</manifest>
