@@ -83,8 +83,6 @@ class Config(app: TodoApplication) : Preferences(app) {
 
     val showTodoPath by BooleanPreference(R.string.show_todo_path, false)
 
-    val backClearsFilter by BooleanPreference(R.string.back_clears_filter, false)
-
     val sortCaseSensitive by BooleanPreference(R.string.ui_sort_case_sensitive, true)
 
     private val _windowsEOL by BooleanPreference(R.string.line_breaks_pref_key, false)
@@ -165,8 +163,6 @@ class Config(app: TodoApplication) : Preferences(app) {
 
     val hasExtendedTaskView by BooleanPreference(R.string.taskview_extended_pref_key, true)
 
-    val showCompleteCheckbox by BooleanPreference(R.string.ui_complete_checkbox, true)
-
     val showConfirmationDialogs by BooleanPreference(R.string.ui_show_confirmation_dialogs, true)
 
     val defaultSorts: Array<String>
@@ -236,7 +232,6 @@ class Config(app: TodoApplication) : Preferences(app) {
             }
         }
     var changesPending by BooleanPreference(R.string.changes_pending, false)
-    var forceEnglish by BooleanPreference(R.string.force_english, false)
     var useUUIDs by BooleanPreference(R.string.use_uuids, false)
 
     fun legacyQueryStoreJson(): String {

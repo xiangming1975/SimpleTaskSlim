@@ -259,8 +259,6 @@
     <string name="filter_tab_header_prio">Прио</string>
     <string name="widget_extended_pref_title">Прикажи траку са датумом</string>
     <string name="color_due_pref_summary">Датуми крајњег рока и окидања</string>
-    <string name="show_complete_checkbox_title">Прикажи штиклирање за завршавање задатака</string>
-    <string name="show_complete_checkbox_summary">Приказује кутију за штиклирање испред задатака за завршавање или уклањање завршетка задатка.</string>
     <string name="sort_case_sensitive_title">Разликуј мала и велика слова код сортирања</string>
     <string name="sort_case_sensitive_summary">Прати да ли су слова мала или велика код сортирања спискова, ознака и сачуваних филтера.</string>
     <string name="use_create_as_threshold_title">Датум прављења је датум окидања</string>
@@ -338,15 +336,12 @@
     <string name="calendar_disp_name">Simpletask подсетници</string>
     <string name="calendar_exists_warning">Упозорење: календар са истим именом већ постоји, преписујем…</string>
     <string name="share_history">Погледај и подели интерну todo.txt базу историјата измена за опоравак.</string>
-    <string name="back_clears_filter_title">Дугме \"Назад\" чисти филтере</string>
-    <string name="back_clears_filter_summary">Дугме за назад чисти филтер пре изласка из апликације.</string>
     <string name="lua_config_import_export">Увези/извези Луа конфигурацију</string>
     <string name="invalid_certificate_msg">Сертификат са сервера није исправан. Да ли желите да наставите\?</string>
     <string name="invalid_certificate_title">Неисправан сертификат.</string>
     <string name="no_tasks_to_archive">Нема задатак за архивирање.</string>
     <string name="use_list_and_tags_icons_title">Користи иконице</string>
     <string name="use_list_and_tags_icons_summary">Користи иконице за промену листе задатака и ознаке. Искључи да би користио todo.txt @ и + знаке.</string>
-    <string name="force_english_title">Форсирај енглески</string>
     <string name="idle_before_safe_title">Време пре снимања</string>
     <string name="idle_before_safe_summary">Време мировања потребно да прође пре него што се промене сачувају (у секундама)</string>
     <string name="link_added">Веза додата у Simpletask</string>

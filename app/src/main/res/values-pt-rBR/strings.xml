@@ -181,8 +181,6 @@
     <string name="split_actionbar_pref_summary">Usar barra dividida para que os menus fiquem no inferior da tela. Para exibir mais na lista de tarefas desabilite isto.</string>
     <string name="show_edittext_hint_title">Exibir dicas</string>
     <string name="show_edittext_hint_summary">Exibir dicas na adição de tarefas.</string>
-    <string name="show_complete_checkbox_title">Exibir caixas de conclusão</string>
-    <string name="show_complete_checkbox_summary">Exibir caixa diante das tarefas para (des)completá-las.</string>
     <string name="show_confirmation_dialogs_title">Diálogos de confirmação</string>
     <string name="show_confirmation_dialogs_summary">Perguntar antes de arquivar ou apagar tarefas</string>
     <string name="show_todo_path_title">Mostrar onde o arquivo \"TODO\" é armazenado</string>
@@ -338,8 +336,6 @@
     <string name="task_action">Ação</string>
     <string name="name">Nome</string>
     <string name="date">Data</string>
-    <string name="back_clears_filter_title">\"Voltar\" limpa o filtro</string>
-    <string name="back_clears_filter_summary">O botão voltar limpa o filtro ao sair do aplicativo.</string>
     <string name="experimental_title">Experimental</string>
     <string name="experimental_summary">Habilitar funções experimentais</string>
     <string name="keep_selection_title">Manter seleção</string>
@@ -358,5 +354,4 @@
     <string name="invalid_certificate_msg">Certificado de servidor é inválido. Quer continuar\?</string>
     <string name="invalid_certificate_title">Certificado inválido.</string>
     <string name="no_tasks_to_archive">Sem tarefas para arquivar.</string>
-    <string name="force_english_title">Forçar o uso do inglês</string>
-</resources>
+    </resources>

@@ -198,9 +198,6 @@
 
     <string name="show_edittext_hint_summary">Tippek megjelenítése feladatok beírásakor. Kapcsold ki, ha zavar.</string>
 
-    <string name="show_complete_checkbox_title">Jelölőnégyzetek mutatása</string>
-    <string name="show_complete_checkbox_summary">Jelölőnégyzetek megjelenítése a feladatok előtt, hogy késznek/befejezetlennek jelölhesd őket.</string>
-
     <string name="show_confirmation_dialogs_title">Megerősítés kérése</string>
     <string name="show_confirmation_dialogs_summary">Kérdezzen, mielőtt archiválod vagy törlöd a feladatokat</string>
 
@@ -389,8 +386,6 @@
 
     <string name="name">Név</string>
     <string name="date">Dátum</string>
-    <string name="back_clears_filter_title">A vissza gomb kikapcsolja a szűrést</string>
-    <string name="back_clears_filter_summary">A vissza nyíl törli a szűrést, mielőtt kilépne az alkalmazásból.</string>
     <string name="experimental_title">Kísérleti</string>
     <string name="experimental_summary">Kísérleti funkciók engedélyezése</string>
 

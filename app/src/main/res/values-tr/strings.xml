@@ -180,8 +180,6 @@
     <string name="split_actionbar_pref_summary">Menü butonlarını ekranın alt kısmına konumlandıran bölünmüş eylem çubuğu kullan. Görev listesinin daha fazlasını göstermek için bunu kapatın.</string>
     <string name="show_edittext_hint_title">İpuçlarını göster</string>
     <string name="show_edittext_hint_summary">Görev eklerken ipuçlarını göster.</string>
-    <string name="show_complete_checkbox_title">Tamamlama onay kutularını göster</string>
-    <string name="show_complete_checkbox_summary">Görevleri tamamlamak veya tamamlamamak için görevlerin önünde onay kutusu göster.</string>
     <string name="show_confirmation_dialogs_title">Onaylama iletişim kutuları</string>
     <string name="show_confirmation_dialogs_summary">Görevleri arşivlemeden veya silmeden önce sor</string>
     <string name="show_todo_path_title">Yapılacaklar dosyasının nerede saklandığını göster</string>
@@ -341,8 +339,6 @@
     <string name="task_action">Eylem</string>
     <string name="name">İsim</string>
     <string name="date">Tarih</string>
-    <string name="back_clears_filter_title">\"Geri\" filtreyi temizler</string>
-    <string name="back_clears_filter_summary">Geri düğmesi uygulamadan çıkmadan önce filtreyi temizler.</string>
     <string name="experimental_title">Deneysel</string>
     <string name="experimental_summary">Deneysel özellikleri etkinleştir</string>
     <string name="keep_selection_title">Seçimi koru</string>
@@ -361,7 +357,6 @@
     <string name="invalid_certificate_msg">Sunucu sertifikası geçersiz. Devam etmek istiyor musunuz\?</string>
     <string name="invalid_certificate_title">Geçersiz sertifika.</string>
     <string name="no_tasks_to_archive">Arşivlenecek görev yok.</string>
-    <string name="force_english_title">İngilizceyi zorla</string>
     <string name="share_link">Linki paylaş</string>
     <string name="pref_key__set_encryption_password">pref_key__set_encryption_password</string>
     <string name="password_summary">%s</string>

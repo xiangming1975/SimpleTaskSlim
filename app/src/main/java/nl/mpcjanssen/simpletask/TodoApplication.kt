@@ -72,12 +72,6 @@ class TodoApplication : Application() {
             this, AppDatabase::class.java, DB_FILE
         ).fallbackToDestructiveMigration().build()
 
-        if (config.forceEnglish) {
-            val conf = resources.configuration
-            conf.locale = Locale.ENGLISH
-            resources.updateConfiguration(conf, resources.displayMetrics)
-        }
-
         localBroadCastManager = LocalBroadcastManager.getInstance(this)
 
         setupUncaughtExceptionHandler()

@@ -155,7 +155,6 @@
     <string name="show_empty_lists_summary">Показувати заголовок навіть якщо всі завдання під ним приховані.</string>
     <string name="split_actionbar_pref_title">Використовувати розділений рядок дій</string>
     <string name="cancel_changes">Зміни були втрачені.</string>
-    <string name="show_complete_checkbox_summary">Показувати прапорець зміни стану виконання завдання.</string>
     <string name="sort_case_sensitive_summary">Зважати на регістр під час сортування списків, міток та збережених фільтрів.</string>
     <string name="show_calendarview_title">Використовувати календар для введення дати</string>
     <string name="todotxt_terms_title">Використовувати терміни todo.txt</string>
@@ -195,8 +194,6 @@
     <string name="lua_error">Помилка Lua</string>
     <string name="invalid_certificate_msg">Недійсний сертифікат сервера. Продовжити\?</string>
     <string name="share_history">Перегляд і надсилання історії внутрішньої бази даних todo.txt для відновлення.</string>
-    <string name="back_clears_filter_title">«Назад» очищує фільтр</string>
-    <string name="back_clears_filter_summary">Кнопка «Назад» очищує фільтр перед виходом із застосунку.</string>
     <string name="calendar_exists_warning">Увага: Календар з такою назвою вже існує, перезаписування…</string>
     <string name="calendar_write_error">Помилка: не вдалося записати календар</string>
     <string name="click_to_copy">Натисніть, щоб скопіювати до буфера обміну.</string>
@@ -243,7 +240,6 @@
     <string name="split_actionbar_pref_summary">Використовуйте розділену панель дій, розміщуючи кнопки меню внизу екрана. Вимкніть цей параметр, щоб показати більше списків завдань.</string>
     <string name="show_edittext_hint_title">Показати підказки</string>
     <string name="show_edittext_hint_summary">Показувати підказки під час додавання завдань.</string>
-    <string name="show_complete_checkbox_title">Показати прапорці завершення</string>
     <string name="show_confirmation_dialogs_title">Діалогові вікна підтвердження</string>
     <string name="show_confirmation_dialogs_summary">Запит перед архівуванням або видаленням завдань</string>
     <string name="show_todo_path_title">Показати, де зберігається файл todo</string>
@@ -290,7 +286,6 @@
     <string name="link_added">Посилання додано до Simpletask</string>
     <string name="idle_before_safe_summary">Час простою, після якого зберігатимуться зміни (у секундах)</string>
     <string name="no_tasks_to_archive">Немає завдань для архівування.</string>
-    <string name="force_english_title">Англійська примусово</string>
     <string name="use_list_and_tags_icons_title">Використовувати піктограм</string>
     <string name="invalid_certificate_title">Недійсний сертифікат.</string>
     <string name="saved_filters_exported">Експортовані фільтри</string>

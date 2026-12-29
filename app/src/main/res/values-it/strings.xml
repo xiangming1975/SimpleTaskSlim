@@ -153,8 +153,6 @@ You should have received a copy of the GNU General Public License along with Tod
          Deseleziona per ottenere maggiore spazio nella schermata. </string>
     <string name="show_edittext_hint_title">Mostra suggerimenti</string>
     <string name="show_edittext_hint_summary">Mostra i suggerimenti nelle caselle di testo.</string>
-    <string name="show_complete_checkbox_title">Checkbox per completati</string>
-    <string name="show_complete_checkbox_summary">Mostra una checkbox davanti ai Task per permettere di selezionarne o meno il completamento.</string>
     <string name="show_confirmation_dialogs_title">Conferma azioni</string>
     <string name="show_confirmation_dialogs_summary">Mostra un dialogo di conferma prima di eseguire azioni non annullabili o che possono causare perdite di dati.
         Deselezionare a proprio rischio e pericolo se si trovano i dialoghi noiosi.</string>

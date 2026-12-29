@@ -171,8 +171,6 @@ You should have received a copy of the GNU General Public License along with Tod
         Aby uzyskać więcej powierzchni ekranu wyłącz daną opcję. </string>
     <string name="show_edittext_hint_title">Pokaż wskazówki</string>
     <string name="show_edittext_hint_summary">Pokaż wskazówki edycyjne w polu tekstowym.</string>
-    <string name="show_complete_checkbox_title">Pokaż pole wyboru \"Ukończone\"</string>
-    <string name="show_complete_checkbox_summary">Pokaż pole wyboru ukończenia przed zadaniami.</string>
     <string name="show_confirmation_dialogs_title">Pokaż okna potwierdzające</string>
     <string name="show_confirmation_dialogs_summary">Pokaż okno potwierdzające przed wykonaniem nieodwracalnych akcji lub akcji, które mogą prowadzić do utraty danych. Odznacz do ustawienie, jeżeli będzie je Ciebie irytowało. Zostałeś chociaż ostrzeżony.</string>
     <string name="show_todo_path_title">Pokaż ścieżkę do pliku todo</string>
@@ -357,5 +355,4 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="saved_filters_exported"/>
     <string name="saved_filters_imported"/>
     <string name="taskview_extended_pref_title">Pokaż daty w osobnym wierszu</string>
-    <string name="force_english_title">Wymuś angielski</string>
-</resources>
+    </resources>

@@ -149,9 +149,6 @@
     <string name="show_edittext_hint_title">힌트 표시</string>
     <string name="show_edittext_hint_summary">일정 편집 방법의 예시를 표시. 거슬리면 이 설정을 해제하세요.</string>
 
-    <string name="show_complete_checkbox_title">완료 체크박스 표시</string>
-    <string name="show_complete_checkbox_summary">일정을 완료 혹은 되돌릴 수 있는 체크박스들을 일정 앞에 표시</string>
-
     <string name="show_confirmation_dialogs_title">확인 상자 표시</string>
     <string name="show_confirmation_dialogs_summary">되돌릴 수 없는 작업을 하거나 작업 내용을 잃을 수 있는 경우 확인 상자 표시. 거슬리면 이 설정을 해제하세요. 충분히 안내했습니다.</string>
 

@@ -89,12 +89,6 @@ class TaskAdapter(
         val taskThreshold = binding.taskthreshold
         val taskDragArea = binding.taskdragarea
 
-        if (TodoApplication.config.showCompleteCheckbox) {
-            binding.checkBox.visibility = View.VISIBLE
-        } else {
-            binding.checkBox.visibility = View.GONE
-        }
-
         if (!TodoApplication.config.hasExtendedTaskView) {
             binding.datebar.visibility = View.GONE
         }

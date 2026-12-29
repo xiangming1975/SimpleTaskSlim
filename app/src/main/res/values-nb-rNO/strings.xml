@@ -132,7 +132,6 @@
     <string name="show_empty_lists_summary">Vis hode selv om alle gjøremål under det er skjult.</string>
     <string name="split_actionbar_pref_title">Vis delt handlingsfelt</string>
     <string name="show_edittext_hint_title">Vis hint</string>
-    <string name="show_complete_checkbox_title">Vis avkryssningsbokser for fullføring</string>
     <string name="show_confirmation_dialogs_title">Bekreftelsesdialoger</string>
     <string name="show_fast_scroll_title">Rask rulling</string>
     <string name="show_fast_scroll_summary">Bruk rask rulling hvis gjøremålslisten blir lenger</string>
@@ -316,7 +315,6 @@
     <string name="color_due_pref_summary">Frist og terskeldatoer</string>
     <string name="show_hidden_summary">Vis skjulte (h:1)-oppgaver slik at du kan redigere dem. Etter å ha redigert, fravelg denne innstillingen igjen.</string>
     <string name="split_actionbar_pref_summary">Bruk et delt handlingsfelt, noe som plasserer menyknapper på bunnen av skjermen. Skru dette av for å vise mer av oppgavelisten.</string>
-    <string name="show_complete_checkbox_summary">Vis avkryssningsboks foran oppgaver for å fullføre eller gjenoppta dem.</string>
     <string name="show_confirmation_dialogs_summary">Spør før arkivering eller sletting av oppgaver</string>
     <string name="show_todo_path_title">Vis hvor TODO-fil lagres</string>
     <string name="show_todo_path_summary">Mapper forkortes til første bokstav</string>
@@ -336,8 +334,6 @@
     <string name="by_lua">Lua-skript</string>
     <string name="calendar_exists_warning">Advarsel: En kalender med samme navn finnes allerede, overskriver…</string>
     <string name="share_history">Vis og del den interne todo.txt-historikkdatabasen for gjenoppretting.</string>
-    <string name="back_clears_filter_title">\"Tilbake\" tømmer filter</string>
-    <string name="back_clears_filter_summary">\"Tilbake\"-knappen tømmer filteret før avslutning av programmet.</string>
     <string name="use_uuid_title">Tildel hver oppgave en UUID</string>
     <string name="nav_drawer_hint">Lagre nåværende filter
 \nved bruk av \"Lagre\"-knappen</string>
@@ -346,7 +342,6 @@
     <string name="use_list_and_tags_icons_title">Bruk ikoner</string>
     <string name="use_list_and_tags_icons_summary">Bruk ikoner for å endre gjøremålenes liste og etiketter. Skru av for å bruke todo.txt @ og + begrepene.</string>
     <string name="no_tasks_to_archive">Ingen gjøremål å arkivere.</string>
-    <string name="force_english_title">Påtving engelsk tittel</string>
     <string name="idle_before_safe_title">Tid før lagring</string>
     <string name="idle_before_safe_summary">Uvirksom tid før endriger lagres (i sekunder)</string>
     <string name="link_added">Lenke lagt til i Simpletask</string>

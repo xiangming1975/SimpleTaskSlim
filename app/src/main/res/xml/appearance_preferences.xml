@@ -20,10 +20,6 @@
         android:defaultValue="false"
         android:key="@string/custom_font_size"
         android:title="@string/font_size_delta_pref_title" />
-    <CheckBoxPreference
-        android:defaultValue="false"
-        android:key="@string/force_english"
-        android:title="@string/force_english_title" />
     <com.robobunny.SeekBarPreference xmlns:robobunny="http://robobunny.com"
         android:defaultValue="14"
         android:dependency="@string/custom_font_size"
@@ -33,11 +29,6 @@
         robobunny:min="12"
         robobunny:unitsLeft=""
         robobunny:unitsRight="sp" />
-    <CheckBoxPreference
-        android:defaultValue="true"
-        android:key="@string/ui_complete_checkbox"
-        android:summary="@string/show_complete_checkbox_summary"
-        android:title="@string/show_complete_checkbox_title" />
     <CheckBoxPreference
         android:defaultValue="true"
         android:key="@string/taskview_extended_pref_key"

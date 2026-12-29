@@ -133,7 +133,6 @@
     <string name="show_empty_lists_title">Zobrazit prázdná záhlaví</string>
     <string name="show_edittext_hint_title">Našeptávat</string>
     <string name="show_edittext_hint_summary">Při přidávání úkolu našeptávat.</string>
-    <string name="show_complete_checkbox_title">Zobrazovat zaškrtávací kolonky dokončení</string>
     <string name="show_confirmation_dialogs_title">Potvrzovací dialogy</string>
     <string name="show_todo_path_title">Zobrazit kde je uložen soubor todo</string>
     <string name="show_fast_scroll_title">Rychlé posouvání</string>
@@ -315,7 +314,6 @@
     <string name="show_empty_lists_summary">Zobrazit hlavičku i když jsou všechny úkoly pod ní skryté.</string>
     <string name="split_actionbar_pref_title">Použít pruh rozdělení akce</string>
     <string name="split_actionbar_pref_summary">Použít pruh rozdělení akce, kdy jsou tlačítka nabídky umístěna na spodní část obrazovky. Pro zobrazení více ze seznamu úkolů toto vypněte.</string>
-    <string name="show_complete_checkbox_summary">Zobrazit před úkoly zaškrtávací kolonku pro označení jejich dokončování či odvolání dokončení.</string>
     <string name="show_fast_scroll_summary">V delších seznamech úkolů posouvat rychleji</string>
     <string name="sort_case_sensitive_summary">Všímat si velikosti písmen při řazení seznamů, štítků a uložených filtrů.</string>
     <string name="use_create_as_threshold_title">Vytvoření je hraniční datum</string>
@@ -339,12 +337,9 @@
     <string name="calendar_sync_desc_thre">Připomínka hraničního data, automaticky vytvořená Simpletask</string>
     <string name="share_history">Zobrazit a sdílet vnitřní databáze historie todo.txt pro účely obnovy.</string>
     <string name="help_locale">cs</string>
-    <string name="back_clears_filter_title">„Zpět“ vyčistí filtr</string>
-    <string name="back_clears_filter_summary">Tlačítko zpět před ukončením aplikace vyčistí filtr.</string>
     <string name="invalid_certificate_msg">Certifikát serveru není platný. Chcete pokračovat i tak?</string>
     <string name="invalid_certificate_title">Neplatný certifikát.</string>
     <string name="use_list_and_tags_icons_title">Použít ikony</string>
     <string name="use_list_and_tags_icons_summary">Používat pro změnu seznamu úkolu a štítku ikony. Vypnout používání pojmů z todo.txt: @ a +.</string>
     <string name="no_tasks_to_archive">Žádné úkoly k archivaci.</string>
-    <string name="force_english_title">Vynutit angličtinu</string>
-</resources>
+    </resources>

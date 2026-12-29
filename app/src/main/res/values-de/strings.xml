@@ -155,8 +155,6 @@ You should have received a copy of the GNU General Public License along with Tod
 \nDeaktiviere diese Option, um mehr von der Aufgabenliste anzuzeigen.</string>
     <string name="show_edittext_hint_title">Zeige Hinweise</string>
     <string name="show_edittext_hint_summary">Zeige Hinweise beim Hinzufügen von Aufgaben.</string>
-    <string name="show_complete_checkbox_title">Zeige \"Fertig\"-Kontrollkästchen</string>
-    <string name="show_complete_checkbox_summary">Zeige Kontrollkästchen vor jeder Aufgabe, um sie als fertig oder nicht fertig zu markieren.</string>
     <string name="show_confirmation_dialogs_title">Zeige Bestätigungsdialoge</string>
     <string name="show_confirmation_dialogs_summary">Zeige einen Bestätigungsdialog vor dem Archivieren oder Löschen von Aufgaben</string>
     <string name="show_calendarview_title">Nutze Kalender für Datumseingabe</string>
@@ -319,8 +317,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="local_file_root_summary">%s</string>
     <string name="local_file_root_title">root:// Verzeichnis</string>
     <string name="all">alle</string>
-    <string name="back_clears_filter_summary">Erste Betätigung der Zurück-Schaltfläche löscht den Filter; die zweite Betätigung schließt die App.</string>
-    <string name="back_clears_filter_title">Zurück-Schaltfläche löscht den Filter</string>
     <string name="debug_info">Informationen zur Fehlerbehebung</string>
     <string name="experimental_summary">Experimentelle Funktionen aktivieren</string>
     <string name="experimental_title">Experimentell</string>
@@ -388,5 +384,4 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="use_list_and_tags_icons_title">Symbole verwenden</string>
     <string name="use_list_and_tags_icons_summary">Verwenden Sie Symbole, um die Liste und das Tag der Aufgabe zu ändern. Deaktivieren Sie die Verwendung der todo.txt-Begriffe @ und +.</string>
     <string name="no_tasks_to_archive">Keine Aufgaben zu archivieren.</string>
-    <string name="force_english_title">Englisch erzwingen</string>
-</resources>
+    </resources>

@@ -371,12 +371,7 @@ class Simpletask : ThemedNoActionBarActivity() {
         }, Mode.SELECTION to {
             closeSelectionMode()
         }, Mode.MAIN to {
-            if (!TodoApplication.config.backClearsFilter || !TodoApplication.config.mainQuery.hasFilter()) {
-                super.onBackPressed()
-            } else {
-                clearFilter()
-                uiHandler.forEvent(Event.CLEAR_FILTER)
-            }
+            super.onBackPressed()
         }))
     }
 

@@ -220,8 +220,6 @@
     <string name="show_hidden_title">Показывать скрытые задачи</string>
     <string name="show_hidden_summary">Показать скрытые (h:1) задачи, чтобы отредактировать их. После редактирования, отключите эту опцию.</string>
     <string name="split_actionbar_pref_title">Использовать разделение панели действий</string>
-    <string name="show_complete_checkbox_title">Показать флажки завершения</string>
-    <string name="show_complete_checkbox_summary">Показывать флажки перед задачами для выполнения и отмены.</string>
     <string name="show_confirmation_dialogs_title">Диалоговые окна подтверждения</string>
     <string name="show_confirmation_dialogs_summary">Запрос перед архивированием или удалением задач</string>
     <string name="show_todo_path_title">Показать путь к todo файлу</string>
@@ -325,8 +323,6 @@ http://goo.gl/X1C55P
     <string name="share_history">Просмотр и передача внутренней базы истории todo.txt для восстановления.</string>
     <string name="share_history_title">История задач</string>
     <string name="hello_world">Здравствуй, мир!</string>
-    <string name="back_clears_filter_title">\"Назад\" сбрасывает фильтры</string>
-    <string name="back_clears_filter_summary">Кнопка \"Назад\" очистит фильтры перед выходом.</string>
     <string name="cancel_changes">Изменения будут потеряны.</string>
     <string name="use_list_and_tags_icons_title">Используйте иконки</string>
     <string name="dates_one_week">одна неделя</string>

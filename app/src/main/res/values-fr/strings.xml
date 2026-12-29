@@ -182,8 +182,6 @@ Décochez cette option pour définir les nouvelles dates par rapport à aujourd\
     <string name="split_actionbar_pref_summary">Utilisez une barre d\'action divisée, en plaçant les boutons de menu au bas de l\'écran. Désactivez cette option pour afficher une plus grande partie de la liste des tâches.</string>
     <string name="show_edittext_hint_title">Montrer les conseils</string>
     <string name="show_edittext_hint_summary">Montrer les conseils lors de l\'ajout de tâches.</string>
-    <string name="show_complete_checkbox_title">Afficher les cases à cocher</string>
-    <string name="show_complete_checkbox_summary">Afficher les cases à cocher en face des tâches pour les compléter ou les annuler.</string>
     <string name="show_confirmation_dialogs_title">Boîtes de dialogue de confirmation</string>
     <string name="show_confirmation_dialogs_summary">Demander confirmation avant d\'archiver ou de supprimer des tâches</string>
     <string name="show_todo_path_title">Afficher le chemin du fichier de tâches</string>
@@ -333,8 +331,6 @@ Décochez cette option pour définir les nouvelles dates par rapport à aujourd\
     <string name="task_action">Action</string>
     <string name="name">Nom</string>
     <string name="date">Date</string>
-    <string name="back_clears_filter_title">Le bouton retour efface les filtres</string>
-    <string name="back_clears_filter_summary">Le bouton retour efface les filtres avant de quitter l\'application.</string>
     <string name="experimental_title">Expérimental</string>
     <string name="experimental_summary">Activer les fonctionnalités expérimentales</string>
     <string name="keep_selection_title">Conserver la sélection</string>
@@ -361,7 +357,6 @@ Décochez cette option pour définir les nouvelles dates par rapport à aujourd\
     <string name="use_list_and_tags_icons_title">Utiliser les icônes</string>
     <string name="use_list_and_tags_icons_summary">Utiliser des icônes pour modifier la liste et l\'étiquette de la tâche. Désactiver pour utiliser les termes todo.txt @ et +.</string>
     <string name="no_tasks_to_archive">Aucune tâche à archiver.</string>
-    <string name="force_english_title">Forcer l\'usage de l\'anglais</string>
     <string name="link_added">Lien ajouté à Simpletask</string>
     <string name="share_link">Lien de partage</string>
     <string name="share_link_failed">Impossible d\'ajouter un lien vide.</string>

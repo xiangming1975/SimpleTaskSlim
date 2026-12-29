@@ -209,8 +209,6 @@
     <string name="split_actionbar_pref_summary">Použiť pás rozdelenia akcie, kedy sú tlačidlá ponuky umiestnené v spodnej časti obrazovky. Pre zobrazenie viac zo zoznamu úloh túto voľbu vypnite.</string>
     <string name="show_edittext_hint_title">Našepkávať</string>
     <string name="show_edittext_hint_summary">Pri pridávaní úlohy našepkávať.</string>
-    <string name="show_complete_checkbox_title">Zobrazovať zašrktávacie políčka dokončenia</string>
-    <string name="show_complete_checkbox_summary">Zobraziť pred úlohami zaškrtávacie políčko pre označenie alebo odvolanie ich dokončenia.</string>
     <string name="show_confirmation_dialogs_title">Potvrdzovacie dialógové okná</string>
     <string name="show_confirmation_dialogs_summary">Vyžadovať potvrdenie pred archiváciou alebo odstránením úlohy</string>
     <string name="show_todo_path_title">Zobraziť, kde je uložený súbor todo</string>
@@ -324,8 +322,6 @@
     <string name="hello_world">Ahoj svet!</string>
     <string name="help_locale">sk</string>
     <string name="task_action">Akcia</string>
-    <string name="back_clears_filter_title">„Späť“ vyčistí filter</string>
-    <string name="back_clears_filter_summary">Tlačidlo Späť pred ukončením aplikácie vyčistí filter.</string>
     <string name="experimental_title">Experimentálne</string>
     <string name="experimental_summary">Zapnúť experimentálne funkcie</string>
     <string name="keep_selection_title">Ponechať výber</string>
@@ -346,7 +342,6 @@
     <string name="no_tasks_to_archive">Žiadne úlohy na archiváciu.</string>
     <string name="use_list_and_tags_icons_title">Použiť ikony</string>
     <string name="use_list_and_tags_icons_summary">Používať pre zmenu zoznamu úloh a štítkov ikony. Vypnúť používanie pojmov z todo.txt: @ a +.</string>
-    <string name="force_english_title">Vynútiť angličtinu</string>
     <string name="idle_before_safe_title">Čas do uloženia</string>
     <string name="idle_before_safe_summary">Čas neaktivity (v sekundách), po uplynutí ktorého sa zapíšu zmeny</string>
     <string name="link_added">Odkaz pridaný do Simpletask</string>
