@@ -17,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 android {
     // compileSdk { version = release(36) { minorApiLevel = 1 } }
     compileSdk = 37
-    flavorDimensions += listOf("main", "lua")
+    flavorDimensions += listOf("main", "icon")
     namespace = "nl.mpcjanssen.simpletask"
 
     buildFeatures {
@@ -57,12 +57,11 @@ android {
             dimension = "main"
             applicationId = "xiangming.simpletask.multiwidgets"
         }
-        create("withlua") {
-            dimension = "lua"
+        create("color") {
+            dimension = "icon"
         }
-        create("nolua") {
-            dimension = "lua"
-            applicationIdSuffix = ".nolua"
+        create("mono") {
+            dimension = "icon"
         }
     }
 
@@ -114,7 +113,6 @@ dependencies {
     implementation(libs.androidx.recyclerview)
     implementation(libs.commonmark)
     implementation(libs.hirondelle.date4j)
-    add("withluaImplementation", libs.luaj.jse)
     implementation(libs.material)
 
     annotationProcessor(libs.androidx.room.compiler)

@@ -37,8 +37,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.*
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Environment
 import android.os.SystemClock
 import android.util.Log
@@ -65,7 +63,6 @@ class TodoApplication : Application() {
         super.onCreate()
 
         app = this
-        applyLauncherIcon()
         config = Config(app)
         todoList = TodoList(config)
         db = Room.databaseBuilder(
@@ -111,72 +108,6 @@ class TodoApplication : Application() {
         Log.i(TAG, "Started ${appVersion(this)}")
         scheduleOnNewDay()
         scheduleRepeating()
-    }
-
-    private fun applyLauncherIcon() {
-        try {
-            val wantMono = isEinkDevice()
-            val pm = packageManager
-            val colorAlias = ComponentName(this, "nl.mpcjanssen.simpletask.LauncherColor")
-            val monoAlias = ComponentName(this, "nl.mpcjanssen.simpletask.LauncherMono")
-            val colorState = pm.getComponentEnabledSetting(colorAlias)
-            val monoState = pm.getComponentEnabledSetting(monoAlias)
-            val colorEnabled = colorState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
-                colorState == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
-            val monoEnabled = monoState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-            if (colorEnabled == !wantMono && monoEnabled == wantMono) return
-            pm.setComponentEnabledSetting(
-                colorAlias,
-                if (wantMono) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP
-            )
-            pm.setComponentEnabledSetting(
-                monoAlias,
-                if (wantMono) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
-            )
-        } catch (e: Exception) {
-            Log.w(TAG, "Unable to switch launcher icon", e)
-        }
-    }
-
-    private fun isEinkDevice(): Boolean {
-        val info = listOf(
-            Build.MANUFACTURER, Build.BRAND, Build.MODEL, Build.DEVICE, Build.PRODUCT, Build.FINGERPRINT
-        ).joinToString(" ").lowercase()
-        if (listOf(
-                "onyx", "boox", "dasung", "meebook", "boyue", "bigme",
-                "ireader", "moaan", "inkpalm", "dpt-", "inkbook", "eink"
-            ).any { info.contains(it) }
-        ) {
-            return true
-        }
-        // Hisense e-ink phones/tablets use HLTE/HNR model prefixes
-        if (info.contains("hisense") && Regex("\\b(hlte|hnr)[a-z0-9]").containsMatchIn(info)) {
-            return true
-        }
-        for (prop in listOf(
-            "ro.onyxproduct", "ro.onyx.hardware", "ro.onyx.device_type",
-            "ro.eink", "ro.eink.version", "persist.sys.eink",
-            "ro.hisense.eink", "ro.hisense.eink.mode", "ro.meebook.eink"
-        )) {
-            val value = systemProperty(prop)
-            if (!value.isNullOrBlank() && value != "0" && !value.equals("false", ignoreCase = true)) {
-                return true
-            }
-        }
-        return false
-    }
-
-    private fun systemProperty(key: String): String? {
-        return try {
-            val clazz = Class.forName("android.os.SystemProperties")
-            clazz.getMethod("get", String::class.java).invoke(null, key) as? String
-        } catch (e: Exception) {
-            null
-        }
     }
 
     private fun setupUncaughtExceptionHandler() {

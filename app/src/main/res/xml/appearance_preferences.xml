@@ -8,14 +8,6 @@
         android:key="@string/theme_pref_key"
         android:summary="%s"
         android:title="@string/theme_pref_title" />
-    <!--
-    <nl.mpcjanssen.simpletask.util.FontPreference
-        android:defaultValue=""
-        android:key="@string/font_key"
-        android:summary="%s"
-        android:title="Custom Font"
-        />
-    -->
     <CheckBoxPreference
         android:defaultValue="false"
         android:key="@string/custom_font_size"
