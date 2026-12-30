@@ -190,6 +190,8 @@ class Config(app: TodoApplication) : Preferences(app) {
         FileStore.todoNameChanged()
     }
 
+    var showCompletedTasks by BooleanPreference(R.string.show_completed_tasks_key, false)
+
     val hasPrependDate by BooleanPreference(R.string.prepend_date_pref_key, true)
 
     val hasKeepSelection by BooleanPreference(R.string.keep_selection, false)

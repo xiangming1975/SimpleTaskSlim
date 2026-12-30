@@ -13,6 +13,32 @@ if (keystorePropertiesFile.exists()) {
     FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
 
+// Project rule: every APK build automatically increments the patch (small) version.
+val versionPropertiesFile = rootProject.file("version.properties")
+val versionProperties = Properties()
+if (versionPropertiesFile.exists()) {
+    FileInputStream(versionPropertiesFile).use { versionProperties.load(it) }
+}
+var appVersionName = versionProperties.getProperty("versionName", "2.0.0")
+val buildingApk = gradle.startParameter.taskNames.any {
+    it.contains("assemble", ignoreCase = true) || it.contains("install", ignoreCase = true)
+}
+if (buildingApk) {
+    val parts = appVersionName.split(".")
+    val major = parts.getOrNull(0)?.toIntOrNull() ?: 2
+    val minor = parts.getOrNull(1)?.toIntOrNull() ?: 0
+    val patch = (parts.getOrNull(2)?.toIntOrNull() ?: 0) + 1
+    appVersionName = "$major.$minor.$patch"
+    versionProperties.setProperty("versionName", appVersionName)
+    versionPropertiesFile.outputStream().use {
+        versionProperties.store(it, "Auto-incremented on APK build")
+    }
+}
+val versionParts = appVersionName.split(".")
+val appVersionCode = (versionParts.getOrNull(0)?.toIntOrNull() ?: 2) * 1000000 +
+    (versionParts.getOrNull(1)?.toIntOrNull() ?: 0) * 10000 +
+    (versionParts.getOrNull(2)?.toIntOrNull() ?: 0) * 100
+
 android {
     // compileSdk { version = release(36) { minorApiLevel = 1 } }
     compileSdk = 37
@@ -38,8 +64,8 @@ android {
     }
 
     defaultConfig {
-        versionCode = 2000000
-        versionName = "2.0.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
         buildConfigField("String", "GIT_VERSION", "\"" + androidGitVersion.name() + "\"")
 
         // minSdk = 23

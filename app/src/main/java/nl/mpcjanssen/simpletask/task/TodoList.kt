@@ -25,12 +25,37 @@ class TodoList(val config: Config) {
     private var mLists: MutableList<String>? = null
     private var mTags: MutableList<String>? = null
     private var todoItems = emptyList<Task>().toMutableList()
+    private val doneItems = ArrayList<Task>()
     val pendingEdits = HashSet<Task>()
     internal val tag = TodoList::class.java.simpleName
 
     init {
         config.todoList?.let { todoItems.addAll(it.asSequence()) }
+        if (config.showCompletedTasks) loadDoneTasks()
     }
+
+    fun loadDoneTasks() {
+        doneItems.clear()
+        try {
+            val doneFile = config.doneFile
+            if (doneFile.exists()) {
+                doneFile.readLines().forEach { line ->
+                    if (line.isNotBlank()) {
+                        val task = Task(line)
+                        if (task.isCompleted()) doneItems.add(task)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(tag, "Loading done.txt failed", e)
+        }
+    }
+
+    fun clearDoneTasks() {
+        doneItems.clear()
+    }
+
+    fun isDoneTask(task: Task): Boolean = doneItems.any { it === task }
 
     fun add(items: List<Task>, atEnd: Boolean) {
         Log.d(tag, "Add task ${items.size} atEnd: $atEnd")
@@ -104,7 +129,21 @@ class TodoList(val config: Config) {
 
     fun uncomplete(items: List<Task>) {
         Log.d(tag, "Uncomplete")
-        items.forEach {
+        val restored = items.filter { isDoneTask(it) }
+        if (restored.isNotEmpty()) {
+            restored.forEach { it.markIncomplete() }
+            val remaining = doneItems.filterNot { d -> restored.any { it === d } }
+            try {
+                val text = if (remaining.isEmpty()) "" else
+                    remaining.joinToString(config.eol) { it.inFileFormat(config.useUUIDs) } + config.eol
+                FileStore.writeFile(config.doneFile, text)
+            } catch (e: Exception) {
+                Log.e(tag, "Failed to update done.txt", e)
+            }
+            doneItems.removeAll(restored)
+            todoItems.addAll(restored)
+        }
+        items.filterNot { t -> restored.any { it === t } }.forEach {
             it.markIncomplete()
         }
     }
@@ -208,12 +247,11 @@ class TodoList(val config: Config) {
         )
     }
 
-    fun getSortedTasks(filter: Query, caseSensitive: Boolean): Pair<List<Task>, Int> {
+    fun getSortedTasks(filter: Query, caseSensitive: Boolean, includeDone: Boolean = true): Pair<List<Task>, Int> {
         Log.d(tag, "Getting sorted and filtered tasks")
         val start = SystemClock.elapsedRealtime()
         val comp = getMultiComparator(filter, caseSensitive)
         val listCopy = todoItems.toList()
-        val taskCount = listCopy.size
         val itemsToSort = if (comp.fileOrder) {
             listCopy
         } else {
@@ -221,10 +259,12 @@ class TodoList(val config: Config) {
         }
         val sortedItems = itemsToSort.sortedWith(comp.comparator)
         val result = filter.applyFilter(sortedItems, showSelected = true)
+        val doneTasks = if (includeDone && config.showCompletedTasks) doneItems.toList() else emptyList()
+        val visibleTasks = result.filterNot { it.isCompleted() } +
+            result.filter { it.isCompleted() } + doneTasks
         val end = SystemClock.elapsedRealtime()
         Log.d(tag, "Sorting and filtering tasks took ${end - start} ms")
-        return Pair(result, taskCount)
-
+        return Pair(visibleTasks, listCopy.size + doneTasks.size)
     }
 
     fun reload(reason: String = "") {
@@ -258,6 +298,7 @@ class TodoList(val config: Config) {
                     todoItems = newTodoItems
                     config.todoList = todoItems.toList()
                 }
+                if (config.showCompletedTasks) loadDoneTasks() else clearDoneTasks()
                 // Update cache
                 notifyTasklistChanged(file, save = false, refreshMainUI = true)
             } catch (e: Exception) {
@@ -346,6 +387,7 @@ class TodoList(val config: Config) {
                     eol
                 )
                 removeAll(tasks)
+                if (config.showCompletedTasks) doneItems.addAll(tasks)
                 notifyTasklistChanged(todoFile, save = true, refreshMainUI = true)
             } catch (e: Exception) {
                 Log.e(tag, "Task archiving failed", e)
@@ -357,18 +399,18 @@ class TodoList(val config: Config) {
 
     fun moveAbove(other: Task, itemToMove: Task) {
         val oldIndex = todoItems.indexOf(itemToMove)
-        todoItems.removeAt(oldIndex)
-
         val newIndex = todoItems.indexOf(other)
+        if (oldIndex == -1 || newIndex == -1) return
+        todoItems.removeAt(oldIndex)
         todoItems.add(newIndex, itemToMove)
     }
 
     fun moveBelow(other: Task, itemToMove: Task) {
         val oldIndex = todoItems.indexOf(itemToMove)
+        val newIndex = todoItems.indexOf(other)
+        if (oldIndex == -1 || newIndex == -1) return
         todoItems.removeAt(oldIndex)
-
-        val newIndex = todoItems.indexOf(other) + 1
-        todoItems.add(newIndex, itemToMove)
+        todoItems.add(newIndex + 1, itemToMove)
     }
 
     fun isSelected(item: Task): Boolean = item.selected
@@ -379,7 +421,7 @@ class TodoList(val config: Config) {
 
     fun selectTasks(items: List<Task>) {
         Log.d(tag, "Select")
-        items.forEach { selectTask(it) }
+        items.filterNot { isDoneTask(it) }.forEach { selectTask(it) }
         broadcastRefreshSelection(TodoApplication.app.localBroadCastManager)
     }
 

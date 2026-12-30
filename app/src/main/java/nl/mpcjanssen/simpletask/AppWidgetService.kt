@@ -69,7 +69,8 @@ data class AppWidgetRemoteViewsFactory(val intent: Intent) : RemoteViewsService.
         val newVisibleTasks = ArrayList<Task>()
         val (tasks, _) = TodoApplication.todoList.getSortedTasks(
             currentFilter,
-            TodoApplication.config.sortCaseSensitive
+            TodoApplication.config.sortCaseSensitive,
+            includeDone = false
         )
         newVisibleTasks.addAll(tasks)
         Log.d(TAG, "Widget $widgetId: setFilteredTasks returned ${newVisibleTasks.size} tasks")

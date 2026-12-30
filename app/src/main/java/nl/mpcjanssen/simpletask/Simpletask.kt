@@ -113,13 +113,15 @@ class Simpletask : ThemedNoActionBarActivity() {
                 TodoApplication.config.todoFile, true
             )
         }, onClickAction = {
-            val newSelectedState = !TodoApplication.todoList.isSelected(it)
-            if (newSelectedState) {
-                TodoApplication.todoList.selectTasks(listOf(it))
-            } else {
-                TodoApplication.todoList.unSelectTasks(listOf(it))
+            if (!TodoApplication.todoList.isDoneTask(it)) {
+                val newSelectedState = !TodoApplication.todoList.isSelected(it)
+                if (newSelectedState) {
+                    TodoApplication.todoList.selectTasks(listOf(it))
+                } else {
+                    TodoApplication.todoList.unSelectTasks(listOf(it))
+                }
+                invalidateOptionsMenu()
             }
-            invalidateOptionsMenu()
         }, onLongClickAction = {
             val links = ArrayList<String>()
             val actions = ArrayList<Action>()
@@ -615,6 +617,10 @@ class Simpletask : ThemedNoActionBarActivity() {
                 if (!resources.getBoolean(R.bool.has_lua)) {
                     menu.findItem(R.id.open_lua)?.isVisible = false
                 }
+                menu.findItem(R.id.show_completed_tasks)?.apply {
+                    isCheckable = true
+                    isChecked = TodoApplication.config.showCompletedTasks
+                }
 
                 populateSearch(menu)
 
@@ -877,6 +883,16 @@ class Simpletask : ThemedNoActionBarActivity() {
                 broadcastFileSync(TodoApplication.app.localBroadCastManager)
             }
 
+            R.id.show_completed_tasks -> {
+                TodoApplication.config.showCompletedTasks = !TodoApplication.config.showCompletedTasks
+                if (TodoApplication.config.showCompletedTasks) {
+                    TodoApplication.todoList.loadDoneTasks()
+                } else {
+                    TodoApplication.todoList.clearDoneTasks()
+                }
+                invalidateOptionsMenu()
+                uiHandler.forEvent(Event.FILTER_CHANGED)
+            }
             R.id.show_filter_drawer -> openSavedFilterDrawer()
             R.id.open_file -> TodoApplication.app.browseForNewFile(this)
             R.id.btn_filter_add -> onAddFilterClick()
