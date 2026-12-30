@@ -17,7 +17,7 @@
     <string name="log">Записник</string>
     <string name="next">Следеће</string>
     <string name="prev">Претходно</string>
-    <string name="open_file">Отвори фајл са списком задатака</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Синхронизација</string>
     <string name="changelist">Одабери списак</string>
     <string name="search">Претрага</string>

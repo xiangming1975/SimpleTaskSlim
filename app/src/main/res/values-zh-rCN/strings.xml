@@ -18,7 +18,7 @@
     <string name="log">日志</string>
     <string name="next">下一个</string>
     <string name="prev">上一个</string>
-    <string name="open_file">打开任务列表文件</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">同步</string>
     <string name="changelist">选择清单</string>
     <string name="search">查找</string>
@@ -344,4 +344,6 @@
     <string name="channel_description">固定为通知的任务频道</string>
     <string name="show_filter_drawer">已保存筛选器</string>
     <string name="uppercase_headers_title">大写列表标题</string>
+    <string name="filter_saved">筛选器已保存</string>
+
 </resources>

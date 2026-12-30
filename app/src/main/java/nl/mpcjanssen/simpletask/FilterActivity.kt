@@ -65,7 +65,16 @@ class FilterActivity : ThemedNoActionBarActivity() {
         } ?: "mainui"
 
         val context = applicationContext
-        if (!asWidgetConfigure) {
+        if (intent.getBooleanExtra(EXTRA_LOADED_SAVED_FILTER, false)) {
+            if (intent.getBooleanExtra(Constants.EXTRA_WIDGET_RECONFIGURE, false)) {
+                asWidgetReConfigure = true
+                asWidgetConfigure = false
+                setTitle(R.string.config_widget)
+            } else if (asWidgetConfigure) {
+                setTitle(R.string.create_widget)
+            }
+            mFilter = Query(intent, luaModule = environment)
+        } else if (!asWidgetConfigure) {
             mFilter = Query(intent, luaModule = environment)
         } else if (intent.getBooleanExtra(Constants.EXTRA_WIDGET_RECONFIGURE, false)) {
             asWidgetReConfigure = true
@@ -208,11 +217,66 @@ class FilterActivity : ThemedNoActionBarActivity() {
                 }
             }
 
+            R.id.menu_filter_saved -> showSavedFiltersDialog()
+            R.id.menu_filter_save -> saveCurrentFilter()
             R.id.menu_filter_load_script -> openScript { contents ->
                 runOnMainThread(Runnable { setScript(contents) })
             }
         }
         return true
+    }
+
+    private fun showSavedFiltersDialog() {
+        val names = QueryStore.ids()
+        if (names.isEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.show_filter_drawer)
+                .setMessage(R.string.nav_drawer_hint)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.show_filter_drawer)
+            .setItems(names.toTypedArray()) { _, which ->
+                val savedQuery = QueryStore.get(names[which]).query
+                loadFilterIntoEditor(savedQuery)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun loadFilterIntoEditor(query: Query) {
+        val newIntent = Intent(this, FilterActivity::class.java)
+        if (intent.action != null) {
+            newIntent.action = intent.action
+        }
+        newIntent.putExtras(intent)
+        newIntent.putExtra(EXTRA_LOADED_SAVED_FILTER, true)
+        query.saveInIntentTrusted(newIntent)
+        setIntent(newIntent)
+        recreate()
+    }
+
+    private fun saveCurrentFilter() {
+        updateFilterFromFragments()
+        val alert = AlertDialog.Builder(this)
+        alert.setTitle(R.string.save_filter)
+        alert.setMessage(R.string.save_filter_message)
+        val input = EditText(this)
+        alert.setView(input)
+        input.setText(mFilter.proposedName)
+        alert.setPositiveButton("Ok") { _, _ ->
+            val value = input.text?.toString()?.trim()
+            if (value.isNullOrEmpty()) {
+                showToastShort(applicationContext, R.string.filter_name_empty)
+            } else {
+                QueryStore.save(mFilter, value)
+                showToastShort(applicationContext, R.string.filter_saved)
+            }
+        }
+        alert.setNegativeButton("Cancel") { _, _ -> }
+        alert.show()
     }
 
     private fun openScript(file_read: (String) -> Unit) {
@@ -431,5 +495,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
         const val FILTER_ITEMS = "items"
         const val INITIAL_SELECTED_ITEMS = "initialSelectedItems"
         const val INITIAL_NOT = "initialNot"
+        const val EXTRA_LOADED_SAVED_FILTER = "loaded_saved_filter"
     }
 }

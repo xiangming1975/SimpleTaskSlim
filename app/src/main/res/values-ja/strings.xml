@@ -18,7 +18,7 @@
     <string name="log">ログ</string>
     <string name="next">次へ</string>
     <string name="prev">前へ</string>
-    <string name="open_file">タスクリストファイルを開く</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">同期</string>
     <string name="changelist">リストを選択</string>
     <string name="search">検索</string>

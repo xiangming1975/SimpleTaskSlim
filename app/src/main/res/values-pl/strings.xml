@@ -41,7 +41,7 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="log">Log</string>
     <string name="next">Następny</string>
     <string name="prev">Poprzedni</string>
-    <string name="open_file">Otwórz plik todo</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Odśwież</string>
     <string name="changelist">Wybierz listę</string>
     <string name="search">Szukaj</string>

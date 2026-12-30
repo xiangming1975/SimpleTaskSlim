@@ -16,7 +16,7 @@
     <string name="log">Napló</string>
     <string name="next">Következő</string>
     <string name="prev">Előző</string>
-    <string name="open_file">Teendő fájl megnyitása</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Szinkronizálás</string>
     <string name="changelist">Lista választása</string>
     <string name="search">Keresés</string>

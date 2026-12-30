@@ -18,7 +18,7 @@
     <string name="log">Logboek</string>
     <string name="next">Volgende</string>
     <string name="prev">Vorige</string>
-    <string name="open_file">Taaklijstbestand openen</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Synchroniseren</string>
     <string name="changelist">Lijst selecteren</string>
     <string name="search">Zoeken</string>

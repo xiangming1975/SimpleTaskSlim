@@ -36,7 +36,7 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="set_preferences">Impostazioni</string>
     <string name="preferences">Impostazioni</string>
     <string name="help">Aiuto</string>
-    <string name="open_file">Apri file</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Ricarica</string>
     <string name="changelist">Seleziona Lista</string>
     <string name="search">Ricerca</string>

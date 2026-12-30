@@ -18,7 +18,7 @@
     <string name="log">Журнал</string>
     <string name="next">Наступне</string>
     <string name="prev">Попереднє</string>
-    <string name="open_file">Відкрити файл питального листа</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Синхронізувати</string>
     <string name="changelist">Обрати список</string>
     <string name="search">Пошук</string>

@@ -18,7 +18,7 @@
     <string name="log">Journal</string>
     <string name="next">Suivant</string>
     <string name="prev">Précédent</string>
-    <string name="open_file">Ouvrir le fichier de la liste des tâches</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Synchroniser</string>
     <string name="changelist">Sélectionner une liste</string>
     <string name="search">Recherche</string>

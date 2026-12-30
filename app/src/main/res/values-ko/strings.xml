@@ -15,7 +15,7 @@
     <string name="set_preferences">설정</string>
     <string name="preferences">설정</string>
     <string name="help">도움말</string>
-    <string name="open_file">일정 파일 열기</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">새로 고침</string>
     <string name="changelist">목록 선택</string>
     <string name="search">검색</string>

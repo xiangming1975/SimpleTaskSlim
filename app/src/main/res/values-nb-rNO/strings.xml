@@ -17,7 +17,7 @@
     <string name="log">Logg</string>
     <string name="next">Neste</string>
     <string name="prev">Forrige</string>
-    <string name="open_file">Åpne gjøremålsfil</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Synkroniser</string>
     <string name="changelist">Velg liste</string>
     <string name="search">Søk</string>

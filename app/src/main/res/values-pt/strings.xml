@@ -18,7 +18,7 @@
     <string name="log">Registo</string>
     <string name="next">Próximo</string>
     <string name="prev">Anterior</string>
-    <string name="open_file">Abrir ficheiro de lista de tarefas</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Sincronizar</string>
     <string name="changelist">Escolher lista</string>
     <string name="search">Procurar</string>

@@ -17,7 +17,7 @@
     <string name="log">Kayıtlar</string>
     <string name="next">Sonraki</string>
     <string name="prev">Önceki</string>
-    <string name="open_file">Görev listesi dosyasını aç</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Eşitleme</string>
     <string name="changelist">Liste seç</string>
     <string name="search">Arama</string>

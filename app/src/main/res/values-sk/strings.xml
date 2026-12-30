@@ -130,7 +130,7 @@
     <string name="log">Záznam udalostí (log)</string>
     <string name="next">Ďalší</string>
     <string name="prev">Predchodzí</string>
-    <string name="open_file">Otvoriť súbor so zoznamom úloh</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="changelist">Vyberte zoznam</string>
     <string name="done">Dokončené</string>
     <string name="select_priority">Vyberte prioritu</string>

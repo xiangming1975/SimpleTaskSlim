@@ -17,7 +17,7 @@
     <string name="log">Záznam událostí (log)</string>
     <string name="next">Další</string>
     <string name="prev">Předchozí</string>
-    <string name="open_file">Otevřít soubor se seznamem úkolů</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Synchronizovat</string>
     <string name="changelist">Vybrat seznam</string>
     <string name="search">Hledat</string>

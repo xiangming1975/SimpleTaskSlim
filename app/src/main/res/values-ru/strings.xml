@@ -18,7 +18,7 @@
     <string name="log">Журнал</string>
     <string name="next">Следующая</string>
     <string name="prev">Предыдущая</string>
-    <string name="open_file">Открыть файл</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Обновить</string>
     <string name="changelist">Выбрать список</string>
     <string name="search">Поиск</string>

@@ -184,7 +184,7 @@ Cualquier cambio que no haya sido sincronizado se perderá después de desconect
     <string name="log">Registro</string>
     <string name="next">Siguiente</string>
     <string name="prev">Anterior</string>
-    <string name="open_file">Abrir archivo de tareas</string>
+    <string name="open_file">Open todo.txt file</string>
     <string name="sync">Sincronizar</string>
     <string name="changelist">Seleccionar una lista</string>
     <string name="search">Búsqueda</string>
