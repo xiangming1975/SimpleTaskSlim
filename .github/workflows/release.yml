@@ -100,10 +100,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
-          if [ -n "$PREV_TAG" ]; then RANGE="$PREV_TAG..HEAD"; else RANGE="HEAD"; fi
-          NOTES=$(git log --pretty=format:"- %s" $RANGE | grep -v "\[skip ci\]" || true)
-          if [ -z "$NOTES" ]; then NOTES="Automated release for v$VERSION"; fi
+          NOTES_FILE=".github/release-notes-zh.md"
+          if [ -s "$NOTES_FILE" ]; then
+            # 优先使用仓库中的中文更新说明
+            NOTES=$(cat "$NOTES_FILE")
+          else
+            # 文件不存在或为空时，退回到提交记录
+            PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+            if [ -n "$PREV_TAG" ]; then RANGE="$PREV_TAG..HEAD"; else RANGE="HEAD"; fi
+            NOTES=$(git log --pretty=format:"- %s" $RANGE | grep -v "\[skip ci\]" || true)
+            if [ -z "$NOTES" ]; then NOTES="v$VERSION 自动发布"; fi
+          fi
           gh release create "v$VERSION" dist/*.apk \
             --title "SimpleTask Slim v$VERSION" \
             --notes "$NOTES"
