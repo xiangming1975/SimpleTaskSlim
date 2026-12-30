@@ -1160,7 +1160,7 @@ class Simpletask : ThemedNoActionBarActivity() {
         }
 
         for (task in checkedTasks) {
-            val taskIdHash = task.id.hashCode()
+            val taskIdHash = StableIds.stableIntId(task.id)
             val editTaskIntent = Intent(this, AddTask::class.java).let {
                 it.putExtra(Constants.EXTRA_TASK_ID, task.id)
                 PendingIntent.getActivity(this, taskIdHash, it, PendingIntent.FLAG_IMMUTABLE)

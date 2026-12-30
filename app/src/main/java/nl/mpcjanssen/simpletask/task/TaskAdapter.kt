@@ -1,5 +1,8 @@
 package nl.mpcjanssen.simpletask.task
 
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
 import android.graphics.Paint
 import android.text.SpannableString
 import android.text.Spanned.*
@@ -12,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import nl.mpcjanssen.simpletask.*
@@ -34,6 +38,16 @@ class TaskAdapter(
     lateinit var query: Query
     val tag = "TaskAdapter"
     var textSize: Float = 14.0F
+
+    private companion object {
+        // Id for the fixed trailing tap-to-add row; must differ from NO_ID (-1).
+        const val EMPTY_ITEM_ID = -2L
+    }
+
+    init {
+        // Stable ids let RecyclerView reuse/animate rows across DiffUtil updates.
+        setHasStableIds(true)
+    }
     override fun getItemCount(): Int {
         return visibleLines.size + 1
     }
@@ -212,6 +226,7 @@ class TaskAdapter(
         Log.i(tag, "Text size = $textSize")
         query = newQuery
         val generation = filterGeneration.incrementAndGet()
+        val oldLines = visibleLines
 
         caller.runOnUiThread {
             caller.showListViewProgress(true)
@@ -227,6 +242,10 @@ class TaskAdapter(
                     visibleTasks, newQuery, getString(R.string.no_header)
                 )
             )
+            // Diffing is CPU-only; it can safely run off the main thread.
+            val diffResult = DiffUtil.calculateDiff(
+                VisibleLineDiffCallback(oldLines, newVisibleLines)
+            )
 
             caller.runOnUiThread {
                 if (generation != filterGeneration.get()) {
@@ -238,7 +257,10 @@ class TaskAdapter(
                 }
                 countTotalTasks = total
                 countVisibleTasks = visibleTasks.size
-                // Replace the array in the main thread to prevent OutOfIndex exceptions
+                // Dispatch granular updates through DiffUtil; only changed rows rebind.
+                val diffResult = DiffUtil.calculateDiff(
+                    VisibleLineDiffCallback(oldLines, newVisibleLines)
+                )
                 visibleLines = newVisibleLines
                 caller.showListViewProgress(false)
                 if (TodoApplication.config.lastScrollPosition != -1) {
@@ -248,7 +270,7 @@ class TaskAdapter(
                     Log.i(tag, "Restoring scroll offset $position, $offset")
                     manager?.scrollToPositionWithOffset(position, offset)
                 }
-                notifyDataSetChanged()
+                diffResult.dispatchUpdatesTo(this@TaskAdapter)
             }
         }
     }
@@ -263,7 +285,14 @@ class TaskAdapter(
     }
 
     override fun getItemId(position: Int): Long {
-        return position.toLong()
+        if (position == visibleLines.size) {
+            return EMPTY_ITEM_ID
+        }
+        return when (val line = visibleLines[position]) {
+            is HeaderLine -> ("header:" + line.title).hashCode().toLong()
+            is TaskLine -> ("task:" + line.task.id).hashCode().toLong()
+            else -> position.toLong()
+        }
     }
 
     override fun getItemViewType(position: Int): Int {
@@ -302,6 +331,46 @@ class TaskAdapter(
         }
     }
 
+    private inner class VisibleLineDiffCallback(
+        private val oldLines: List<VisibleLine>,
+        private val newLines: List<VisibleLine>
+    ) : DiffUtil.Callback() {
+        override fun getOldListSize(): Int = oldLines.size
+        override fun getNewListSize(): Int = newLines.size
+
+        override fun areItemsTheSame(oldPos: Int, newPos: Int): Boolean {
+            val oldLine = oldLines[oldPos]
+            val newLine = newLines[newPos]
+            if (oldLine.header != newLine.header) return false
+            return when {
+                oldLine is HeaderLine && newLine is HeaderLine ->
+                    oldLine.title == newLine.title
+                oldLine is TaskLine && newLine is TaskLine ->
+                    oldLine.task.id == newLine.task.id
+                else -> false
+            }
+        }
+
+        override fun areContentsTheSame(oldPos: Int, newPos: Int): Boolean {
+            val oldLine = oldLines[oldPos]
+            val newLine = newLines[newPos]
+            return when {
+                oldLine is HeaderLine && newLine is HeaderLine ->
+                    oldLine.title == newLine.title
+                oldLine is TaskLine && newLine is TaskLine -> {
+                    val oldTask = oldLine.task
+                    val newTask = newLine.task
+                    oldTask === newTask || (
+                        oldTask.inFileFormat(TodoApplication.config.useUUIDs) ==
+                            newTask.inFileFormat(TodoApplication.config.useUUIDs) &&
+                            oldTask.selected == newTask.selected
+                        )
+                }
+                else -> false
+            }
+        }
+    }
+
     fun canDragLine(visibleLineIndex: Int): Boolean {
         val line = visibleLines.getOrNull(visibleLineIndex) ?: return false
         val task = line.task ?: return false
@@ -332,12 +401,12 @@ class TaskAdapter(
 
         // Manual ordering only works with file order. Switch the active query
         // so the dragged order is not re-sorted by other criteria on refresh.
+        val manualSorts = arrayListOf(Query.NORMAL_SORT + Query.SORT_SEPARATOR + "file_order")
         val manualQuery = TodoApplication.config.mainQuery
-        manualQuery.setSort(
-            arrayListOf(Query.NORMAL_SORT + Query.SORT_SEPARATOR + "file_order")
-        )
+        manualQuery.setSort(ArrayList(manualSorts))
         TodoApplication.config.mainQuery = manualQuery
         query = manualQuery
+        applySortToWidgets(manualSorts)
 
         TodoApplication.todoList.notifyTasklistChanged(
             TodoApplication.config.todoFile,
@@ -345,5 +414,19 @@ class TaskAdapter(
             refreshMainUI = true,
             forceKeepSelection = true
         )
+    }
+
+    private fun applySortToWidgets(sorts: ArrayList<String>) {
+        val app = TodoApplication.app
+        val manager = AppWidgetManager.getInstance(app)
+        for (provider in ALL_WIDGET_PROVIDERS) {
+            val ids = manager.getAppWidgetIds(ComponentName(app, provider))
+            for (id in ids) {
+                val prefs = app.getSharedPreferences(id.toString(), Context.MODE_PRIVATE)
+                val widgetQuery = Query(prefs, luaModule = "widget$id")
+                widgetQuery.setSort(ArrayList(sorts))
+                widgetQuery.saveInPrefs(prefs)
+            }
+        }
     }
 }

@@ -156,7 +156,7 @@ fun addHeaderLines(
     var header = ""
     val result = ArrayList<VisibleLine>()
     var count = 0
-    var headerLine: HeaderLine? = null
+    var headerIndex = -1
     val luaGrouping = moduleName != null && Interpreter.hasOnGroupCallback(moduleName)
     for (item in visibleTasks) {
         val t = item
@@ -166,13 +166,16 @@ fun addHeaderLines(
             null
         } ?: t.getHeader(firstSort, no_header, createIsThreshold)
         if (header != newHeader) {
-            if (headerLine != null) {
-                headerLine.title += " ($count)"
+            // Close the previous group: headers are immutable, so insert the final
+            // "title (count)" value before starting the next group.
+            if (headerIndex != -1) {
+                val closed = result[headerIndex] as HeaderLine
+                result[headerIndex] = HeaderLine(closed.title + " ($count)")
             }
-            headerLine = HeaderLine(newHeader)
-            count = 0
-            result.add(headerLine)
+            headerIndex = result.size
+            result.add(HeaderLine(newHeader))
             header = newHeader
+            count = 0
         }
         count++
         val taskLine = TaskLine(item)
@@ -180,8 +183,9 @@ fun addHeaderLines(
     }
 
     // Add count to last header
-    if (headerLine != null) {
-        headerLine.title += " ($count)"
+    if (headerIndex != -1) {
+        val closed = result[headerIndex] as HeaderLine
+        result[headerIndex] = HeaderLine(closed.title + " ($count)")
     }
 
     // Clean up possible last empty list header that should be hidden

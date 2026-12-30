@@ -5,9 +5,11 @@ import android.content.Intent
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
+import nl.mpcjanssen.simpletask.util.StableIds
 
 class MarkTaskDone : Service() {
     val TAG = "MarkTaskDone"
+    private val repository = TasksRepository()
 
     override fun onStartCommand(intent: Intent, flags: Int, startId: Int): Int {
         Log.d(TAG, "onStartCommand()")
@@ -26,15 +28,14 @@ class MarkTaskDone : Service() {
         }
         Log.d(TAG, task.text)
 
-        // Use the same completion/archive/save path as the UI. The previous implementation
-        // only mutated the in-memory task and broadcast a refresh, so the completion was lost
-        // on the next reload/restart.
+        // Use the same completion/archive/save path as the UI through the shared
+        // TasksRepository use case.
         val config = TodoApplication.config
-        todoList.completeAndArchive(
+        repository.completeAndArchive(
             listOf(task), config.hasKeepPrio, config.hasAppendAtEnd
         )
         with(NotificationManagerCompat.from(this)) {
-            cancel(task.id.hashCode())
+            cancel(StableIds.stableIntId(task.id))
         }
         stopSelf()
 

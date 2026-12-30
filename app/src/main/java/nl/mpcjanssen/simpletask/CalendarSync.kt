@@ -38,6 +38,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import hirondelle.date4j.DateTime
 import nl.mpcjanssen.simpletask.task.*
+import nl.mpcjanssen.simpletask.usecase.ReminderCalculation
 import nl.mpcjanssen.simpletask.util.toDateTime
 import java.util.*
 import java.util.concurrent.ScheduledThreadPoolExecutor
@@ -68,25 +69,15 @@ private class Evt(
         -1, date.getMilliseconds(CalendarSync.UTC), title, desc, -1, -1, EvtStatus.INSERT
     ) {
         val localZone = Calendar.getInstance().timeZone
-        val remMargin = TodoApplication.config.reminderDays * 1440
-        val remTime = TodoApplication.config.reminderTime
-        val remDT = DateTime.forTimeOnly(remTime / 60, remTime % 60, 0, 0)
-
-        // Reminder data:
-        // Only create reminder if it's in the future, otherwise it would go off immediately.
-        // NOTE: DateTime.minus()/plus() only accept values >=0 and <10000 (goddamnit date4j!), hence the division.
-        var remDate = date.minus(
-            0, 0, 0, remMargin / 60, remMargin % 60, 0, 0, DateTime.DayOverflow.Spillover
+        val remMinutesBefore = ReminderCalculation.minutesBeforeEvent(
+            date,
+            TodoApplication.config.reminderDays,
+            TodoApplication.config.reminderTime,
+            localZone
         )
-        remDate =
-            remDate.plus(0, 0, 0, remDT.hour, remDT.minute, 0, 0, DateTime.DayOverflow.Spillover)
-        val secondsBeforeEvent = date.numSecondsFrom(remDate)
-        // Reminders.MINUTES is the number of minutes *before* the event, so it
-        // must be positive. date.numSecondsFrom(remDate) is positive when remDate
-        // is earlier than the event date.
-        if (remDate.isInTheFuture(localZone) && secondsBeforeEvent > 0) {
+        if (remMinutesBefore != null) {
             remID = 0L // 0 = reminder entry to be created
-            remMinutes = secondsBeforeEvent / 60
+            remMinutes = remMinutesBefore
         }
     }
 

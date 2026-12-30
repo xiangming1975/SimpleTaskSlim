@@ -1,5 +1,7 @@
 import java.io.FileInputStream
+import java.util.Locale
 import java.util.Properties
+import java.util.concurrent.atomic.AtomicBoolean
 
 plugins {
     alias(libs.plugins.android.application)
@@ -13,31 +15,121 @@ if (keystorePropertiesFile.exists()) {
     FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
 
-// Project rule: every APK build automatically increments the patch (small) version.
+// Project rule: every artifact build (assemble/install/bundle/build) increments the
+// patch version; color and mono share the version of the same build batch; a failed
+// build must not consume a version.
+//
+// Implementation notes:
+// - The candidate version is computed at configuration time and used for this build.
+// - version.properties is only written back from doLast of a successfully executed
+//   artifact task. A failed build leaves the file untouched, so the same version is
+//   proposed again on the next run (no version is lost on failure).
+// - A back-to-back build of the complementary icon flavor (color <-> mono) with the
+//   same main flavor and build type, within the batch window, reuses the previous
+//   version so both flavors share one version number.
 val versionPropertiesFile = rootProject.file("version.properties")
 val versionProperties = Properties()
 if (versionPropertiesFile.exists()) {
     FileInputStream(versionPropertiesFile).use { versionProperties.load(it) }
 }
-var appVersionName = versionProperties.getProperty("versionName", "2.0.0")
-val buildingApk = gradle.startParameter.taskNames.any {
-    it.contains("assemble", ignoreCase = true) || it.contains("install", ignoreCase = true)
+
+val sameBatchWindowMillis = 10 * 60 * 1000L
+val artifactTaskRegex = Regex("^(assemble|install|bundle)", RegexOption.IGNORE_CASE)
+val requestedTaskNames = gradle.startParameter.taskNames.map { it.substringAfterLast(':') }
+val isArtifactBuild = requestedTaskNames.any {
+    it.equals("build", ignoreCase = true) || artifactTaskRegex.containsMatchIn(it)
 }
-if (buildingApk) {
-    val parts = appVersionName.split(".")
-    val major = parts.getOrNull(0)?.toIntOrNull() ?: 2
-    val minor = parts.getOrNull(1)?.toIntOrNull() ?: 0
-    val patch = (parts.getOrNull(2)?.toIntOrNull() ?: 0) + 1
-    appVersionName = "$major.$minor.$patch"
-    versionProperties.setProperty("versionName", appVersionName)
-    versionPropertiesFile.outputStream().use {
-        versionProperties.store(it, "Auto-incremented on APK build")
+
+fun parseVariantKey(taskName: String): String? {
+    if (taskName.equals("build", ignoreCase = true)) {
+        return "*|*|*"
+    }
+    val match = artifactTaskRegex.find(taskName) ?: return null
+    val variant = taskName.substring(match.value.length)
+    if (variant.isEmpty()) {
+        return "*|*|*"
+    }
+    val lower = variant.lowercase(Locale.ROOT)
+    val main = if ("cloudless" in lower) "cloudless" else "*"
+    val icon = when {
+        "color" in lower -> "color"
+        "mono" in lower -> "mono"
+        else -> "*"
+    }
+    val type = when {
+        "release" in lower -> "release"
+        "debug" in lower -> "debug"
+        else -> "*"
+    }
+    return "$main|$icon|$type"
+}
+
+fun swapIconFlavor(key: String): String {
+    val parts = key.split("|").toMutableList()
+    parts[1] = when (parts[1]) {
+        "color" -> "mono"
+        "mono" -> "color"
+        else -> parts[1]
+    }
+    return parts.joinToString("|")
+}
+
+val storedVersionName = versionProperties.getProperty("versionName", "2.0.0")
+val lastBuildMillis = versionProperties.getProperty("lastBuildMillis")?.toLongOrNull() ?: 0L
+val lastBuildVariants = versionProperties.getProperty("lastBuildVariants")
+    ?.split(',')?.filter { it.isNotBlank() } ?: emptyList()
+
+var appVersionName = storedVersionName
+var reuseBatchVersion = false
+val currentVariantKeys = requestedTaskNames
+    .mapNotNull(::parseVariantKey)
+    .toSortedSet()
+    .toList()
+if (isArtifactBuild && currentVariantKeys.isNotEmpty()) {
+    val withinWindow = lastBuildMillis > 0 &&
+        (System.currentTimeMillis() - lastBuildMillis) <= sameBatchWindowMillis
+    val canonicalPrevious = lastBuildVariants.map(::swapIconFlavor).toSet()
+    val canonicalCurrent = currentVariantKeys.map(::swapIconFlavor).toSet()
+    reuseBatchVersion = withinWindow &&
+        lastBuildVariants.isNotEmpty() &&
+        canonicalPrevious == canonicalCurrent &&
+        lastBuildVariants.toSet().intersect(currentVariantKeys.toSet()).isEmpty()
+    if (!reuseBatchVersion) {
+        val parts = appVersionName.split(".")
+        val major = parts.getOrNull(0)?.toIntOrNull() ?: 2
+        val minor = parts.getOrNull(1)?.toIntOrNull() ?: 0
+        val patch = (parts.getOrNull(2)?.toIntOrNull() ?: 0) + 1
+        appVersionName = "$major.$minor.$patch"
     }
 }
 val versionParts = appVersionName.split(".")
 val appVersionCode = (versionParts.getOrNull(0)?.toIntOrNull() ?: 2) * 1000000 +
     (versionParts.getOrNull(1)?.toIntOrNull() ?: 0) * 10000 +
     (versionParts.getOrNull(2)?.toIntOrNull() ?: 0) * 100
+
+if (isArtifactBuild) {
+    val persistedForInvocation = AtomicBoolean(false)
+    tasks.matching { task ->
+        task.name.equals("build", ignoreCase = true) ||
+            artifactTaskRegex.containsMatchIn(task.name)
+    }.configureEach {
+        doLast {
+            if (persistedForInvocation.compareAndSet(false, true)) {
+                versionProperties.setProperty("versionName", appVersionName)
+                versionProperties.setProperty("lastBuildMillis", System.currentTimeMillis().toString())
+                val mergedVariants = if (reuseBatchVersion) {
+                    (lastBuildVariants.toSet() + currentVariantKeys).toSortedSet()
+                } else {
+                    currentVariantKeys.toSortedSet()
+                }
+                versionProperties.setProperty("lastBuildVariants", mergedVariants.joinToString(","))
+                versionPropertiesFile.outputStream().use {
+                    versionProperties.store(it, "Auto-incremented on successful APK build")
+                }
+            }
+        }
+    }
+}
 
 android {
     // compileSdk { version = release(36) { minorApiLevel = 1 } }

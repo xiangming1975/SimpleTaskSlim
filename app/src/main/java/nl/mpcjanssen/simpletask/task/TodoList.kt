@@ -8,6 +8,7 @@ import android.util.Log
 import nl.mpcjanssen.simpletask.*
 import nl.mpcjanssen.simpletask.remote.FileStore
 import nl.mpcjanssen.simpletask.remote.IFileStore
+import nl.mpcjanssen.simpletask.usecase.ArchiveOps
 import nl.mpcjanssen.simpletask.util.*
 import java.io.File
 import java.util.*
@@ -422,7 +423,7 @@ class TodoList(val config: Config) {
             try {
                 FileStore.appendTaskToFile(
                     doneFile,
-                    tasks.map { it.inFileFormat(useUUIDs = TodoApplication.config.useUUIDs) },
+                    ArchiveOps.archivedLines(tasks, TodoApplication.config.useUUIDs),
                     eol
                 )
                 removeAll(tasks)
@@ -471,23 +472,11 @@ class TodoList(val config: Config) {
                 val doneFile = config.doneFile
                 try {
                     if (doneFile.exists()) {
-                        val counts = HashMap<String, Int>()
-                        archived.forEach { t ->
-                            val line = t.inFileFormat(config.useUUIDs)
-                            counts[line] = (counts[line] ?: 0) + 1
-                        }
-                        val remaining = ArrayList<String>()
-                        doneFile.readLines().forEach { line ->
-                            val count = counts[line] ?: 0
-                            if (count > 0) {
-                                counts[line] = count - 1
-                            } else {
-                                remaining.add(line)
-                            }
-                        }
-                        val text = if (remaining.isEmpty()) "" else
-                            remaining.joinToString(config.eol) + config.eol
-                        FileStore.writeFile(doneFile, text)
+                        val remaining = ArchiveOps.removeLines(
+                            doneFile.readLines(),
+                            ArchiveOps.archivedLines(archived, config.useUUIDs)
+                        )
+                        FileStore.writeFile(doneFile, ArchiveOps.serialize(remaining, config.eol))
                     }
                 } catch (e: Exception) {
                     Log.e(tag, "Failed to undo archive", e)
