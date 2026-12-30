@@ -45,9 +45,6 @@ jobs:
           sdkmanager "platforms;android-37.0" "build-tools;37.0.0" > /dev/null 2>&1 \
             || sdkmanager "platforms;android-37" "build-tools;37.0.0" > /dev/null 2>&1 || true
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Decode signing keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -69,7 +66,9 @@ jobs:
           EOF
 
       - name: Build release APKs
-        run: ./gradlew --no-daemon assembleCloudlessColorRelease assembleCloudlessMonoRelease
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleCloudlessColorRelease assembleCloudlessMonoRelease
 
       - name: Read version
         id: version
