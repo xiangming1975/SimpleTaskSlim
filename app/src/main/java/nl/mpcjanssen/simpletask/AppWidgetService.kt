@@ -52,11 +52,11 @@ data class AppWidgetRemoteViewsFactory(val intent: Intent) : RemoteViewsService.
         return filter
     }
 
-    private fun createSelectedIntent(position: Int): Intent {
+    private fun createSelectedIntent(task: Task): Intent {
         val target = Intent()
         val currentFilter = filter
         currentFilter.saveInIntentTrusted(target)
-        target.putExtra(Constants.INTENT_SELECTED_TASK_LINE, position)
+        target.putExtra(Constants.INTENT_SELECTED_TASK_ID, task.id)
         return target
     }
 
@@ -177,7 +177,7 @@ data class AppWidgetRemoteViewsFactory(val intent: Intent) : RemoteViewsService.
         }
         rv.setOnClickFillInIntent(
             R.id.taskline,
-            createSelectedIntent(TodoApplication.todoList.getTaskIndex(task))
+            createSelectedIntent(task)
         )
         return rv
     }

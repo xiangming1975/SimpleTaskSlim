@@ -8,6 +8,7 @@ import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.EditText
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
@@ -38,13 +39,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
     private var scriptFragment: FilterScriptFragment? = null
     private var m_page = 0
 
-    override fun onBackPressed() {
-        if (!asWidgetConfigure && !asWidgetReConfigure) {
-            applyFilter()
-        }
-        super.onBackPressed()
-    }
-
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -58,11 +52,17 @@ class FilterActivity : ThemedNoActionBarActivity() {
         supportActionBar?.setHomeAsUpIndicator(R.drawable.ic_close_white_24dp)
 
         val intent = intent
-        val environment: String = intent.action?.let {
-            asWidgetConfigure = it == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE
-            val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
+        val environment: String = if (intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE) {
+            asWidgetConfigure = true
+            val id = if (intent.hasExtra(Constants.EXTRA_WIDGET_ID)) {
+                intent.getIntExtra(Constants.EXTRA_WIDGET_ID, 0)
+            } else {
+                intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
+            }
             "widget$id"
-        } ?: "mainui"
+        } else {
+            "mainui"
+        }
 
         val context = applicationContext
         if (intent.getBooleanExtra(EXTRA_LOADED_SAVED_FILTER, false)) {
@@ -87,6 +87,17 @@ class FilterActivity : ThemedNoActionBarActivity() {
             setTitle(R.string.create_widget)
             mFilter = Query(prefs, luaModule = environment)
         }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (!asWidgetConfigure && !asWidgetReConfigure) {
+                    applyFilter()
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
 
         pagerAdapter = ScreenSlidePagerAdapter(supportFragmentManager)
 
@@ -227,7 +238,7 @@ class FilterActivity : ThemedNoActionBarActivity() {
     }
 
     private fun showSavedFiltersDialog() {
-        val names = QueryStore.ids()
+        val names = QueryStore.ids().sorted()
         if (names.isEmpty()) {
             AlertDialog.Builder(this)
                 .setTitle(R.string.show_filter_drawer)
@@ -468,6 +479,10 @@ class FilterActivity : ThemedNoActionBarActivity() {
             return when (type) {
                 PROJECT_TAB -> TodoApplication.config.tagTerm
                 CONTEXT_TAB -> TodoApplication.config.listTerm
+                PRIO_TAB -> getString(R.string.filter_tab_header_prio)
+                OTHER_TAB -> getString(R.string.filter_tab_header_other)
+                SORT_TAB -> getString(R.string.filter_tab_header_sort)
+                SCRIPT_TAB -> getString(R.string.filter_tab_header_script)
                 else -> type
             }
         }
@@ -486,10 +501,10 @@ class FilterActivity : ThemedNoActionBarActivity() {
         const val TAB_TYPE = "type"
         const val CONTEXT_TAB = "context"
         const val PROJECT_TAB = "project"
-        val PRIO_TAB = getString(R.string.filter_tab_header_prio)
-        val OTHER_TAB = getString(R.string.filter_tab_header_other)
-        val SORT_TAB = getString(R.string.filter_tab_header_sort)
-        val SCRIPT_TAB = getString(R.string.filter_tab_header_script)
+        const val PRIO_TAB = "prio"
+        const val OTHER_TAB = "other"
+        const val SORT_TAB = "sort"
+        const val SCRIPT_TAB = "script"
 
         // Constants for saving state
         const val FILTER_ITEMS = "items"

@@ -61,13 +61,22 @@
                         android:layout_height="wrap_content"
                         android:showDividers="middle"
                         android:visibility="gone">
-                        <!--suppress AndroidMissingOnClickHandler -->
-                        <TextView
-                            android:id="@+id/filter_text"
+                        <HorizontalScrollView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_gravity="center_vertical"
-                            android:layout_weight="1" />
+                            android:layout_weight="1"
+                            android:scrollbars="none">
+
+                            <LinearLayout
+                                android:id="@+id/filter_chips"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingStart="4dp"
+                                android:paddingEnd="4dp" />
+                        </HorizontalScrollView>
 
                         <ImageButton
                             android:id="@+id/actionbar_clear"
@@ -97,6 +106,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|end"
                     android:layout_margin="16dp"
+                    android:contentDescription="@string/addtask"
                     android:src="@drawable/ic_add_white_24dp"
                     android:tooltipText="@string/addtask" />
 
@@ -106,8 +116,10 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|end"
                     android:layout_margin="16dp"
+                    android:contentDescription="@string/add_to_calendar"
                     android:src="@drawable/ic_insert_invitation_white_24dp"
-                    android:tooltipText="@string/add_to_calendar" />
+                    android:tooltipText="@string/add_to_calendar"
+                    android:visibility="gone" />
             </FrameLayout>
 
             <ProgressBar

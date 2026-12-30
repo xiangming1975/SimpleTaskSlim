@@ -13,6 +13,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
 import nl.mpcjanssen.simpletask.util.markdownAssetAsHtml
 import java.util.*
 
@@ -25,16 +26,6 @@ class HelpScreen : ThemedActionBarActivity() {
         wv.settings.userAgentString =
             "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/535.19 (KHTML, like Gecko) Chrome/18.0.1025.45 Safari/535.19"
         wv.loadUrl(url)
-    }
-
-    override fun onBackPressed() {
-        Log.d(TAG, "History " + history + "empty: " + history.empty())
-        history.pop()
-        if (!history.empty()) {
-            showMarkdownAsset(wvHelp!!, this, history.pop())
-        } else {
-            super.onBackPressed()
-        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +43,23 @@ class HelpScreen : ThemedActionBarActivity() {
         actionBar?.setDisplayHomeAsUpEnabled(true)
 
         wvHelp = findViewById<WebView>(R.id.help_view)
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (history.isNotEmpty()) {
+                    history.pop()
+                    if (history.isNotEmpty()) {
+                        showMarkdownAsset(wvHelp!!, this@HelpScreen, history.pop())
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                } else {
+                    isEnabled = false
+                    onBackPressedDispatcher.onBackPressed()
+                }
+            }
+        })
 
         // Prevent brief flash of white when loading WebView.
         if (TodoApplication.config.isDarkTheme || TodoApplication.config.isBlackTheme) {

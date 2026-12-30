@@ -11,15 +11,20 @@
 
 package nl.mpcjanssen.simpletask
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.DatePickerDialog
 import android.app.PendingIntent
 import android.app.SearchManager
 import android.content.*
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.TypedArray
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.CalendarContract
 import android.provider.CalendarContract.Events
 import android.util.Log
@@ -27,6 +32,7 @@ import android.view.*
 import android.view.inputmethod.InputMethodManager
 import android.widget.*
 import android.widget.AdapterView.OnItemLongClickListener
+import androidx.activity.OnBackPressedCallback
 import androidx.annotation.StyleableRes
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AlertDialog
@@ -39,8 +45,11 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import hirondelle.date4j.DateTime
-import nl.mpcjanssen.simpletask.adapters.DrawerAdapter
+import nl.mpcjanssen.simpletask.adapters.FilterState
+import nl.mpcjanssen.simpletask.adapters.FilterTriStateAdapter
+import nl.mpcjanssen.simpletask.adapters.SavedFilterAdapter
 import nl.mpcjanssen.simpletask.databinding.MainBinding
 import nl.mpcjanssen.simpletask.remote.FileStore
 import nl.mpcjanssen.simpletask.task.*
@@ -55,6 +64,7 @@ import androidx.core.graphics.drawable.toDrawable
 class Simpletask : ThemedNoActionBarActivity() {
     companion object {
         private const val REQUEST_PREFERENCES = 1
+        private const val REQUEST_NOTIFICATIONS = 2
 
         val URI_BASE = Uri.fromParts("Simpletask", "", null)!!
         val URI_SEARCH = Uri.withAppendedPath(URI_BASE, "search")!!
@@ -73,9 +83,36 @@ class Simpletask : ThemedNoActionBarActivity() {
 
     private var m_drawerToggle: ActionBarDrawerToggle? = null
     private var m_savedInstanceState: Bundle? = null
+    private var scrollListener: ViewTreeObserver.OnScrollChangedListener? = null
     private lateinit var binding: MainBinding
+    private lateinit var itemTouchHelper: ItemTouchHelper
 
     private val uiHandler = UiHandler()
+    private val searchHandler = Handler(Looper.getMainLooper())
+    private var pendingSearchText: String? = null
+    private var pendingPinTasks: List<Task> = emptyList()
+    private val pendingSearchRunnable = Runnable {
+        val newText = pendingSearchText ?: return@Runnable
+        pendingSearchText = null
+        val query = TodoApplication.config.mainQuery
+        query.search = newText
+        TodoApplication.config.mainQuery = query
+        uiHandler.forEvent(Event.FILTER_CHANGED)
+    }
+
+    private fun applySearchText(newText: String) {
+        searchHandler.removeCallbacks(pendingSearchRunnable)
+        pendingSearchText = null
+        val query = TodoApplication.config.mainQuery
+        query.search = newText
+        TodoApplication.config.mainQuery = query
+        uiHandler.forEvent(Event.FILTER_CHANGED)
+    }
+
+    private fun cancelPendingSearch() {
+        searchHandler.removeCallbacks(pendingSearchRunnable)
+        pendingSearchText = null
+    }
 
     public override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,32 +136,40 @@ class Simpletask : ThemedNoActionBarActivity() {
             completeTasks(it)
             // Update the tri state checkbox
             handleMode(mapOf(Mode.SELECTION to { invalidateOptionsMenu() }))
-            TodoApplication.todoList.notifyTasklistChanged(
-                TodoApplication.config.todoFile, save = false, refreshMainUI = true
-            )
         }, unCompleteAction = {
             uncompleteTasks(it)
             // Update the tri state checkbox
             handleMode(mapOf(Mode.SELECTION to { invalidateOptionsMenu() }))
-            TodoApplication.todoList.notifyTasklistChanged(
-                TodoApplication.config.todoFile, true
-            )
-        }, onClickAction = {
-            if (!TodoApplication.todoList.isDoneTask(it)) {
-                val newSelectedState = !TodoApplication.todoList.isSelected(it)
-                if (newSelectedState) {
-                    TodoApplication.todoList.selectTasks(listOf(it))
+        }, onClickAction = { task ->
+            if (!TodoApplication.todoList.isDoneTask(task)) {
+                if (TodoApplication.todoList.selectedTasks.isNotEmpty()) {
+                    val newSelectedState = !TodoApplication.todoList.isSelected(task)
+                    if (newSelectedState) {
+                        TodoApplication.todoList.selectTasks(listOf(task))
+                    } else {
+                        TodoApplication.todoList.unSelectTasks(listOf(task))
+                    }
+                    invalidateOptionsMenu()
                 } else {
-                    TodoApplication.todoList.unSelectTasks(listOf(it))
+                    editSingleTask(task)
                 }
-                invalidateOptionsMenu()
+            }
+        }, onLongClickAction = { task ->
+            if (!TodoApplication.todoList.isSelected(task)) {
+                TodoApplication.todoList.selectTasks(listOf(task))
+            }
+            invalidateOptionsMenu()
+        }, startDragAction = { holder ->
+            if (::itemTouchHelper.isInitialized) {
+                itemTouchHelper.startDrag(holder)
             }
         })
 
         binding = MainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        ItemTouchHelper(DragTasksCallback(taskAdapter)).attachToRecyclerView(listView)
+        itemTouchHelper = ItemTouchHelper(DragTasksCallback(taskAdapter))
+        itemTouchHelper.attachToRecyclerView(listView)
 
         localBroadcastManager = TodoApplication.app.localBroadCastManager
 
@@ -160,6 +205,51 @@ class Simpletask : ThemedNoActionBarActivity() {
 
         m_broadcastReceiver = broadcastReceiver
         setSupportActionBar(binding.mainActionbar)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                handleMode(mapOf(Mode.SAVED_FILTER_DRAWER to {
+                    closeDrawer(SAVED_FILTER_DRAWER)
+                }, Mode.QUICK_FILTER_DRAWER to {
+                    closeDrawer(QUICK_FILTER_DRAWER)
+                }, Mode.SELECTION to {
+                    closeSelectionMode()
+                }, Mode.MAIN to {
+                    finish()
+                }))
+            }
+        })
+
+        // One-time initialization of the drawer toggle, layout manager and scroll listener.
+        // handleIntent() runs on every onResume(), so doing this there leaked a new toggle and
+        // scroll listener on every resume and reset the adapter.
+        val drawerLayout = binding.drawerLayout
+        m_drawerToggle = object : ActionBarDrawerToggle(
+            this,
+            drawerLayout,
+            R.string.changelist,
+            R.string.app_label,
+        ) {
+            override fun onDrawerClosed(view: View) {
+                invalidateOptionsMenu()
+            }
+
+            override fun onDrawerOpened(drawerView: View) {
+                invalidateOptionsMenu()
+            }
+        }
+        drawerLayout.addDrawerListener(m_drawerToggle!!)
+        supportActionBar?.let {
+            it.setDisplayHomeAsUpEnabled(true)
+            it.setHomeButtonEnabled(true)
+            m_drawerToggle!!.isDrawerIndicatorEnabled = true
+        }
+        listView.layoutManager = LinearLayoutManager(this)
+        listView.adapter = taskAdapter
+        scrollListener = ViewTreeObserver.OnScrollChangedListener {
+            updateScrollPosition(listView)
+        }
+        listView.viewTreeObserver?.addOnScrollChangedListener(scrollListener)
+        binding.fab.setOnClickListener { startAddTaskActivity() }
 
         // Replace drawables if the theme is dark
         if (TodoApplication.config.isDarkTheme || TodoApplication.config.isBlackTheme) {
@@ -232,11 +322,18 @@ class Simpletask : ThemedNoActionBarActivity() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
-
+        cancelPendingSearch()
+        scrollListener?.let { listener ->
+            if (listView.viewTreeObserver?.isAlive == true) {
+                listView.viewTreeObserver?.removeOnScrollChangedListener(listener)
+            }
+        }
+        scrollListener = null
+        m_drawerToggle?.let { binding.drawerLayout.removeDrawerListener(it) }
         m_broadcastReceiver?.let {
             localBroadcastManager!!.unregisterReceiver(it)
         }
+        super.onDestroy()
     }
 
 
@@ -254,19 +351,6 @@ class Simpletask : ThemedNoActionBarActivity() {
             TodoApplication.config.lastScrollPosition = position
             TodoApplication.config.lastScrollOffset = offset
         }
-    }
-
-    @Suppress("DEPRECATION")
-    override fun onBackPressed() {
-        handleMode(mapOf(Mode.SAVED_FILTER_DRAWER to {
-            closeDrawer(SAVED_FILTER_DRAWER)
-        }, Mode.QUICK_FILTER_DRAWER to {
-            closeDrawer(QUICK_FILTER_DRAWER)
-        }, Mode.SELECTION to {
-            closeSelectionMode()
-        }, Mode.MAIN to {
-            super.onBackPressed()
-        }))
     }
 
     private fun openLuaConfig() {
@@ -307,68 +391,63 @@ class Simpletask : ThemedNoActionBarActivity() {
     }
 
     private fun handleIntent() {
-        binding.drawerLayout.let { drawerLayout ->
-            m_drawerToggle = object : ActionBarDrawerToggle(
-                this, // host Activity
-                drawerLayout, // DrawerLayout object
-                R.string.changelist, // "open drawer" description
-                R.string.app_label, // "close drawer" description
-            ) {
-                /**
-                 * Called when a drawer has settled in a completely closed
-                 * state.
-                 */
-                override fun onDrawerClosed(view: View) {
-                    invalidateOptionsMenu()
-                }
-
-                /** Called when a drawer has settled in a completely open state.  */
-                override fun onDrawerOpened(drawerView: View) {
-                    invalidateOptionsMenu()
-                }
-            }
-
-            // Set the drawer toggle as the DrawerListener
-            val toggle = m_drawerToggle as ActionBarDrawerToggle
-            drawerLayout.removeDrawerListener(toggle)
-            drawerLayout.addDrawerListener(toggle)
-            supportActionBar?.let {
-                it.setDisplayHomeAsUpEnabled(true)
-                it.setHomeButtonEnabled(true)
-                m_drawerToggle!!.isDrawerIndicatorEnabled = true
-            }
-            m_drawerToggle!!.syncState()
-        }
-
         // Show search or applyFilter results
         val currentIntent = intent
-        val query = if (Constants.INTENT_START_FILTER == currentIntent.action) {
-            Log.i(TAG, "handleIntent")
-            currentIntent.extras?.let { extras ->
-                extras.keySet().map { Pair(it, extras[it]) }.forEach { (key, value) ->
-                    val debugString = value?.let { v ->
-                        "$v (${v.javaClass.name})"
-                    } ?: "<null>"
-                    Log.d(TAG, "$key $debugString")
+        val query = when {
+            Constants.INTENT_START_FILTER == currentIntent.action -> {
+                Log.i(TAG, "handleIntent")
+                currentIntent.extras?.let { extras ->
+                    extras.keySet().map { Pair(it, extras[it]) }.forEach { (key, value) ->
+                        val debugString = value?.let { v ->
+                            "$v (${v.javaClass.name})"
+                        } ?: "<null>"
+                        Log.d(TAG, "$key $debugString")
+                    }
                 }
+
+                val newQuery = Query(currentIntent, "mainui")
+                TodoApplication.config.mainQuery = newQuery
+                // Query is saved clear action from intent
+                currentIntent.action = ""
+                newQuery
             }
 
-            val newQuery = Query(currentIntent, "mainui")
-            TodoApplication.config.mainQuery = newQuery
-            // Query is saved clear action from intent
-            intent.action = ""
-            newQuery
-        } else {
-            // Set previous filters and sort
-            Log.i(TAG, "handleIntent: from m_prefs state")
-            TodoApplication.config.mainQuery
+            Intent.ACTION_SEARCH == currentIntent.action || currentIntent.hasExtra(SearchManager.QUERY) -> {
+                val searchQuery = currentIntent.getStringExtra(SearchManager.QUERY)
+                if (!searchQuery.isNullOrEmpty()) {
+                    val newQuery = TodoApplication.config.mainQuery
+                    newQuery.search = searchQuery
+                    TodoApplication.config.mainQuery = newQuery
+                }
+                currentIntent.action = ""
+                currentIntent.removeExtra(SearchManager.QUERY)
+                TodoApplication.config.mainQuery
+            }
+
+            else -> {
+                // Set previous filters and sort
+                Log.i(TAG, "handleIntent: from m_prefs state")
+                TodoApplication.config.mainQuery
+            }
         }
 
-        if (currentIntent.hasExtra(Constants.INTENT_SELECTED_TASK_LINE)) {
+        val selectedTaskId = currentIntent.getStringExtra(Constants.INTENT_SELECTED_TASK_ID)
+        if (selectedTaskId != null) {
+            currentIntent.removeExtra(Constants.INTENT_SELECTED_TASK_ID)
+            val selectedTask = TodoApplication.todoList.getTaskWithId(selectedTaskId)
+            if (selectedTask != null) {
+                TodoApplication.todoList.clearSelection()
+                TodoApplication.todoList.selectTasks(listOf(selectedTask))
+                val position = taskAdapter.getPosition(selectedTask)
+                if (position >= 0) {
+                    TodoApplication.config.lastScrollPosition = position
+                    TodoApplication.config.lastScrollOffset = 0
+                }
+            }
+        } else if (currentIntent.hasExtra(Constants.INTENT_SELECTED_TASK_LINE)) {
             Log.d(TAG, "Selection from intent")
             val position = currentIntent.getIntExtra(Constants.INTENT_SELECTED_TASK_LINE, -1)
             currentIntent.removeExtra(Constants.INTENT_SELECTED_TASK_LINE)
-            intent = currentIntent
             if (position > -1) {
                 val itemAtPosition = TodoApplication.todoList.getTaskAt(position)
                 itemAtPosition?.let {
@@ -380,15 +459,7 @@ class Simpletask : ThemedNoActionBarActivity() {
             }
         }
 
-        listView.layoutManager = LinearLayoutManager(this)
-        listView.adapter = this.taskAdapter
         taskAdapter.setFilteredTasks(this, query)
-        val listener = ViewTreeObserver.OnScrollChangedListener {
-            updateScrollPosition(listView)
-        }
-        listView.viewTreeObserver?.addOnScrollChangedListener(listener)
-
-        binding.fab.setOnClickListener { startAddTaskActivity() }
     }
 
     private fun startLogin() {
@@ -396,7 +467,7 @@ class Simpletask : ThemedNoActionBarActivity() {
     }
 
     private fun updateCompletionCheckboxState() {
-        val cbItem = binding.toolbar.menu.findItem(R.id.multicomplete_checkbox) ?: return
+        val cbItem = options_menu?.findItem(R.id.multicomplete_checkbox) ?: return
         val selectedTasks = TodoApplication.todoList.selectedTasks
         val count = selectedTasks.count()
         val completedCount = selectedTasks.count { it.isCompleted() }
@@ -414,7 +485,7 @@ class Simpletask : ThemedNoActionBarActivity() {
             else -> {
                 cbItem.setIcon(R.drawable.ic_indeterminate_check_box_white_24dp)
                 cbItem.setOnMenuItemClickListener {
-                    val popup = PopupMenu(this, binding.toolbar)
+                    val popup = PopupMenu(this, binding.mainActionbar)
                     val menuInflater = popup.menuInflater
                     menuInflater.inflate(R.menu.completion_popup, popup.menu)
                     popup.show()
@@ -444,33 +515,38 @@ class Simpletask : ThemedNoActionBarActivity() {
             mapOf(Mode.SAVED_FILTER_DRAWER to {
                 inflater.inflate(R.menu.nav_drawer, menu)
                 setTitle(R.string.filter_saved_prompt)
+                binding.fab.visibility = View.VISIBLE
+                binding.selectionFab.visibility = View.GONE
+                binding.toolbar.visibility = View.GONE
             }, Mode.QUICK_FILTER_DRAWER to {
                 inflater.inflate(R.menu.filter_drawer, menu)
                 setTitle(R.string.title_filter_drawer)
+                binding.fab.visibility = View.VISIBLE
+                binding.selectionFab.visibility = View.GONE
+                binding.toolbar.visibility = View.GONE
             }, Mode.SELECTION to {
-                val actionColor = ContextCompat.getDrawable(this, R.color.gray74)
-                actionBar.setBackgroundDrawable(actionColor)
-
-                // if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                window.statusBarColor = ContextCompat.getColor(this, R.color.gray87)
-                // }
+                val attrs: TypedArray = obtainStyledAttributes(
+                    intArrayOf(android.R.attr.colorPrimaryDark)
+                )
+                val selectionColor = try {
+                    attrs.getColor(0, ContextCompat.getColor(this, android.R.color.black))
+                } finally {
+                    attrs.recycle()
+                }
+                actionBar.setBackgroundDrawable(selectionColor.toDrawable())
+                window.statusBarColor = selectionColor
 
                 inflater.inflate(R.menu.task_context_actionbar, menu)
-                title = "${TodoApplication.todoList.numSelected()}"
+                title = "${TodoApplication.todoList.numSelected()} ${getString(R.string.selected)}"
                 toggle.isDrawerIndicatorEnabled = false
                 binding.fab.visibility = View.GONE
-                binding.toolbar.setOnMenuItemClickListener { item ->
-                    onOptionsItemSelected(item)
-                }
-                binding.toolbar.visibility = View.VISIBLE
-                binding.toolbar.menu.clear()
-                inflater.inflate(R.menu.task_context, binding.toolbar.menu)
+                // A single contextual toolbar is used in selection mode; keep the legacy
+                // bottom toolbar hidden.
+                binding.toolbar.visibility = View.GONE
 
                 if (!TodoApplication.config.useListAndTagIcons) {
-                    binding.toolbar.menu?.apply {
-                        findItem(R.id.update_lists)?.setIcon(R.drawable.ic_action_todotxt_lists)
-                        findItem(R.id.update_tags)?.setIcon(R.drawable.ic_action_todotxt_tags)
-                    }
+                    menu.findItem(R.id.update_lists)?.setIcon(R.drawable.ic_action_todotxt_lists)
+                    menu.findItem(R.id.update_tags)?.setIcon(R.drawable.ic_action_todotxt_tags)
                 }
 
                 updateCompletionCheckboxState()
@@ -612,6 +688,7 @@ class Simpletask : ThemedNoActionBarActivity() {
                 // When the actionView collapse and the textView is reset
                 // ugly global hack around this
                 m_ignoreSearchChangeCallback = true
+                applySearchText(query)
                 menu.findItem(R.id.search).collapseActionView()
                 m_ignoreSearchChangeCallback = false
 
@@ -620,10 +697,10 @@ class Simpletask : ThemedNoActionBarActivity() {
 
             override fun onQueryTextChange(newText: String): Boolean {
                 if (!m_ignoreSearchChangeCallback) {
-                    val query = TodoApplication.config.mainQuery
-                    query.search = newText
-                    TodoApplication.config.mainQuery = query
-                    uiHandler.forEvent(Event.FILTER_CHANGED)
+                    // Debounce typing so filtering does not restart on every keystroke.
+                    pendingSearchText = newText
+                    searchHandler.removeCallbacks(pendingSearchRunnable)
+                    searchHandler.postDelayed(pendingSearchRunnable, 200L)
                 }
 
                 return true
@@ -662,14 +739,18 @@ class Simpletask : ThemedNoActionBarActivity() {
     }
 
     private fun completeTasks(tasks: List<Task>) {
-        TodoApplication.todoList.complete(
+        val originalPriorities = tasks.associateWith { it.priority }
+        val recurrenceExtras = TodoApplication.todoList.completeAndArchive(
             tasks, TodoApplication.config.hasKeepPrio, TodoApplication.config.hasAppendAtEnd
         )
-        val config = TodoApplication.config
-        if (config.todoFile.canonicalPath == config.doneFile.canonicalPath) {
-            TodoApplication.todoList.notifyTasklistChanged(config.todoFile, true)
-        } else {
-            TodoApplication.todoList.archive(config.todoFile, config.doneFile, tasks, config.eol)
+        if (tasks.isNotEmpty()) {
+            Snackbar.make(binding.root, R.string.task_completed, Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo) {
+                    TodoApplication.todoList.undoComplete(
+                        tasks, recurrenceExtras, originalPriorities
+                    )
+                }
+                .show()
         }
     }
 
@@ -733,6 +814,15 @@ class Simpletask : ThemedNoActionBarActivity() {
             TodoApplication.todoList.removeAll(tasks)
             TodoApplication.todoList.notifyTasklistChanged(TodoApplication.config.todoFile, true)
             invalidateOptionsMenu()
+            Snackbar.make(binding.root, R.string.task_deleted, Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo) {
+                    TodoApplication.todoList.add(tasks, TodoApplication.config.hasAppendAtEnd)
+                    TodoApplication.todoList.notifyTasklistChanged(
+                        TodoApplication.config.todoFile, true
+                    )
+                    invalidateOptionsMenu()
+                }
+                .show()
         }
         showConfirmationDialog(this, R.string.delete_task_message, delete, title)
     }
@@ -861,7 +951,9 @@ class Simpletask : ThemedNoActionBarActivity() {
             calendarDescription = selectedTasksAsString()
         }
 
-        intent = Intent(Intent.ACTION_EDIT).apply {
+        // Use a local Intent here. Assigning to the Activity `intent` property would
+        // overwrite Simpletask's own launch intent.
+        val calendarIntent = Intent(Intent.ACTION_EDIT).apply {
             type = Constants.ANDROID_EVENT
             putExtra(Events.TITLE, calendarTitle)
             putExtra(Events.DESCRIPTION, calendarDescription)
@@ -871,24 +963,35 @@ class Simpletask : ThemedNoActionBarActivity() {
         // Some calendar providers need this.
         val dueDate = checkedTasks.getOrNull(0)?.dueDate
         val calDate = if (checkedTasks.size == 1 && dueDate != null) {
-            val year = dueDate.substring(0, 4).toInt()
-            val month = dueDate.substring(5, 7).toInt() - 1
-            val day = dueDate.substring(8, 10).toInt()
-            GregorianCalendar(year, month, day)
+            try {
+                val year = dueDate.substring(0, 4).toInt()
+                val month = dueDate.substring(5, 7).toInt() - 1
+                val day = dueDate.substring(8, 10).toInt()
+                GregorianCalendar(year, month, day)
+            } catch (e: Exception) {
+                Log.w(TAG, "Invalid due date for calendar appointment: $dueDate", e)
+                GregorianCalendar()
+            }
         } else {
             GregorianCalendar()
         }
 
-        intent.putExtra(
+        calendarIntent.putExtra(
             CalendarContract.EXTRA_EVENT_BEGIN_TIME, calDate.timeInMillis
         )
-        intent.putExtra(
+        calendarIntent.putExtra(
             CalendarContract.EXTRA_EVENT_END_TIME, calDate.timeInMillis + 60 * 60 * 1000
         )
 
-        // val sanitizedIntent = IntentSanitizer.Builder().build().sanitizeByFiltering(intent)
-        // startActivity(sanitizedIntent)
-        startActivity(intent)
+        try {
+            startActivity(calendarIntent)
+        } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "No calendar app available", e)
+            showToastLong(applicationContext, "No calendar app available")
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Calendar app access denied", e)
+            showToastLong(applicationContext, "Calendar app access denied")
+        }
     }
 
     private fun startAddTaskActivity() {
@@ -896,6 +999,11 @@ class Simpletask : ThemedNoActionBarActivity() {
         TodoApplication.todoList.editTasks(
             this, TodoApplication.todoList.selectedTasks, TodoApplication.config.mainQuery.prefill
         )
+    }
+
+    private fun editSingleTask(task: Task) {
+        if (TodoApplication.todoList.isDoneTask(task)) return
+        TodoApplication.todoList.editTasks(this, listOf(task), "")
     }
 
     private fun startPreferencesActivity() {
@@ -939,6 +1047,7 @@ class Simpletask : ThemedNoActionBarActivity() {
     }
 
     private fun clearFilter() {
+        cancelPendingSearch()
         TodoApplication.config.mainQuery = TodoApplication.config.mainQuery.clear()
         intent = TodoApplication.config.mainQuery.saveInIntent(intent)
         uiHandler.forEvent(Event.CLEAR_FILTER)
@@ -951,8 +1060,15 @@ class Simpletask : ThemedNoActionBarActivity() {
     }
 
     private fun deleteSavedQuery(id: String) {
-        QueryStore.delete(id)
-        uiHandler.forEvent(Event.SAVED_FILTER_DELETED)
+        showConfirmationDialog(
+            this,
+            R.string.delete_filter_message,
+            DialogInterface.OnClickListener { _, _ ->
+                QueryStore.delete(id)
+                uiHandler.forEvent(Event.SAVED_FILTER_DELETED)
+            },
+            getString(R.string.delete_filter_title)
+        )
     }
 
     private fun updateSavedQuery(oldQuery: NamedQuery, newQuery: Query) {
@@ -1032,9 +1148,37 @@ class Simpletask : ThemedNoActionBarActivity() {
         }
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_NOTIFICATIONS) {
+            val tasks = pendingPinTasks
+            pendingPinTasks = emptyList()
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                if (tasks.isNotEmpty()) pinNotification(tasks)
+            } else {
+                showToastLong(this, R.string.notification_permission_denied)
+            }
+        }
+    }
+
     private fun pinNotification(checkedTasks: List<Task>) {
+        if (checkedTasks.isEmpty()) return
         if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) {
-            showToastLong(this, "No notification permission")
+            if (Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                pendingPinTasks = checkedTasks
+                requestPermissions(
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS
+                )
+            } else {
+                showToastLong(this, R.string.notification_permission_required)
+            }
             return
         }
 
@@ -1048,7 +1192,7 @@ class Simpletask : ThemedNoActionBarActivity() {
                 it.putExtra(Constants.EXTRA_TASK_ID, task.id)
                 PendingIntent.getService(this, taskIdHash, it, PendingIntent.FLAG_IMMUTABLE)
             }
-            var builder = NotificationCompat.Builder(this, "pin-notifications")
+            val builder = NotificationCompat.Builder(this, Constants.NOTIFICATION_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_done_white_24dp).setContentTitle(task.text)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT).setContentIntent(editTaskIntent)
                 .addAction(R.drawable.ic_done_white_24dp, getString(R.string.done), markDoneIntent)
@@ -1057,10 +1201,11 @@ class Simpletask : ThemedNoActionBarActivity() {
             with(NotificationManagerCompat.from(this)) {
                 notify(taskIdHash, builder.build())
             }
+        }
 
-            if (!TodoApplication.config.hasKeepSelection) {
-                TodoApplication.todoList.clearSelection()
-            }
+        if (!TodoApplication.config.hasKeepSelection) {
+            TodoApplication.todoList.clearSelection()
+            invalidateOptionsMenu()
         }
     }
 
@@ -1129,26 +1274,139 @@ class Simpletask : ThemedNoActionBarActivity() {
             }
         }
 
-        private fun updateFilterBar() {
-            binding.actionbar.visibility = when {
-                TodoApplication.config.mainQuery.hasFilter() -> View.VISIBLE
-                else -> View.GONE
-            }
+        private fun dp(value: Int): Int {
+            return (value * this@Simpletask.resources.displayMetrics.density).toInt()
+        }
 
-            Log.d(TAG, "Update applyFilter bar")
-            val count = taskAdapter.countVisibleTasks
-            val total = taskAdapter.countTotalTasks
-            binding.filterText.text = TodoApplication.config.mainQuery.getTitle(
-                count,
-                total,
-                getText(R.string.priority_prompt),
-                TodoApplication.config.tagTerm,
-                TodoApplication.config.listTerm,
-                getText(R.string.search),
-                getText(R.string.script),
-                getText(R.string.title_filter_applied),
-                getText(R.string.no_filter)
+        private fun addFilterChip(
+            label: String,
+            removable: Boolean = true,
+            onRemove: (() -> Unit)? = null
+        ) {
+            val chip = TextView(this@Simpletask)
+            chip.text = if (removable) "$label  ×" else label
+            chip.textSize = 13f
+            chip.setTextColor(ContextCompat.getColor(this@Simpletask, R.color.white))
+            chip.setBackgroundResource(R.drawable.bg_filter_chip)
+            chip.setPadding(dp(10), dp(4), dp(10), dp(4))
+            chip.isSingleLine = true
+            if (removable) {
+                chip.contentDescription = getString(R.string.remove_filter) + ": " + label
+                chip.setOnClickListener { onRemove?.invoke() }
+            }
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
             )
+            params.marginEnd = dp(6)
+            chip.layoutParams = params
+            binding.filterChips.addView(chip)
+        }
+
+        private fun changeQuery(mutator: (Query) -> Unit) {
+            val query = TodoApplication.config.mainQuery
+            mutator(query)
+            TodoApplication.config.mainQuery = query
+            forEvent(Event.FILTER_CHANGED)
+        }
+
+        private fun updateFilterBar() {
+            binding.filterChips.removeAllViews()
+            val query = TodoApplication.config.mainQuery
+            if (!query.hasFilter()) {
+                binding.actionbar.visibility = View.GONE
+                return
+            }
+            binding.actionbar.visibility = View.VISIBLE
+            Log.d(TAG, "Update applyFilter bar")
+
+            addFilterChip(
+                "${taskAdapter.countVisibleTasks}/${taskAdapter.countTotalTasks}",
+                removable = false
+            )
+            query.contexts.toList().forEach { context ->
+                val label = if (query.contextsNot) "!@$context" else "@$context"
+                addFilterChip(label) {
+                    changeQuery { q ->
+                        q.contexts.remove(context)
+                        if (q.contexts.isEmpty()) q.contextsNot = false
+                    }
+                }
+            }
+            query.contextsExclude.toList().forEach { context ->
+                addFilterChip("!@$context") {
+                    changeQuery { q -> q.contextsExclude.remove(context) }
+                }
+            }
+            query.projects.toList().forEach { project ->
+                val label = if (query.projectsNot) "!+$project" else "+$project"
+                addFilterChip(label) {
+                    changeQuery { q ->
+                        q.projects.remove(project)
+                        if (q.projects.isEmpty()) q.projectsNot = false
+                    }
+                }
+            }
+            query.projectsExclude.toList().forEach { project ->
+                addFilterChip("!+$project") {
+                    changeQuery { q -> q.projectsExclude.remove(project) }
+                }
+            }
+            query.priorities.toList().forEach { priority ->
+                val label = if (priority == Priority.NONE) "-" else "P${priority.code}"
+                addFilterChip(label) {
+                    changeQuery { q -> q.priorities.remove(priority) }
+                }
+            }
+            query.search?.takeIf { it.isNotEmpty() }?.let { search ->
+                addFilterChip("${getString(R.string.search)}: $search") {
+                    changeQuery { q -> q.search = null }
+                }
+            }
+            if (query.useScript || !query.script.isNullOrEmpty()) {
+                addFilterChip(getString(R.string.script)) {
+                    changeQuery { q ->
+                        q.useScript = false
+                        q.script = null
+                        q.scriptTestTask = null
+                    }
+                }
+            }
+            if (query.hideCompleted) {
+                addFilterChip(getString(R.string.filter_chip_hide_completed)) {
+                    changeQuery { q -> q.hideCompleted = false }
+                }
+            }
+            if (query.hideFuture) {
+                addFilterChip(getString(R.string.filter_chip_hide_future)) {
+                    changeQuery { q -> q.hideFuture = false }
+                }
+            }
+            if (!query.hideHidden) {
+                addFilterChip(getString(R.string.filter_chip_show_hidden)) {
+                    changeQuery { q -> q.hideHidden = true }
+                }
+            }
+            if (query.hideLists) {
+                addFilterChip(getString(R.string.filter_chip_hide_lists)) {
+                    changeQuery { q -> q.hideLists = false }
+                }
+            }
+            if (query.hideTags) {
+                addFilterChip(getString(R.string.filter_chip_hide_tags)) {
+                    changeQuery { q -> q.hideTags = false }
+                }
+            }
+            if (query.hideCreateDate) {
+                addFilterChip(getString(R.string.filter_chip_hide_create_date)) {
+                    changeQuery { q -> q.hideCreateDate = false }
+                }
+            }
+            if (query.createIsThreshold) {
+                addFilterChip(getString(R.string.filter_chip_create_is_threshold)) {
+                    changeQuery { q -> q.createIsThreshold = false }
+                }
+            }
         }
 
         private fun updateSavedFilterDrawer() {
@@ -1156,58 +1414,87 @@ class Simpletask : ThemedNoActionBarActivity() {
                 QueryStore.ids().mapTo(mutableListOf()) { Pair(it, QueryStore.get(it)) }
             val hasQueries = !idQueryPairs.isEmpty()
             val queries = idQueryPairs.sortedBy { it.second.name }
+            val activeFilter = TodoApplication.config.mainQuery
+            val activeFilterJson = activeFilter.saveInJSON().toString(2)
             val names = if (hasQueries) {
-                queries.map { it.second.name }
+                queries.map { entry ->
+                    if (entry.second.query.saveInJSON().toString(2) == activeFilterJson) {
+                        "✓ ${entry.second.name}"
+                    } else {
+                        entry.second.name
+                    }
+                }
             } else {
                 val result = ArrayList<String>()
                 result.add(getString(R.string.nav_drawer_hint))
                 result
             }
 
-            binding.navDrawer.adapter =
-                ArrayAdapter(this@Simpletask, R.layout.drawer_list_item, names)
             if (hasQueries) {
+                binding.navDrawer.adapter = SavedFilterAdapter(
+                    layoutInflater, names
+                ) { position, anchor ->
+                    showSavedFilterMenu(queries, position, anchor)
+                }
                 binding.navDrawer.choiceMode = AbsListView.CHOICE_MODE_NONE
                 binding.navDrawer.isLongClickable = true
                 binding.navDrawer.onItemClickListener =
                     AdapterView.OnItemClickListener { _, _, position, _ ->
-                        queries[position].let {
-                            val query = it.second.query
-                            intent = query.saveInIntentTrusted(intent)
-                            TodoApplication.config.mainQuery = query
-                            taskAdapter.setFilteredTasks(this@Simpletask, query)
-                            runOnUiThread {
-                                closeDrawer(SAVED_FILTER_DRAWER)
-                                updateQuickFilterDrawer()
-                            }
-                        }
-
+                        applySavedFilter(queries, position)
                     }
                 binding.navDrawer.onItemLongClickListener =
                     OnItemLongClickListener { _, view, position, _ ->
-                        val query = queries[position]
-                        val popupMenu = PopupMenu(this@Simpletask, view)
-                        popupMenu.setOnMenuItemClickListener { item ->
-                            val menuId = item.itemId
-                            when (menuId) {
-                                R.id.menu_saved_filter_delete -> deleteSavedQuery(query.first)
-                                R.id.menu_saved_filter_shortcut -> createFilterShortcut(query.second)
-                                R.id.menu_saved_filter_rename -> renameSavedQuery(query.first)
-                                R.id.menu_saved_filter_update -> updateSavedQuery(
-                                    query.second, TodoApplication.config.mainQuery
-                                )
-
-                                else -> {
-                                }
-                            }
-                            true
-                        }
-                        val inflater = popupMenu.menuInflater
-                        inflater.inflate(R.menu.saved_filter, popupMenu.menu)
-                        popupMenu.show()
+                        showSavedFilterMenu(queries, position, view)
                         true
                     }
+            } else {
+                binding.navDrawer.adapter =
+                    ArrayAdapter(this@Simpletask, R.layout.drawer_list_item, names)
+                // Do not keep click listeners from the last non-empty saved-filter list:
+                // they capture an old `queries` list and would apply a deleted filter.
+                binding.navDrawer.onItemClickListener = null
+                binding.navDrawer.onItemLongClickListener = null
             }
+        }
+
+        private fun applySavedFilter(
+            queries: List<Pair<String, NamedQuery>>,
+            position: Int
+        ) {
+            queries.getOrNull(position)?.let {
+                val query = it.second.query
+                intent = query.saveInIntentTrusted(intent)
+                TodoApplication.config.mainQuery = query
+                if (!TodoApplication.config.hasKeepSelection) {
+                    TodoApplication.todoList.clearSelection()
+                }
+                taskAdapter.setFilteredTasks(this@Simpletask, query)
+                closeDrawer(SAVED_FILTER_DRAWER)
+                updateQuickFilterDrawer()
+            }
+        }
+
+        private fun showSavedFilterMenu(
+            queries: List<Pair<String, NamedQuery>>,
+            position: Int,
+            anchor: View
+        ) {
+            val query = queries.getOrNull(position) ?: return
+            val popupMenu = PopupMenu(this@Simpletask, anchor)
+            popupMenu.setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    R.id.menu_saved_filter_delete -> deleteSavedQuery(query.first)
+                    R.id.menu_saved_filter_shortcut -> createFilterShortcut(query.second)
+                    R.id.menu_saved_filter_rename -> renameSavedQuery(query.first)
+                    R.id.menu_saved_filter_update -> updateSavedQuery(
+                        query.second, TodoApplication.config.mainQuery
+                    )
+                }
+                true
+            }
+            val inflater = popupMenu.menuInflater
+            inflater.inflate(R.menu.saved_filter, popupMenu.menu)
+            popupMenu.show()
         }
 
         private fun updateTaskList(query: Query, afterOnUi: () -> Unit) {
@@ -1220,6 +1507,9 @@ class Simpletask : ThemedNoActionBarActivity() {
         private fun updateQuickFilterDrawer() {
             updateFilterBar()
 
+            val savedPosition = binding.filterDrawer.firstVisiblePosition
+            val savedOffset = binding.filterDrawer.getChildAt(0)?.top ?: 0
+
             val decoratedContexts = alfaSort(
                 TodoApplication.todoList.contexts,
                 TodoApplication.config.sortCaseSensitive,
@@ -1230,32 +1520,39 @@ class Simpletask : ThemedNoActionBarActivity() {
                 TodoApplication.config.sortCaseSensitive,
                 prefix = "-"
             ).map { "+$it" }
-            val drawerAdapter = DrawerAdapter(
+            val query = TodoApplication.config.mainQuery
+            val initialStates = HashMap<String, FilterState>()
+            decoratedContexts.forEach { item ->
+                val value = item.substring(1)
+                initialStates[item] = when {
+                    query.contexts.contains(value) -> FilterState.INCLUDE
+                    query.contextsExclude.contains(value) -> FilterState.EXCLUDE
+                    else -> FilterState.NONE
+                }
+            }
+            decoratedProjects.forEach { item ->
+                val value = item.substring(1)
+                initialStates[item] = when {
+                    query.projects.contains(value) -> FilterState.INCLUDE
+                    query.projectsExclude.contains(value) -> FilterState.EXCLUDE
+                    else -> FilterState.NONE
+                }
+            }
+            val drawerAdapter = FilterTriStateAdapter(
                 layoutInflater,
                 TodoApplication.config.listTerm,
                 decoratedContexts,
                 TodoApplication.config.tagTerm,
-                decoratedProjects
+                decoratedProjects,
+                initialStates
             )
 
             binding.filterDrawer.adapter = drawerAdapter
-            binding.filterDrawer.choiceMode = AbsListView.CHOICE_MODE_MULTIPLE
+            binding.filterDrawer.choiceMode = AbsListView.CHOICE_MODE_NONE
             binding.filterDrawer.onItemClickListener = DrawerItemClickListener()
-
-            TodoApplication.config.mainQuery.contexts.asSequence()
-                .map { drawerAdapter.getIndexOf("@$it") }.filter { it != -1 }
-                .forEach { binding.filterDrawer.setItemChecked(it, true) }
-            TodoApplication.config.mainQuery.projects.asSequence()
-                .map { drawerAdapter.getIndexOf("+$it") }.filter { it != -1 }
-                .forEach { binding.filterDrawer.setItemChecked(it, true) }
-
-            binding.filterDrawer.setItemChecked(
-                drawerAdapter.contextHeaderPosition, TodoApplication.config.mainQuery.contextsNot
-            )
-            binding.filterDrawer.setItemChecked(
-                drawerAdapter.projectsHeaderPosition, TodoApplication.config.mainQuery.projectsNot
-            )
-            binding.filterDrawer.deferNotifyDataSetChanged()
+            if (savedPosition > 0 || savedOffset != 0) {
+                binding.filterDrawer.setSelectionFromTop(savedPosition, savedOffset)
+            }
         }
 
         private fun updateConnectivityIndicator() {
@@ -1279,30 +1576,21 @@ class Simpletask : ThemedNoActionBarActivity() {
         override fun onItemClick(
             parent: AdapterView<*>, view: View, position: Int, id: Long
         ) {
-            val lv = parent as ListView
-
-            val adapter = lv.adapter as DrawerAdapter
+            val adapter = parent.adapter as? FilterTriStateAdapter ?: return
+            val (item, state) = adapter.cycleState(position) ?: return
             val query = TodoApplication.config.mainQuery
-            if (adapter.projectsHeaderPosition == position) {
-                query.projectsNot = !query.projectsNot
-            }
-            if (adapter.contextHeaderPosition == position) {
-                query.contextsNot = !query.contextsNot
-            }
-
-            val tags: ArrayList<String>
-            tags = getCheckedItems(lv, true)
-            val filteredContexts = ArrayList<String>()
-            val filteredProjects = ArrayList<String>()
-            for (tag in tags) {
-                if (tag.startsWith("+")) {
-                    filteredProjects.add(tag.substring(1))
-                } else if (tag.startsWith("@")) {
-                    filteredContexts.add(tag.substring(1))
+            val value = item.substring(1)
+            val isContext = item.startsWith("@")
+            val includeList = if (isContext) query.contexts else query.projects
+            val excludeList = if (isContext) query.contextsExclude else query.projectsExclude
+            includeList.remove(value)
+            excludeList.remove(value)
+            when (state) {
+                FilterState.INCLUDE -> includeList.add(value)
+                FilterState.EXCLUDE -> excludeList.add(value)
+                FilterState.NONE -> {
                 }
             }
-            query.contexts = filteredContexts
-            query.projects = filteredProjects
 
             TodoApplication.config.mainQuery = query
             if (!TodoApplication.config.hasKeepSelection) {

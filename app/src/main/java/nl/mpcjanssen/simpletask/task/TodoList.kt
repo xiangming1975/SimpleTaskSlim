@@ -67,7 +67,8 @@ class TodoList(val config: Config) {
         } else {
             todoItems.addAll(0, updatedItems)
         }
-
+        mLists = null
+        mTags = null
     }
 
     fun add(t: Task, atEnd: Boolean) {
@@ -78,7 +79,8 @@ class TodoList(val config: Config) {
         Log.d(tag, "Remove")
         pendingEdits.removeAll(tasks)
         todoItems.removeAll(tasks)
-
+        mLists = null
+        mTags = null
     }
 
     fun size(): Int {
@@ -131,28 +133,37 @@ class TodoList(val config: Config) {
         Log.d(tag, "Uncomplete")
         val restored = items.filter { isDoneTask(it) }
         if (restored.isNotEmpty()) {
-            restored.forEach { it.markIncomplete() }
             val remaining = doneItems.filterNot { d -> restored.any { it === d } }
+            val text = if (remaining.isEmpty()) "" else
+                remaining.joinToString(config.eol) { it.inFileFormat(config.useUUIDs) } + config.eol
             try {
-                val text = if (remaining.isEmpty()) "" else
-                    remaining.joinToString(config.eol) { it.inFileFormat(config.useUUIDs) } + config.eol
+                // Write done.txt before mutating in-memory state. If writing fails, keep the
+                // task in done.txt and in memory so it can be retried instead of being duplicated
+                // or silently removed.
                 FileStore.writeFile(config.doneFile, text)
             } catch (e: Exception) {
                 Log.e(tag, "Failed to update done.txt", e)
+                showToastShort(TodoApplication.app, "Could not update done.txt")
+                return
             }
+            restored.forEach { it.markIncomplete() }
             doneItems.removeAll(restored)
             todoItems.addAll(restored)
+            mLists = null
+            mTags = null
         }
         items.filterNot { t -> restored.any { it === t } }.forEach {
             it.markIncomplete()
         }
     }
 
-    fun complete(tasks: List<Task>, keepPrio: Boolean, extraAtEnd: Boolean) {
+    fun complete(tasks: List<Task>, keepPrio: Boolean, extraAtEnd: Boolean): List<Task> {
         Log.d(tag, "Complete")
+        val recurrenceExtras = ArrayList<Task>()
         for (task in tasks) {
             val extra = task.markComplete(todayAsString)
             if (extra != null) {
+                recurrenceExtras.add(extra)
                 if (extraAtEnd) {
                     todoItems.add(extra)
                 } else {
@@ -163,7 +174,7 @@ class TodoList(val config: Config) {
                 task.priority = Priority.NONE
             }
         }
-
+        return recurrenceExtras
     }
 
     fun prioritize(tasks: List<Task>, prio: Priority) {
@@ -201,9 +212,10 @@ class TodoList(val config: Config) {
             return todoItems.toList().filter { it.selected }
         }
 
-    val fileFormat: String = todoItems.toList().joinToString(separator = "\n", transform = {
-        it.inFileFormat(config.useUUIDs)
-    })
+    val fileFormat: String
+        get() = todoItems.toList().joinToString(separator = "\n", transform = {
+            it.inFileFormat(config.useUUIDs)
+        })
 
     fun notifyTasklistChanged(
         todoFile: File,
@@ -259,12 +271,15 @@ class TodoList(val config: Config) {
         }
         val sortedItems = itemsToSort.sortedWith(comp.comparator)
         val result = filter.applyFilter(sortedItems, showSelected = true)
-        val doneTasks = if (includeDone && config.showCompletedTasks) doneItems.toList() else emptyList()
+        val allDoneTasks = if (includeDone && config.showCompletedTasks) doneItems.toList() else emptyList()
+        // Completed tasks loaded from done.txt must obey the same query filter as active tasks.
+        val doneTasks = if (allDoneTasks.isEmpty()) emptyList() else
+            filter.applyFilter(allDoneTasks, showSelected = false)
         val visibleTasks = result.filterNot { it.isCompleted() } +
             result.filter { it.isCompleted() } + doneTasks
         val end = SystemClock.elapsedRealtime()
         Log.d(tag, "Sorting and filtering tasks took ${end - start} ms")
-        return Pair(visibleTasks, listCopy.size + doneTasks.size)
+        return Pair(visibleTasks, listCopy.size + allDoneTasks.size)
     }
 
     fun reload(reason: String = "") {
@@ -283,9 +298,29 @@ class TodoList(val config: Config) {
         }
     }
 
-    private fun reloadaction(file: File) {
+    /**
+     * Add shared/background tasks after reloading the current file, all in one queued
+     * operation so a pending reload cannot overwrite the newly added tasks.
+     */
+    fun addFromBackground(tasks: List<Task>, onComplete: (Boolean) -> Unit = {}) {
+        FileStoreActionQueue.add("Add background tasks") {
+            val file = config.todoFile
+            val reloaded = if (file.exists()) reloadaction(file) else true
+            if (!reloaded) {
+                Log.w(tag, "Not adding background tasks because reload failed")
+                runOnMainThread(Runnable { onComplete(false) })
+                return@add
+            }
+            add(tasks, config.hasAppendAtEnd)
+            notifyTasklistChanged(config.todoFile, save = true, refreshMainUI = true)
+            runOnMainThread(Runnable { onComplete(true) })
+        }
+    }
+
+    private fun reloadaction(file: File): Boolean {
         Log.d(tag, "Executing reloadaction")
         broadcastFileSyncStart(TodoApplication.app.localBroadCastManager)
+        var loaded = true
         val needSync = FileStore.needSync(file)
         if (needSync) {
             Log.i(tag, "Remote version is different, sync")
@@ -299,9 +334,12 @@ class TodoList(val config: Config) {
                     config.todoList = todoItems.toList()
                 }
                 if (config.showCompletedTasks) loadDoneTasks() else clearDoneTasks()
+                mLists = null
+                mTags = null
                 // Update cache
                 notifyTasklistChanged(file, save = false, refreshMainUI = true)
             } catch (e: Exception) {
+                loaded = false
                 Log.e(tag, "TodoList load failed: ${file.path}", e)
                 showToastShort(TodoApplication.app, "Loading of todo file failed")
             }
@@ -310,6 +348,7 @@ class TodoList(val config: Config) {
             Log.i(tag, "Remote version is same, load from cache")
         }
         broadcastFileSyncDone(TodoApplication.app.localBroadCastManager)
+        return loaded
     }
 
     private fun save(fileStore: IFileStore, todoFile: File, eol: String) {
@@ -397,20 +436,94 @@ class TodoList(val config: Config) {
         }
     }
 
+    /**
+     * Complete a task and persist the result via the single completion path shared by the UI
+     * and the notification "Done" service.
+     */
+    fun completeAndArchive(tasks: List<Task>, keepPrio: Boolean, extraAtEnd: Boolean): List<Task> {
+        val extras = complete(tasks, keepPrio, extraAtEnd)
+        val todoFile = config.todoFile
+        val doneFile = config.doneFile
+        if (todoFile.canonicalPath == doneFile.canonicalPath) {
+            notifyTasklistChanged(todoFile, save = true, refreshMainUI = true)
+        } else {
+            archive(todoFile, doneFile, tasks, config.eol)
+        }
+        return extras
+    }
+
+    /**
+     * Undo a recent completion/archive. Runs on the same serialized queue as archive(), so
+     * it sees the final archived state and removes the matching lines from done.txt before
+     * restoring the tasks to todoItems.
+     */
+    fun undoComplete(
+        tasks: List<Task>,
+        recurrenceExtras: List<Task> = emptyList(),
+        originalPriorities: Map<Task, Priority> = emptyMap()
+    ) {
+        if (tasks.isEmpty()) return
+        FileStoreActionQueue.add("Undo complete") {
+            recurrenceExtras.forEach { removeAll(listOf(it)) }
+            val stillInTodo = tasks.filter { t -> todoItems.any { it === t } }
+            val archived = tasks.filterNot { t -> stillInTodo.any { it === t } }
+            if (archived.isNotEmpty()) {
+                val doneFile = config.doneFile
+                try {
+                    if (doneFile.exists()) {
+                        val counts = HashMap<String, Int>()
+                        archived.forEach { t ->
+                            val line = t.inFileFormat(config.useUUIDs)
+                            counts[line] = (counts[line] ?: 0) + 1
+                        }
+                        val remaining = ArrayList<String>()
+                        doneFile.readLines().forEach { line ->
+                            val count = counts[line] ?: 0
+                            if (count > 0) {
+                                counts[line] = count - 1
+                            } else {
+                                remaining.add(line)
+                            }
+                        }
+                        val text = if (remaining.isEmpty()) "" else
+                            remaining.joinToString(config.eol) + config.eol
+                        FileStore.writeFile(doneFile, text)
+                    }
+                } catch (e: Exception) {
+                    Log.e(tag, "Failed to undo archive", e)
+                    showToastShort(TodoApplication.app, "Could not undo completion")
+                    return@add
+                }
+                archived.forEach { it.markIncomplete() }
+                doneItems.removeAll { d -> archived.any { it === d } }
+                todoItems.addAll(0, archived)
+            }
+            stillInTodo.forEach { it.markIncomplete() }
+            // Restore priorities only after the done.txt line matching above; matching
+            // uses the completed form of the task (which may have lost its priority).
+            originalPriorities.forEach { (task, priority) -> task.priority = priority }
+            mLists = null
+            mTags = null
+            notifyTasklistChanged(config.todoFile, save = true, refreshMainUI = true)
+        }
+    }
+
     fun moveAbove(other: Task, itemToMove: Task) {
         val oldIndex = todoItems.indexOf(itemToMove)
-        val newIndex = todoItems.indexOf(other)
+        var newIndex = todoItems.indexOf(other)
         if (oldIndex == -1 || newIndex == -1) return
         todoItems.removeAt(oldIndex)
-        todoItems.add(newIndex, itemToMove)
+        if (oldIndex < newIndex) newIndex--
+        todoItems.add(newIndex.coerceIn(0, todoItems.size), itemToMove)
     }
 
     fun moveBelow(other: Task, itemToMove: Task) {
         val oldIndex = todoItems.indexOf(itemToMove)
-        val newIndex = todoItems.indexOf(other)
+        var newIndex = todoItems.indexOf(other)
         if (oldIndex == -1 || newIndex == -1) return
         todoItems.removeAt(oldIndex)
-        todoItems.add(newIndex + 1, itemToMove)
+        if (oldIndex < newIndex) newIndex--
+        todoItems.add((newIndex + 1).coerceIn(0, todoItems.size), itemToMove)
     }
 
     fun isSelected(item: Task): Boolean = item.selected
@@ -456,7 +569,7 @@ class TodoList(val config: Config) {
     }
 
     fun getTaskWithId(id: String): Task? {
-        return todoItems.find { it.id == id }
+        return todoItems.find { it.id == id || it.uuid == id }
     }
 
     fun each(callback: (Task) -> Unit) {

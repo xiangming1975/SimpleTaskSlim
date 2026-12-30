@@ -95,6 +95,14 @@ class LoginScreen : ThemedNoActionBarActivity() {
         ActivityCompat.requestPermissions(this, permissions, REQUEST_PERMISSIONS)
     }
 
+    @Deprecated("Deprecated in Activity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_FULL_PERMISSION) {
+            finishLogin()
+        }
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<String>,
@@ -102,9 +110,8 @@ class LoginScreen : ThemedNoActionBarActivity() {
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
-        when (requestCode) {
-            REQUEST_PERMISSIONS -> continueLogin()
-            REQUEST_FULL_PERMISSION -> finishLogin()
+        if (requestCode == REQUEST_PERMISSIONS) {
+            continueLogin()
         }
     }
 

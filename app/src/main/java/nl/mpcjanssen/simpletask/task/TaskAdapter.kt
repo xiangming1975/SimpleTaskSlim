@@ -1,6 +1,5 @@
 package nl.mpcjanssen.simpletask.task
 
-import android.graphics.Color
 import android.graphics.Paint
 import android.text.SpannableString
 import android.text.Spanned.*
@@ -8,6 +7,7 @@ import android.text.TextUtils
 import android.text.style.StrikethroughSpan
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -19,13 +19,17 @@ import nl.mpcjanssen.simpletask.databinding.ListHeaderBinding
 import nl.mpcjanssen.simpletask.databinding.ListItemBinding
 import nl.mpcjanssen.simpletask.util.*
 import java.util.ArrayList
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 class TaskViewHolder(itemView: View, val viewType: Int) : RecyclerView.ViewHolder(itemView)
 
 class TaskAdapter(
     val completeAction: (Task) -> Unit,
     val unCompleteAction: (Task) -> Unit,
-    val onClickAction: (Task) -> Unit
+    val onClickAction: (Task) -> Unit,
+    val onLongClickAction: (Task) -> Unit = {},
+    val startDragAction: (RecyclerView.ViewHolder) -> Unit = {}
 ) : RecyclerView.Adapter<TaskViewHolder>() {
     lateinit var query: Query
     val tag = "TaskAdapter"
@@ -106,8 +110,11 @@ class TaskAdapter(
         )
         val ss = SpannableString(txt)
 
-        task.lists?.mapTo(ArrayList()) { "@$it" }?.let { setColor(ss, Color.GRAY, it) }
-        task.tags?.mapTo(ArrayList()) { "+$it" }?.let { setColor(ss, Color.GRAY, it) }
+        val secondaryColor = resolveThemeColor(
+            TodoApplication.app, android.R.attr.textColorSecondary
+        )
+        task.lists?.mapTo(ArrayList()) { "@$it" }?.let { setColor(ss, secondaryColor, it) }
+        task.tags?.mapTo(ArrayList()) { "+$it" }?.let { setColor(ss, secondaryColor, it) }
 
         val priorityColor: Int
         val priority = task.priority
@@ -170,50 +177,79 @@ class TaskAdapter(
         // Log.d(tag, "Setting selected state ${TodoList.isSelected(item)}")
         view.isActivated = TodoApplication.todoList.isSelected(task)
 
-        // Set click listeners
+        // Set click listeners. Selection state is owned by TodoList and refreshed via
+        // broadcast; do not flip the view state locally (it would desync for done tasks,
+        // which cannot be selected).
         view.setOnClickListener {
             onClickAction(task)
-            it.isActivated = !it.isActivated
+        }
+        view.setOnLongClickListener {
+            if (TodoApplication.todoList.isDoneTask(task)) {
+                false
+            } else {
+                onLongClickAction(task)
+                true
+            }
+        }
+        binding.dragHandle.setOnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                startDragAction(holder)
+            }
+            // Consume all events on the handle so the row does not also receive a click.
+            true
         }
     }
 
     internal var visibleLines = ArrayList<VisibleLine>()
 
+    private val filterExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "TaskFilter").apply { isDaemon = true }
+    }
+    private val filterGeneration = AtomicInteger(0)
+
     internal fun setFilteredTasks(caller: Simpletask, newQuery: Query) {
         textSize = TodoApplication.config.tasklistTextSize
         Log.i(tag, "Text size = $textSize")
         query = newQuery
+        val generation = filterGeneration.incrementAndGet()
 
         caller.runOnUiThread {
             caller.showListViewProgress(true)
         }
         Log.i(tag, "setFilteredTasks called: ${TodoApplication.todoList}")
-        val (visibleTasks, total) = TodoApplication.todoList.getSortedTasks(
-            newQuery, TodoApplication.config.sortCaseSensitive
-        )
-        countTotalTasks = total
-        countVisibleTasks = visibleTasks.size
-
-        val newVisibleLines = ArrayList<VisibleLine>()
-
-        newVisibleLines.addAll(
-            addHeaderLines(
-                visibleTasks, newQuery, getString(R.string.no_header)
+        filterExecutor.execute {
+            val (visibleTasks, total) = TodoApplication.todoList.getSortedTasks(
+                newQuery, TodoApplication.config.sortCaseSensitive
             )
-        )
+            val newVisibleLines = ArrayList<VisibleLine>()
+            newVisibleLines.addAll(
+                addHeaderLines(
+                    visibleTasks, newQuery, getString(R.string.no_header)
+                )
+            )
 
-        caller.runOnUiThread {
-            // Replace the array in the main thread to prevent OutOfIndex exceptions
-            visibleLines = newVisibleLines
-            caller.showListViewProgress(false)
-            if (TodoApplication.config.lastScrollPosition != -1) {
-                val manager = caller.listView.layoutManager as LinearLayoutManager?
-                val position = TodoApplication.config.lastScrollPosition
-                val offset = TodoApplication.config.lastScrollOffset
-                Log.i(tag, "Restoring scroll offset $position, $offset")
-                manager?.scrollToPositionWithOffset(position, offset)
+            caller.runOnUiThread {
+                if (generation != filterGeneration.get()) {
+                    // A newer filter request has superseded this result.
+                    return@runOnUiThread
+                }
+                if (caller.isFinishing || caller.isDestroyed) {
+                    return@runOnUiThread
+                }
+                countTotalTasks = total
+                countVisibleTasks = visibleTasks.size
+                // Replace the array in the main thread to prevent OutOfIndex exceptions
+                visibleLines = newVisibleLines
+                caller.showListViewProgress(false)
+                if (TodoApplication.config.lastScrollPosition != -1) {
+                    val manager = caller.listView.layoutManager as LinearLayoutManager?
+                    val position = TodoApplication.config.lastScrollPosition
+                    val offset = TodoApplication.config.lastScrollOffset
+                    Log.i(tag, "Restoring scroll offset $position, $offset")
+                    manager?.scrollToPositionWithOffset(position, offset)
+                }
+                notifyDataSetChanged()
             }
-            notifyDataSetChanged()
         }
     }
 

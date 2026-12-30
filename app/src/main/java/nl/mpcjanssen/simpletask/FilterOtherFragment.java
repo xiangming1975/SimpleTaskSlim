@@ -46,6 +46,7 @@ public class FilterOtherFragment extends Fragment {
         outState.putBoolean(Query.INTENT_HIDE_LISTS_FILTER, getHideLists());
         outState.putBoolean(Query.INTENT_HIDE_TAGS_FILTER, getHideTags());
         outState.putBoolean(Query.INTENT_HIDE_CREATE_DATE_FILTER, getHideCreateDate());
+        outState.putBoolean(Query.INTENT_HIDE_HIDDEN_FILTER, getHideHidden());
         outState.putBoolean(Query.INTENT_CREATE_AS_THRESHOLD, getCreateAsThreshold());
     }
 
@@ -80,7 +81,7 @@ public class FilterOtherFragment extends Fragment {
             cbHideTags.setChecked(!arguments.getBoolean(Query.INTENT_HIDE_TAGS_FILTER, false));
             cbHideCreateDate.setChecked(!arguments.getBoolean(Query.INTENT_HIDE_CREATE_DATE_FILTER, false));
             cbHideHidden.setChecked(!arguments.getBoolean(Query.INTENT_HIDE_HIDDEN_FILTER, true));
-            cbCreateAsThreshold.setChecked(arguments.getBoolean(Query.INTENT_CREATE_AS_THRESHOLD, true));
+            cbCreateAsThreshold.setChecked(arguments.getBoolean(Query.INTENT_CREATE_AS_THRESHOLD, false));
         }
 
         return layout;
@@ -97,7 +98,7 @@ public class FilterOtherFragment extends Fragment {
 
     public boolean getHideFuture() {
         Bundle arguments = getArguments();
-        if (cbHideCompleted == null) {
+        if (cbHideFuture == null) {
             return arguments.getBoolean(Query.INTENT_HIDE_FUTURE_FILTER, false);
         } else {
             return !cbHideFuture.isChecked();
@@ -115,7 +116,7 @@ public class FilterOtherFragment extends Fragment {
 
     public boolean getHideLists() {
         Bundle arguments = getArguments();
-        if (cbHideCompleted == null) {
+        if (cbHideLists == null) {
             return arguments.getBoolean(Query.INTENT_HIDE_LISTS_FILTER, false);
         } else {
             return !cbHideLists.isChecked();
@@ -124,7 +125,7 @@ public class FilterOtherFragment extends Fragment {
 
     public boolean getHideTags() {
         Bundle arguments = getArguments();
-        if (cbHideCompleted == null) {
+        if (cbHideTags == null) {
             return arguments.getBoolean(Query.INTENT_HIDE_TAGS_FILTER, false);
         } else {
             return !cbHideTags.isChecked();

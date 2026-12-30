@@ -42,6 +42,8 @@ data class Query(val luaModule: String) {
     var priorities = ArrayList<Priority>()
     var contexts = ArrayList<String>()
     var projects = ArrayList<String>()
+    var contextsExclude = ArrayList<String>()
+    var projectsExclude = ArrayList<String>()
     private var sorts: ArrayList<String>? = ArrayList()
     var projectsNot = false
     var search: String? = null
@@ -87,8 +89,10 @@ data class Query(val luaModule: String) {
         return json.apply {
             put(INTENT_CONTEXTS_FILTER, join(contexts, "\n"))
             put(INTENT_CONTEXTS_FILTER_NOT, contextsNot)
+            put(INTENT_CONTEXTS_EXCLUDE, join(contextsExclude, "\n"))
             put(INTENT_PROJECTS_FILTER, join(projects, "\n"))
             put(INTENT_PROJECTS_FILTER_NOT, projectsNot)
+            put(INTENT_PROJECTS_EXCLUDE, join(projectsExclude, "\n"))
             put(INTENT_PRIORITIES_FILTER, join(Priority.inCode(priorities), "\n"))
             put(INTENT_PRIORITIES_FILTER_NOT, prioritiesNot)
             put(INTENT_SORT_ORDER, join(sorts, "\n"))
@@ -116,6 +120,8 @@ data class Query(val luaModule: String) {
         val prios = json.optString(INTENT_PRIORITIES_FILTER)
         val tags = json.optString(INTENT_PROJECTS_FILTER)
         val lists = json.optString(INTENT_CONTEXTS_FILTER)
+        val excludedLists = json.optString(INTENT_CONTEXTS_EXCLUDE)
+        val excludedTags = json.optString(INTENT_PROJECTS_EXCLUDE)
         val sorts = json.optString(INTENT_SORT_ORDER)
 
         if (allowScripts) {
@@ -149,8 +155,10 @@ data class Query(val luaModule: String) {
         hideCreateDate = json.optBoolean(
             INTENT_HIDE_CREATE_DATE_FILTER
         )
+        // Older JSON filter definitions did not contain HIDEHIDDEN; the historical
+        // default is true (hidden tasks are hidden).
         hideHidden = json.optBoolean(
-            INTENT_HIDE_HIDDEN_FILTER
+            INTENT_HIDE_HIDDEN_FILTER, true
         )
 
         createIsThreshold = json.optBoolean(
@@ -183,14 +191,31 @@ data class Query(val luaModule: String) {
             )
             )
         }
+        if (excludedLists != null && excludedLists != "") {
+            this.contextsExclude = ArrayList(listOf(*excludedLists.split(INTENT_EXTRA_DELIMITERS.toRegex())
+                .dropLastWhile { it.isEmpty() }.toTypedArray()
+            )
+            )
+        }
+        if (excludedTags != null && excludedTags != "") {
+            this.projectsExclude = ArrayList(listOf(*excludedTags.split(INTENT_EXTRA_DELIMITERS.toRegex())
+                .dropLastWhile { it.isEmpty() }.toTypedArray()
+            )
+            )
+        }
 
         return this
     }
 
     fun hasFilter(): Boolean {
-        return contexts.size + projects.size + priorities.size > 0 || !search.isNullOrEmpty() || Interpreter.hasFilterCallback(
-            luaModule
-        )
+        return contexts.size + projects.size + priorities.size > 0 ||
+            contextsExclude.isNotEmpty() || projectsExclude.isNotEmpty() ||
+            !search.isNullOrEmpty() ||
+            useScript || !script.isNullOrEmpty() ||
+            hideCompleted || hideFuture || hideLists || hideTags || hideCreateDate ||
+            !hideHidden || createIsThreshold ||
+            contextsNot || projectsNot || prioritiesNot ||
+            Interpreter.hasFilterCallback(luaModule)
     }
 
     fun getTitle(
@@ -306,11 +331,23 @@ data class Query(val luaModule: String) {
         priorities = ArrayList<Priority>()
         contexts = ArrayList<String>()
         projects = ArrayList<String>()
+        contextsExclude = ArrayList<String>()
+        projectsExclude = ArrayList<String>()
         projectsNot = false
         search = null
         prioritiesNot = false
         contextsNot = false
         useScript = false
+        script = null
+        scriptTestTask = null
+        hideCompleted = false
+        hideFuture = false
+        hideHidden = true
+        hideLists = false
+        hideTags = false
+        hideCreateDate = false
+        createIsThreshold = false
+        sorts = ArrayList()
 
         return this
     }
@@ -384,6 +421,12 @@ data class Query(val luaModule: String) {
             if (projects.isNotEmpty()) {
                 addFilter(ByProjectFilter(projects, projectsNot))
             }
+            if (contextsExclude.isNotEmpty()) {
+                addFilter(ByContextFilter(contextsExclude, true))
+            }
+            if (projectsExclude.isNotEmpty()) {
+                addFilter(ByProjectFilter(projectsExclude, true))
+            }
             if (!search.isNullOrEmpty()) {
                 addFilter(ByTextFilter(luaModule, search, false))
             }
@@ -420,6 +463,8 @@ data class Query(val luaModule: String) {
         const val INTENT_CONTEXTS_FILTER_NOT = "CONTEXTSnot"
         const val INTENT_PROJECTS_FILTER_NOT = "PROJECTSnot"
         const val INTENT_PRIORITIES_FILTER_NOT = "PRIORITIESnot"
+        const val INTENT_CONTEXTS_EXCLUDE = "CONTEXTS_EXCLUDE"
+        const val INTENT_PROJECTS_EXCLUDE = "PROJECTS_EXCLUDE"
 
         const val INTENT_HIDE_COMPLETED_FILTER = "HIDECOMPLETED"
         const val INTENT_HIDE_FUTURE_FILTER = "HIDEFUTURE"
@@ -452,8 +497,14 @@ data class Query(val luaModule: String) {
 
         if (intent.hasExtra(INTENT_JSON)) {
             val jsonFromIntent = intent.getStringExtra(INTENT_JSON)!!
-            // Untrusted source: parse everything except the script fields.
-            initFromJSON(JSONObject(jsonFromIntent), allowScripts = false)
+            // Untrusted source: parse everything except the script fields. Malformed
+            // JSON from an external caller must not crash the main activity.
+            try {
+                initFromJSON(JSONObject(jsonFromIntent), allowScripts = false)
+            } catch (e: Exception) {
+                Log.w(TAG, "Ignoring malformed filter JSON from intent", e)
+                return this
+            }
         } else {
             val projects: String?
             val contexts: String?
@@ -568,6 +619,7 @@ data class Query(val luaModule: String) {
             search = prefs.getString(SearchManager.QUERY, null)
             script = prefs.getString(INTENT_SCRIPT_FILTER, null)
             scriptTestTask = prefs.getString(INTENT_SCRIPT_TEST_TASK_FILTER, null)
+            useScript = prefs.getBoolean(INTENT_USE_SCRIPT_FILTER, false)
         }
 
         return this

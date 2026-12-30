@@ -19,6 +19,7 @@ import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
 import android.util.Log
+import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.Window
 import android.view.inputmethod.EditorInfo
@@ -58,6 +59,18 @@ fun runOnMainThread(r: Runnable) {
 
 fun getString(resId: Int): String {
     return TodoApplication.app.getString(resId)
+}
+
+fun resolveThemeColor(context: Context, attr: Int): Int {
+    val value = TypedValue()
+    if (context.theme.resolveAttribute(attr, value, true)) {
+        return if (value.resourceId != 0) {
+            ContextCompat.getColor(context, value.resourceId)
+        } else {
+            value.data
+        }
+    }
+    return ContextCompat.getColor(context, R.color.gray67)
 }
 
 fun showConfirmationDialog(
@@ -131,13 +144,15 @@ fun addHeaderLines(
     moduleName: String?
 ): List<VisibleLine> {
     var firstGroupSortIndex = 0
-    if (sorts.size > 1 && sorts[0].contains("completed") || sorts[0].contains("future")) {
-        firstGroupSortIndex++
-        if (sorts.size > 2 && sorts[1].contains("completed") || sorts[1].contains("future")) {
+    if (sorts.isNotEmpty() && (sorts[0].contains("completed") || sorts[0].contains("future"))) {
+        if (sorts.size > 1) {
             firstGroupSortIndex++
+            if (sorts.size > 2 && (sorts[1].contains("completed") || sorts[1].contains("future"))) {
+                firstGroupSortIndex++
+            }
         }
     }
-    val firstSort = sorts[firstGroupSortIndex]
+    val firstSort = sorts.getOrElse(firstGroupSortIndex) { "" }
 
     var header = ""
     val result = ArrayList<VisibleLine>()
@@ -349,9 +364,13 @@ fun Activity.updateItemsDialog(
                     null -> {} // Nothing to do with indeterminate state
                 }
             }
-            val newText = editText.text.toString()
-            if (newText.isNotBlank()) {
-                tasks.forEach { addToTask(it, newText) }
+            val newItems = editText.text.toString()
+                .split("\\s".toRegex())
+                .filterNot(String::isBlank)
+            if (newItems.isNotEmpty()) {
+                tasks.forEach { task ->
+                    newItems.forEach { newItem -> addToTask(task, newItem) }
+                }
             }
 
             positiveButtonListener()
@@ -369,7 +388,7 @@ fun TextView.setOnImeAction(id: Int, callback: (TextView) -> Unit) {
     this.setOnEditorActionListener { v, actionId, keyEvent ->
         val enter = keyEvent != null && keyEvent.keyCode == KeyEvent.KEYCODE_ENTER
         val hardwareEnterUp = enter && keyEvent.action == KeyEvent.ACTION_UP
-        val hardwareEnterDown = enter && keyEvent.action == KeyEvent.KEYCODE_ENTER
+        val hardwareEnterDown = enter && keyEvent.action == KeyEvent.ACTION_DOWN
         val imeAction = actionId == id
         if (imeAction || hardwareEnterUp) {
             callback(v)
@@ -402,14 +421,14 @@ fun createCachedFile(
     context: Context, fileName: String, content: String
 ) {
     val cacheFile = File(context.cacheDir, fileName)
-    if (cacheFile.createNewFile()) {
-        val fos = FileOutputStream(cacheFile, false)
-        val osw = OutputStreamWriter(fos, "UTF8")
-        val pw = PrintWriter(osw)
-        pw.println(content)
-        pw.flush()
-        pw.close()
-    }
+    // Always overwrite the cache file. Previously this only wrote when createNewFile()
+    // returned true, so a second large share reused the content of the first share.
+    val fos = FileOutputStream(cacheFile, false)
+    val osw = OutputStreamWriter(fos, "UTF8")
+    val pw = PrintWriter(osw)
+    pw.println(content)
+    pw.flush()
+    pw.close()
 }
 
 fun alfaSort(

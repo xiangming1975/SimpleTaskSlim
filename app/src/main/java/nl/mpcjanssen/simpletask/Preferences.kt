@@ -52,8 +52,8 @@ class Preferences : ThemedPreferenceActivity(), SharedPreferences.OnSharedPrefer
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Edge-to-edge workaround
-        if (Build.VERSION.SDK_INT == 35) {
+        // Edge-to-edge workaround (Android 15 and newer enforce edge-to-edge).
+        if (Build.VERSION.SDK_INT >= 35) {
             ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content)) { v, insets ->
                 val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
                 v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)

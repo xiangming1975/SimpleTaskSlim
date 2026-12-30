@@ -37,7 +37,12 @@ object QueryStore {
 
     fun save(query: Query, name: String) {
         val queries = TodoApplication.config.savedQueries.toMutableList()
-        queries.add(NamedQuery(name, query))
+        val existingIndex = queries.indexOfFirst { it.name == name }
+        if (existingIndex >= 0) {
+            queries[existingIndex] = NamedQuery(name, query)
+        } else {
+            queries.add(NamedQuery(name, query))
+        }
         TodoApplication.config.savedQueries = queries
     }
 

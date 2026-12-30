@@ -1,13 +1,21 @@
 package nl.mpcjanssen.simpletask.remote
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.*
 import android.util.Log
+import androidx.core.content.ContextCompat
 import nl.mpcjanssen.simpletask.R
 import nl.mpcjanssen.simpletask.TodoApplication
 import nl.mpcjanssen.simpletask.util.broadcastAuthFailed
 import nl.mpcjanssen.simpletask.util.join
 import java.io.File
+import java.io.FileOutputStream
 import java.io.FilenameFilter
+import java.io.IOException
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.*
 import kotlin.reflect.KClass
 
@@ -29,21 +37,25 @@ object FileStore : IFileStore {
         get() = false
 
     val isAuthenticated: Boolean
-        get() {
-            val externManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                Environment.isExternalStorageManager()
-            } else {
-                true
-            }
-
-            // The WRITE_EXTERNAL_STORAGE permission is implied by the MANAGE_EXTERNAL_STORAGE permission
-            return externManager
+        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            ContextCompat.checkSelfPermission(
+                TodoApplication.app, Manifest.permission.WRITE_EXTERNAL_STORAGE
+            ) == PackageManager.PERMISSION_GRANTED
         }
 
-    override fun loadTasksFromFile(file: File): List<String> {
+    private fun requireAuthentication(): Boolean {
         if (!isAuthenticated) {
             broadcastAuthFailed(TodoApplication.app.localBroadCastManager)
-            return emptyList()
+            return false
+        }
+        return true
+    }
+
+    override fun loadTasksFromFile(file: File): List<String> {
+        if (!requireAuthentication()) {
+            throw IOException("Storage permission not granted")
         }
 
         Log.i(TAG, "Loading tasks")
@@ -56,8 +68,7 @@ object FileStore : IFileStore {
     }
 
     override fun needSync(file: File): Boolean {
-        if (!isAuthenticated) {
-            broadcastAuthFailed(TodoApplication.app.localBroadCastManager)
+        if (!requireAuthentication()) {
             return true
         }
 
@@ -69,19 +80,50 @@ object FileStore : IFileStore {
     }
 
     override fun writeFile(file: File, contents: String) {
-        if (!isAuthenticated) {
-            broadcastAuthFailed(TodoApplication.app.localBroadCastManager)
-            return
+        if (!requireAuthentication()) {
+            throw IOException("Storage permission not granted")
         }
 
         Log.i(TAG, "Writing file to  ${file.canonicalPath}")
-        file.writeText(contents)
+        writeTextAtomically(file, contents)
+    }
+
+    private fun writeTextAtomically(file: File, contents: String) {
+        val parent = file.parentFile
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            throw IOException("Could not create directory: ${parent.path}")
+        }
+        val tempFile = File(parent, ".${file.name}.tmp")
+        FileOutputStream(tempFile, false).use { output ->
+            output.write(contents.toByteArray(Charsets.UTF_8))
+            output.flush()
+            output.fd.sync()
+        }
+        try {
+            try {
+                Files.move(
+                    tempFile.toPath(),
+                    file.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING,
+                    StandardCopyOption.ATOMIC_MOVE
+                )
+            } catch (_: AtomicMoveNotSupportedException) {
+                Files.move(
+                    tempFile.toPath(),
+                    file.toPath(),
+                    StandardCopyOption.REPLACE_EXISTING
+                )
+            }
+        } finally {
+            if (tempFile.exists()) {
+                tempFile.delete()
+            }
+        }
     }
 
     override fun readFile(file: File, fileRead: (contents: String) -> Unit) {
-        if (!isAuthenticated) {
-            broadcastAuthFailed(TodoApplication.app.localBroadCastManager)
-            return
+        if (!requireAuthentication()) {
+            throw IOException("Storage permission not granted")
         }
 
         Log.i(TAG, "Reading file: ${file.path}")
@@ -114,30 +156,38 @@ object FileStore : IFileStore {
     }
 
     override fun saveTasksToFile(file: File, lines: List<String>, eol: String): File {
-        if (!isAuthenticated) {
-            broadcastAuthFailed(TodoApplication.app.localBroadCastManager)
-            return file
+        if (!requireAuthentication()) {
+            throw IOException("Storage permission not granted")
         }
 
         Log.i(TAG, "Saving tasks to file: ${file.path}")
         val obs = observer
         obs?.ignoreEvents(true)
-        writeFile(file, lines.joinToString(eol) + eol)
-        obs?.delayedStartListen(1000)
-
-        lastSeenRemoteId = file.lastModified().toString()
+        try {
+            writeTextAtomically(file, lines.joinToString(eol) + eol)
+            lastSeenRemoteId = file.lastModified().toString()
+        } finally {
+            obs?.delayedStartListen(1000)
+        }
 
         return file
     }
 
     override fun appendTaskToFile(file: File, lines: List<String>, eol: String) {
-        if (!isAuthenticated) {
-            broadcastAuthFailed(TodoApplication.app.localBroadCastManager)
-            return
+        if (!requireAuthentication()) {
+            throw IOException("Storage permission not granted")
         }
 
         Log.i(TAG, "Appending ${lines.size} tasks to ${file.path}")
-        file.appendText(lines.joinToString(eol) + eol)
+        val parent = file.parentFile
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            throw IOException("Could not create directory: ${parent.path}")
+        }
+        FileOutputStream(file, true).use { output ->
+            output.write((lines.joinToString(eol) + eol).toByteArray(Charsets.UTF_8))
+            output.flush()
+            output.fd.sync()
+        }
     }
 
     override fun logout() {
@@ -148,9 +198,8 @@ object FileStore : IFileStore {
     }
 
     override fun loadFileList(file: File, txtOnly: Boolean): List<FileEntry> {
-        if (!isAuthenticated) {
-            broadcastAuthFailed(TodoApplication.app.localBroadCastManager)
-            return emptyList()
+        if (!requireAuthentication()) {
+            throw IOException("Storage permission not granted")
         }
 
         val result = ArrayList<FileEntry>()
@@ -163,14 +212,15 @@ object FileStore : IFileStore {
 
         val filter = FilenameFilter { dir, filename ->
             val sel = File(dir, filename)
-            if (!sel.canRead()) false
-            else {
+            if (!sel.canRead()) {
+                false
+            } else {
                 if (sel.isDirectory) {
                     result.add(FileEntry(File(filename), true))
-                } else {
-                    !txtOnly || filename.lowercase().endsWith(".txt")
+                } else if (!txtOnly || filename.lowercase(Locale.US).endsWith(".txt")) {
                     result.add(FileEntry(File(filename), false))
                 }
+                true
             }
         }
 
@@ -205,13 +255,23 @@ object FileStore : IFileStore {
         }
 
         override fun onEvent(event: Int, eventPath: String?) {
-            if (eventPath != null && eventPath == fileName) {
+            // Depending on the Android version and how FileObserver was constructed,
+            // eventPath is either the basename or a path relative to the parent folder.
+            val changedPath = eventPath?.let { path ->
+                val candidate = if (File(path).isAbsolute) File(path) else File(file.parentFile, path)
+                try {
+                    candidate.canonicalPath
+                } catch (_: IOException) {
+                    candidate.absolutePath
+                }
+            }
+            if (eventPath == null || changedPath == fileName) {
                 Log.d(tag, "Observer event: $fileName:$event")
                 if (event == CLOSE_WRITE || event == MODIFY || event == MOVED_TO) {
                     if (ignoreEvents) {
                         Log.i(tag, "Observer: ignored event on: $fileName")
                     } else {
-                        Log.i(tag, "File changed {}$fileName")
+                        Log.i(tag, "File changed $fileName")
                         remoteTodoFileChanged()
                     }
                 }

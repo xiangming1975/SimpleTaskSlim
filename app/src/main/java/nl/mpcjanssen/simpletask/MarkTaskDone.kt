@@ -5,8 +5,6 @@ import android.content.Intent
 import android.os.IBinder
 import android.util.Log
 import androidx.core.app.NotificationManagerCompat
-import nl.mpcjanssen.simpletask.util.broadcastTasklistChanged
-import nl.mpcjanssen.simpletask.util.todayAsString
 
 class MarkTaskDone : Service() {
     val TAG = "MarkTaskDone"
@@ -28,9 +26,13 @@ class MarkTaskDone : Service() {
         }
         Log.d(TAG, task.text)
 
-        task.markComplete(todayAsString)
-
-        broadcastTasklistChanged(TodoApplication.app.localBroadCastManager)
+        // Use the same completion/archive/save path as the UI. The previous implementation
+        // only mutated the in-memory task and broadcast a refresh, so the completion was lost
+        // on the next reload/restart.
+        val config = TodoApplication.config
+        todoList.completeAndArchive(
+            listOf(task), config.hasKeepPrio, config.hasAppendAtEnd
+        )
         with(NotificationManagerCompat.from(this)) {
             cancel(task.id.hashCode())
         }

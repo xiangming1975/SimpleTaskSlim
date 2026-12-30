@@ -67,7 +67,9 @@ class DragTasksCallback(val taskAdapter: TaskAdapter) : ItemTouchHelper.Callback
     }
 
     override fun isLongPressDragEnabled(): Boolean {
-        return true
+        // Dragging is started explicitly from the drag handle in list_item.xml so
+        // long-press on a task row can be used for selection mode.
+        return false
     }
 
     private fun updateCurrentMove(nowFrom: Int, nowTo: Int) {

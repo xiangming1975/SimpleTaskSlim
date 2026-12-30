@@ -15,6 +15,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.Window
 import android.view.WindowManager
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import hirondelle.date4j.DateTime
@@ -114,6 +115,11 @@ class AddTask : ThemedActionBarActivity() {
         binding.btnSave.setOnClickListener { saveTasksAndClose() }
         binding.taskText.requestFocus()
         Selection.setSelection(binding.taskText.text, 0)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                saveTasksAndClose()
+            }
+        })
     }
 
     private fun addPrefilledTask() {
@@ -257,11 +263,6 @@ class AddTask : ThemedActionBarActivity() {
         } else {
             close.onClick(null, 0)
         }
-    }
-
-    override fun onBackPressed() {
-        saveTasksAndClose()
-        super.onBackPressed()
     }
 
     private fun insertDate(dateType: DateType) {

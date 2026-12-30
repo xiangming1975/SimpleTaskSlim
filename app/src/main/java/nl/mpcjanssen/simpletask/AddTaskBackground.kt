@@ -33,6 +33,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import nl.mpcjanssen.simpletask.task.Task
+import nl.mpcjanssen.simpletask.util.showToastLong
 import nl.mpcjanssen.simpletask.util.showToastShort
 import nl.mpcjanssen.simpletask.util.todayAsString
 import java.io.IOException
@@ -46,57 +47,61 @@ class AddTaskBackground : Activity() {
 
         val intent = intent
         val action = intent.action
+        val appendText = TodoApplication.config.shareAppendText
 
-        val append_text = TodoApplication.config.shareAppendText
-        if (intent.type?.startsWith("text/") == true) {
-            if (Intent.ACTION_SEND == action) {
-                Log.d(TAG, "Share")
-                var share_text = ""
-                // if (TodoApplication.atLeastAPI(21) && intent.hasExtra(Intent.EXTRA_STREAM)) {
-                if (intent.hasExtra(Intent.EXTRA_STREAM)) {
-                    val uri = intent.extras?.get(Intent.EXTRA_STREAM) as Uri?
-                    uri?.let {
-                        try {
-                            contentResolver.openInputStream(uri)?.let {
-                                share_text = it.reader().readText()
-                                it.close()
-                            }
-                        } catch (e: IOException) {
-                            e.printStackTrace()
-                        }
-                    }
-                } else if (intent.hasExtra(Intent.EXTRA_TEXT)) {
-                    val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
-                    if (text != null) {
-                        share_text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT).toString()
-                    }
-                }
-                addBackgroundTask(share_text, append_text)
-            } else if ("com.google.android.gm.action.AUTO_SEND" == action) {
-                // Called as note to self from google search/now
-                noteToSelf(intent, append_text)
-            } else if (Constants.INTENT_BACKGROUND_TASK == action) {
+        when {
+            Constants.INTENT_BACKGROUND_TASK == action -> {
                 Log.d(TAG, "Adding background task")
-                if (intent.hasExtra(Constants.EXTRA_BACKGROUND_TASK)) {
-                    addBackgroundTask(
-                        intent.getStringExtra(Constants.EXTRA_BACKGROUND_TASK) ?: "", append_text
-                    )
-                } else {
+                val text = intent.getStringExtra(Constants.EXTRA_BACKGROUND_TASK)
+                if (text.isNullOrBlank()) {
                     Log.w(TAG, "Task was not in extras")
+                    finish()
+                } else {
+                    addBackgroundTask(text, appendText)
                 }
             }
-        } else {
-            // val imageUri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            //     intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-            // } else {
-            //     @Suppress("DEPRECATION")
-            //     intent.getParcelableExtra(Intent.EXTRA_STREAM)
-            // }
-            val imageUri: Uri? = intent.getParcelableExtra(Intent.EXTRA_STREAM)
-            imageUri?.let {
-                Log.i(TAG, "Added link to content: $imageUri")
-                addBackgroundTask(imageUri.toString(), append_text)
+
+            "com.google.android.gm.action.AUTO_SEND" == action -> {
+                // Called as note to self from google search/now
+                noteToSelf(intent, appendText)
             }
+
+            Intent.ACTION_SEND == action -> {
+                if (intent.type?.startsWith("text/") == true) {
+                    Log.d(TAG, "Share")
+                    var shareText = ""
+                    if (intent.hasExtra(Intent.EXTRA_STREAM)) {
+                        val uri = intent.extras?.get(Intent.EXTRA_STREAM) as Uri?
+                        uri?.let {
+                            try {
+                                contentResolver.openInputStream(uri)?.use { input ->
+                                    shareText = input.reader().readText()
+                                }
+                            } catch (e: IOException) {
+                                Log.w(TAG, "Failed to read shared stream", e)
+                            }
+                        }
+                    } else if (intent.hasExtra(Intent.EXTRA_TEXT)) {
+                        shareText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: ""
+                    }
+                    if (shareText.isBlank()) {
+                        Log.w(TAG, "Shared text was empty")
+                        finish()
+                    } else {
+                        addBackgroundTask(shareText, appendText)
+                    }
+                } else {
+                    val imageUri: Uri? = intent.getParcelableExtra(Intent.EXTRA_STREAM)
+                    if (imageUri != null) {
+                        Log.i(TAG, "Added link to content: $imageUri")
+                        addBackgroundTask(imageUri.toString(), appendText)
+                    } else {
+                        finish()
+                    }
+                }
+            }
+
+            else -> finish()
         }
     }
 
@@ -110,7 +115,6 @@ class AddTaskBackground : Activity() {
 
     private fun addBackgroundTask(sharedText: String, appendText: String) {
         val todoList = TodoApplication.todoList
-        todoList.reload("Background add")
         Log.d(TAG, "Adding background tasks to todolist $todoList")
 
         val rawLines = sharedText.split("\r\n|\r|\n".toRegex()).filterNot(String::isBlank)
@@ -126,14 +130,28 @@ class AddTaskBackground : Activity() {
                 Task(text)
             }
         }
+        if (tasks.isEmpty()) {
+            finish()
+            return
+        }
 
-        todoList.add(tasks, TodoApplication.config.hasAppendAtEnd)
-        todoList.notifyTasklistChanged(
-            TodoApplication.config.todoFile, save = true, refreshMainUI = true
-        )
-        showToastShort(TodoApplication.app, R.string.task_added)
         if (TodoApplication.config.hasShareTaskShowsEdit) {
-            todoList.editTasks(this, tasks, "")
+            val editIntent = Intent(this, AddTask::class.java)
+            editIntent.putExtra(
+                Constants.EXTRA_PREFILL_TEXT,
+                tasks.joinToString("\n") { it.text }
+            )
+            startActivity(editIntent)
+            finish()
+            return
+        }
+
+        todoList.addFromBackground(tasks) { success ->
+            if (success) {
+                showToastShort(TodoApplication.app, R.string.task_added)
+            } else {
+                showToastLong(TodoApplication.app, "Could not add task")
+            }
         }
         finish()
     }

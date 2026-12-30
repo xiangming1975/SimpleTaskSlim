@@ -152,13 +152,17 @@ class TodoApplication : Application() {
         Log.i(TAG, "Scheduling task list reload")
         val intent = Intent(this, AlarmReceiver::class.java)
         intent.putExtra(Constants.ALARM_REASON_EXTRA, Constants.ALARM_RELOAD)
+        // Use a different requestCode than scheduleOnNewDay(); otherwise Android treats the
+        // PendingIntents as the same (extras are ignored for matching) and replaces the daily
+        // alarm. Also use non-waking ELAPSED_REALTIME so this periodic refresh does not wake
+        // the device every 15 minutes.
         val pi = PendingIntent.getBroadcast(
-            this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            this, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val am = this.getSystemService(ALARM_SERVICE) as AlarmManager
-        am.setRepeating(
-            AlarmManager.ELAPSED_REALTIME_WAKEUP,
+        am.setInexactRepeating(
+            AlarmManager.ELAPSED_REALTIME,
             SystemClock.elapsedRealtime() + 15 * 60 * 1000,
             15 * 60 * 1000,
             pi
@@ -220,11 +224,18 @@ class TodoApplication : Application() {
         notificationManager.getActiveNotifications().forEach {
             val taskId = it.notification.extras.getString(Constants.EXTRA_TASK_ID)
             if (taskId != null) {
-                val taskText = todoList.getTaskWithId(taskId)?.text
-                val notification =
-                    NotificationCompat.Builder(this, it.notification).setContentTitle(taskText)
-                        .build()
-                notificationManager.notify(it.id, notification)
+                val task = todoList.getTaskWithId(taskId)
+                if (task == null) {
+                    // The task was completed, archived or removed; do not leave a stale
+                    // notification with an empty title behind.
+                    notificationManager.cancel(it.id)
+                } else {
+                    val notification =
+                        NotificationCompat.Builder(this, it.notification)
+                            .setContentTitle(task.text)
+                            .build()
+                    notificationManager.notify(it.id, notification)
+                }
             }
         }
     }
@@ -266,7 +277,7 @@ class TodoApplication : Application() {
         val name = getString(R.string.channel_name)
         val descriptionText = getString(R.string.channel_description)
         val importance = NotificationManager.IMPORTANCE_DEFAULT
-        val channel = NotificationChannel("pin-notifications", name, importance).apply {
+        val channel = NotificationChannel(Constants.NOTIFICATION_CHANNEL_ID, name, importance).apply {
             description = descriptionText
         }
 

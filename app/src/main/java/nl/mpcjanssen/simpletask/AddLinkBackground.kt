@@ -30,6 +30,7 @@ package nl.mpcjanssen.simpletask
 import android.R.style.ThemeOverlay_Material
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -40,6 +41,7 @@ import androidx.core.app.ShareCompat
 import com.google.android.material.snackbar.Snackbar
 import nl.mpcjanssen.simpletask.task.Task
 //import nl.mpcjanssen.simpletask.util.showToastLong
+import nl.mpcjanssen.simpletask.util.showToastLong
 import nl.mpcjanssen.simpletask.util.showToastShort
 import nl.mpcjanssen.simpletask.util.todayAsString
 
@@ -91,16 +93,28 @@ class AddLinkBackground : Activity() {
                 Task(text)
             }
         }
+        if (tasks.isEmpty()) {
+            finish()
+            return
+        }
 
-        todoList.add(tasks, TodoApplication.config.hasAppendAtEnd)
-        todoList.notifyTasklistChanged(
-            TodoApplication.config.todoFile,
-            save = true,
-            refreshMainUI = true
-        )
-        showToastShort(TodoApplication.app, R.string.link_added)
         if (TodoApplication.config.hasShareTaskShowsEdit) {
-            todoList.editTasks(this, tasks, "")
+            val editIntent = Intent(this, AddTask::class.java)
+            editIntent.putExtra(
+                Constants.EXTRA_PREFILL_TEXT,
+                tasks.joinToString("\n") { it.text }
+            )
+            startActivity(editIntent)
+            finish()
+            return
+        }
+
+        todoList.addFromBackground(tasks) { success ->
+            if (success) {
+                showToastShort(TodoApplication.app, R.string.link_added)
+            } else {
+                showToastLong(TodoApplication.app, "Could not add link")
+            }
         }
         finish()
     }

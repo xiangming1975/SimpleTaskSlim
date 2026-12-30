@@ -7,6 +7,13 @@ import java.util.regex.Pattern
 class Task(text: String, defaultPrependedDate: String? = null) {
     var tokens: ArrayList<TToken>
 
+    /**
+     * Stable identifier used by notifications and widgets. Prefer the persisted uuid:
+     * token; otherwise derive a deterministic id from the task text so it survives a reload
+     * instead of being a fresh random UUID on every parse.
+     */
+    var id: String = ""
+
     init {
         tokens = parse(text)
         defaultPrependedDate?.let {
@@ -14,6 +21,7 @@ class Task(text: String, defaultPrependedDate: String? = null) {
                 createDate = defaultPrependedDate
             }
         }
+        id = uuid ?: UUID.nameUUIDFromBytes(text.toByteArray(Charsets.UTF_8)).toString()
     }
 
     constructor (text: String) : this(text, null)
@@ -41,8 +49,6 @@ class Task(text: String, defaultPrependedDate: String? = null) {
 
     }
 
-    var id: String = UUID.randomUUID().toString()
-
     val text: String
         get() {
             return tokens.joinToString(" ") { it.text }
@@ -62,7 +68,10 @@ class Task(text: String, defaultPrependedDate: String? = null) {
     var uuid: String?
         get() = getFirstToken<UUIDToken>()?.valueStr
         set(uuid) {
-            uuid?.let { upsertToken(UUIDToken(it)) }
+            uuid?.let {
+                upsertToken(UUIDToken(it))
+                id = it
+            }
         }
 
     var createDate: String?

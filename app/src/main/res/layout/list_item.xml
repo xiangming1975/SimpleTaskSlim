@@ -45,8 +45,10 @@ You should have received a copy of the GNU General Public License along with Tod
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_toEndOf="@id/checkBox"
+        android:layout_toStartOf="@id/drag_handle"
         android:orientation="vertical"
-        android:paddingLeft="4dip">
+        android:paddingLeft="4dip"
+        android:paddingRight="4dip">
 
         <TextView
             android:id="@+id/tasktext"
@@ -91,4 +93,16 @@ You should have received a copy of the GNU General Public License along with Tod
                 android:paddingBottom="4dip" />
         </LinearLayout>
     </LinearLayout>
+
+    <ImageView
+        android:id="@+id/drag_handle"
+        android:layout_width="32dp"
+        android:layout_height="match_parent"
+        android:layout_alignParentEnd="true"
+        android:clickable="true"
+        android:contentDescription="@string/drag_handle"
+        android:focusable="false"
+        android:padding="4dp"
+        android:src="@drawable/ic_drag_handle"
+        android:tint="?attr/colorControlNormal" />
 </RelativeLayout>

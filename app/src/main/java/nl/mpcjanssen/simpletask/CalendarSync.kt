@@ -80,9 +80,13 @@ private class Evt(
         )
         remDate =
             remDate.plus(0, 0, 0, remDT.hour, remDT.minute, 0, 0, DateTime.DayOverflow.Spillover)
-        if (remDate.isInTheFuture(localZone)) {
+        val secondsBeforeEvent = date.numSecondsFrom(remDate)
+        // Reminders.MINUTES is the number of minutes *before* the event, so it
+        // must be positive. date.numSecondsFrom(remDate) is positive when remDate
+        // is earlier than the event date.
+        if (remDate.isInTheFuture(localZone) && secondsBeforeEvent > 0) {
             remID = 0L // 0 = reminder entry to be created
-            remMinutes = remDate.numSecondsFrom(date) / 60
+            remMinutes = secondsBeforeEvent / 60
         }
     }
 

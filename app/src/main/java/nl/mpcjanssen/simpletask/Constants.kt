@@ -29,6 +29,7 @@ object Constants {
 
     // Constants for creating shortcuts
     const val INTENT_SELECTED_TASK_LINE = "SELECTED_TASK_LINE"
+    const val INTENT_SELECTED_TASK_ID = "SELECTED_TASK_ID"
 
     const val BROADCAST_ACTION_LOGOUT = "ACTION_LOGOUT"
     const val BROADCAST_TASKLIST_CHANGED = "TASKLIST_CHANGED"
@@ -45,6 +46,7 @@ object Constants {
 
     // Sharing constants
     const val SHARE_FILE_NAME = "simpletask.txt"
+    const val NOTIFICATION_CHANNEL_ID = "pin-notifications"
 
     // Public intents
     const val INTENT_START_FILTER = "nl.mpcjanssen.simpletask.START_WITH_FILTER"
