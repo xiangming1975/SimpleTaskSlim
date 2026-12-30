@@ -9,6 +9,7 @@ import nl.mpcjanssen.simpletask.*
 import nl.mpcjanssen.simpletask.remote.FileStore
 import nl.mpcjanssen.simpletask.remote.IFileStore
 import nl.mpcjanssen.simpletask.usecase.ArchiveOps
+import nl.mpcjanssen.simpletask.usecase.OrderOps
 import nl.mpcjanssen.simpletask.util.*
 import java.io.File
 import java.util.*
@@ -25,6 +26,14 @@ class TodoList(val config: Config) {
     private var timer: CountDownTimer? = null
     private var mLists: MutableList<String>? = null
     private var mTags: MutableList<String>? = null
+
+    /**
+     * False after a failed todo.txt load (e.g. missing storage permission or IO
+     * error). The main list uses this to show a load-failed empty state.
+     */
+    @Volatile
+    var isLoaded: Boolean = true
+        private set
     private var todoItems = emptyList<Task>().toMutableList()
     private val doneItems = ArrayList<Task>()
     val pendingEdits = HashSet<Task>()
@@ -341,12 +350,16 @@ class TodoList(val config: Config) {
                 notifyTasklistChanged(file, save = false, refreshMainUI = true)
             } catch (e: Exception) {
                 loaded = false
+                isLoaded = false
                 Log.e(tag, "TodoList load failed: ${file.path}", e)
                 showToastShort(TodoApplication.app, "Loading of todo file failed")
             }
             Log.i(tag, "TodoList loaded from filestore")
         } else {
             Log.i(tag, "Remote version is same, load from cache")
+        }
+        if (loaded) {
+            isLoaded = true
         }
         broadcastFileSyncDone()
         return loaded
@@ -498,33 +511,9 @@ class TodoList(val config: Config) {
     }
 
     fun applyVisibleOrder(visibleTasks: List<Task>) {
-        val visible = visibleTasks.filter { t -> todoItems.any { it === t } }
-        val positions = todoItems.indices.filter { idx -> visible.any { it === todoItems[idx] } }
-        if (positions.size != visible.size) return
-        val reordered = ArrayList(todoItems)
-        for (i in visible.indices) {
-            reordered[positions[i]] = visible[i]
-        }
+        val reordered = OrderOps.reorderPreservingHidden(todoItems, visibleTasks) ?: return
         todoItems.clear()
         todoItems.addAll(reordered)
-    }
-
-    fun moveAbove(other: Task, itemToMove: Task) {
-        val oldIndex = todoItems.indexOf(itemToMove)
-        var newIndex = todoItems.indexOf(other)
-        if (oldIndex == -1 || newIndex == -1) return
-        todoItems.removeAt(oldIndex)
-        if (oldIndex < newIndex) newIndex--
-        todoItems.add(newIndex.coerceIn(0, todoItems.size), itemToMove)
-    }
-
-    fun moveBelow(other: Task, itemToMove: Task) {
-        val oldIndex = todoItems.indexOf(itemToMove)
-        var newIndex = todoItems.indexOf(other)
-        if (oldIndex == -1 || newIndex == -1) return
-        todoItems.removeAt(oldIndex)
-        if (oldIndex < newIndex) newIndex--
-        todoItems.add((newIndex + 1).coerceIn(0, todoItems.size), itemToMove)
     }
 
     fun isSelected(item: Task): Boolean = item.selected

@@ -231,6 +231,8 @@
     <string name="word_wrap">自动换行</string>
     <string name="search_hint">查找……</string>
     <string name="sort_help">拖放排序项目可更改优先顺序。单击排序项目可更改排序方向。</string>
+    <string name="manual_order_saved">已保存手动排序</string>
+    <string name="restore_sort">恢复排序</string>
     <string name="file_order">文件内部顺序（不排序）</string>
     <string name="alphabetical">字母顺序</string>
     <string name="by_prio">优先级</string>
@@ -304,6 +306,12 @@
     <string name="no_creation_date">未记录创建日期</string>
     <string name="no_threshold_date">未设定启动日期</string>
     <string name="no_header">未指定</string>
+    <string name="empty_state_no_tasks">还没有任务</string>
+    <string name="empty_state_filtered">没有符合当前筛选的任务</string>
+    <string name="empty_state_load_failed">任务文件加载失败</string>
+    <string name="empty_state_action_add">点击新建任务</string>
+    <string name="empty_state_action_clear_filter">点击清除筛选</string>
+    <string name="empty_state_action_retry">点击重试</string>
     <string name="no_prio">无优先级</string>
     <string name="add_to_calendar">添加日历提醒</string>
     <string name="calendar_title">事务提醒</string>

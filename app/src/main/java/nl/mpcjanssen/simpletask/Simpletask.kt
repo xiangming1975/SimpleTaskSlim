@@ -94,6 +94,8 @@ class Simpletask : ThemedNoActionBarActivity() {
     private val viewModel: MainViewModel by lazy {
         ViewModelProvider(this)[MainViewModel::class.java]
     }
+    private lateinit var filterChips: FilterChipsController
+    private lateinit var savedFilterDrawer: SavedFilterDrawerController
     private val searchHandler = Handler(Looper.getMainLooper())
     private var pendingSearchText: String? = null
     private var pendingPinTasks: List<Task> = emptyList()
@@ -150,10 +152,30 @@ class Simpletask : ThemedNoActionBarActivity() {
             if (::itemTouchHelper.isInitialized) {
                 itemTouchHelper.startDrag(holder)
             }
+        }, onManualOrderApplied = { previousSorts ->
+            onManualOrderApplied(previousSorts)
         })
+        taskAdapter.onRetryLoad = {
+            viewModel.reload(reason = "Empty state retry")
+        }
+        taskAdapter.onClearFilter = {
+            clearFilter()
+        }
+        taskAdapter.onAddTask = {
+            startAddTaskActivity()
+        }
 
         binding = MainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        filterChips = FilterChipsController(this, binding) {
+            uiHandler.forEvent(Event.FILTER_CHANGED)
+        }
+        savedFilterDrawer = SavedFilterDrawerController(
+            this, binding,
+            onCloseDrawer = { closeDrawer(SAVED_FILTER_DRAWER) },
+            onQuickFilterRefresh = { updateQuickFilterDrawer() }
+        )
 
         itemTouchHelper = ItemTouchHelper(DragTasksCallback(taskAdapter))
         itemTouchHelper.attachToRecyclerView(listView)
@@ -759,6 +781,24 @@ class Simpletask : ThemedNoActionBarActivity() {
         viewModel.uncomplete(tasks)
     }
 
+    private fun onManualOrderApplied(previousSorts: List<String>) {
+        Snackbar.make(binding.root, R.string.manual_order_saved, Snackbar.LENGTH_LONG)
+            .setAction(R.string.restore_sort) {
+                restoreSort(previousSorts)
+            }
+            .show()
+    }
+
+    private fun restoreSort(previousSorts: List<String>) {
+        val sorts = if (previousSorts.isNotEmpty()) ArrayList(previousSorts) else {
+            // No previous sort stored; fall back to the configured default sort.
+            TodoApplication.config.mainQuery.getSort(TodoApplication.config.defaultSorts)
+        }
+        taskAdapter.restoreSort(sorts)
+        taskAdapter.setFilteredTasks(this, TodoApplication.config.mainQuery)
+        invalidateOptionsMenu()
+    }
+
     private fun deferTasks(tasks: List<Task>, dateType: DateType) {
         var titleId = R.string.defer_due
         if (dateType === DateType.THRESHOLD) {
@@ -1030,13 +1070,20 @@ class Simpletask : ThemedNoActionBarActivity() {
         uiHandler.forEvent(Event.CLEAR_FILTER)
     }
 
-    fun createFilterShortcut(namedQuery: NamedQuery) {
+    internal fun createFilterShortcut(namedQuery: NamedQuery) {
         val target = Intent(Constants.INTENT_START_FILTER)
         namedQuery.query.saveInIntentTrusted(target)
         createShortcut(this, "simpletaskLauncher", namedQuery.name, R.mipmap.ic_launcher, target)
     }
 
-    private fun deleteSavedQuery(id: String) {
+    internal fun onSavedFilterApplied(query: Query) {
+        if (!TodoApplication.config.hasKeepSelection) {
+            viewModel.clearSelection()
+        }
+        taskAdapter.setFilteredTasks(this, query)
+    }
+
+    internal fun deleteSavedQuery(id: String) {
         showConfirmationDialog(
             this,
             R.string.delete_filter_message,
@@ -1048,12 +1095,12 @@ class Simpletask : ThemedNoActionBarActivity() {
         )
     }
 
-    private fun updateSavedQuery(oldQuery: NamedQuery, newQuery: Query) {
+    internal fun updateSavedQuery(oldQuery: NamedQuery, newQuery: Query) {
         QueryStore.save(newQuery, oldQuery.name)
         uiHandler.forEvent(Event.SAVED_FILTER_UPDATED)
     }
 
-    private fun renameSavedQuery(id: String) {
+    internal fun renameSavedQuery(id: String) {
         val squery = QueryStore.get(id)
         val alert = AlertDialog.Builder(this)
 
@@ -1195,25 +1242,25 @@ class Simpletask : ThemedNoActionBarActivity() {
                 when (event) {
                     Event.SAVED_FILTER_ITEM_CLICK -> {
                         updateTaskList(TodoApplication.config.mainQuery) {
-                            updateFilterBar()
+                            filterChips.update()
                             updateQuickFilterDrawer()
                         }
                     }
 
                     Event.QUICK_FILTER_ITEM_CLICK, Event.CLEAR_FILTER -> {
                         updateTaskList(TodoApplication.config.mainQuery) {
-                            updateFilterBar()
+                            filterChips.update()
                             updateQuickFilterDrawer()
                         }
                     }
 
                     Event.SAVED_FILTER_ADDED, Event.SAVED_FILTER_RENAMED, Event.SAVED_FILTER_UPDATED, Event.SAVED_FILTER_DELETED, Event.SAVED_FILTERS_IMPORTED -> {
-                        updateSavedFilterDrawer()
+                        savedFilterDrawer.update()
                     }
 
                     Event.TASK_LIST_CHANGED -> {
                         updateTaskList(TodoApplication.config.mainQuery) {
-                            updateFilterBar()
+                            filterChips.update()
                             updateQuickFilterDrawer()
                             updateCompletionCheckboxState()
                         }
@@ -1221,21 +1268,21 @@ class Simpletask : ThemedNoActionBarActivity() {
 
                     Event.FILTER_CHANGED -> {
                         updateTaskList(TodoApplication.config.mainQuery) {
-                            updateFilterBar()
+                            filterChips.update()
                             updateQuickFilterDrawer()
                         }
                     }
 
                     Event.RESUME -> {
-                        updateFilterBar()
-                        updateSavedFilterDrawer()
+                        filterChips.update()
+                        savedFilterDrawer.update()
                         updateQuickFilterDrawer()
                         updateConnectivityIndicator()
                     }
 
                     Event.FONT_SIZE_CHANGED -> {
                         updateTaskList(TodoApplication.config.mainQuery) {
-                            updateFilterBar()
+                            filterChips.update()
                             updateQuickFilterDrawer()
                         }
                     }
@@ -1250,228 +1297,10 @@ class Simpletask : ThemedNoActionBarActivity() {
                 }
             }
         }
-
-        private fun dp(value: Int): Int {
-            return (value * this@Simpletask.resources.displayMetrics.density).toInt()
-        }
-
-        private fun addFilterChip(
-            label: String,
-            removable: Boolean = true,
-            onRemove: (() -> Unit)? = null
-        ) {
-            val chip = TextView(this@Simpletask)
-            chip.text = if (removable) "$label  ×" else label
-            chip.textSize = 13f
-            chip.setTextColor(ContextCompat.getColor(this@Simpletask, R.color.white))
-            chip.setBackgroundResource(R.drawable.bg_filter_chip)
-            chip.setPadding(dp(10), dp(4), dp(10), dp(4))
-            chip.isSingleLine = true
-            if (removable) {
-                chip.contentDescription = getString(R.string.remove_filter) + ": " + label
-                chip.setOnClickListener { onRemove?.invoke() }
-            }
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            params.marginEnd = dp(6)
-            chip.layoutParams = params
-            binding.filterChips.addView(chip)
-        }
-
-        private fun changeQuery(mutator: (Query) -> Unit) {
-            val query = TodoApplication.config.mainQuery
-            mutator(query)
-            TodoApplication.config.mainQuery = query
-            forEvent(Event.FILTER_CHANGED)
-        }
-
-        private fun updateFilterBar() {
-            binding.filterChips.removeAllViews()
-            val query = TodoApplication.config.mainQuery
-            if (!query.hasFilter()) {
-                binding.actionbar.visibility = View.GONE
-                return
-            }
-            binding.actionbar.visibility = View.VISIBLE
-            Log.d(TAG, "Update applyFilter bar")
-
-            addFilterChip(
-                "${taskAdapter.countVisibleTasks}/${taskAdapter.countTotalTasks}",
-                removable = false
-            )
-            query.contexts.toList().forEach { context ->
-                val label = if (query.contextsNot) "!@$context" else "@$context"
-                addFilterChip(label) {
-                    changeQuery { q ->
-                        q.contexts.remove(context)
-                        if (q.contexts.isEmpty()) q.contextsNot = false
-                    }
-                }
-            }
-            query.contextsExclude.toList().forEach { context ->
-                addFilterChip("!@$context") {
-                    changeQuery { q -> q.contextsExclude.remove(context) }
-                }
-            }
-            query.projects.toList().forEach { project ->
-                val label = if (query.projectsNot) "!+$project" else "+$project"
-                addFilterChip(label) {
-                    changeQuery { q ->
-                        q.projects.remove(project)
-                        if (q.projects.isEmpty()) q.projectsNot = false
-                    }
-                }
-            }
-            query.projectsExclude.toList().forEach { project ->
-                addFilterChip("!+$project") {
-                    changeQuery { q -> q.projectsExclude.remove(project) }
-                }
-            }
-            query.priorities.toList().forEach { priority ->
-                val label = if (priority == Priority.NONE) "-" else "P${priority.code}"
-                addFilterChip(label) {
-                    changeQuery { q -> q.priorities.remove(priority) }
-                }
-            }
-            query.search?.takeIf { it.isNotEmpty() }?.let { search ->
-                addFilterChip("${getString(R.string.search)}: $search") {
-                    changeQuery { q -> q.search = null }
-                }
-            }
-            if (query.useScript || !query.script.isNullOrEmpty()) {
-                addFilterChip(getString(R.string.script)) {
-                    changeQuery { q ->
-                        q.useScript = false
-                        q.script = null
-                        q.scriptTestTask = null
-                    }
-                }
-            }
-            if (query.hideCompleted) {
-                addFilterChip(getString(R.string.filter_chip_hide_completed)) {
-                    changeQuery { q -> q.hideCompleted = false }
-                }
-            }
-            if (query.hideFuture) {
-                addFilterChip(getString(R.string.filter_chip_hide_future)) {
-                    changeQuery { q -> q.hideFuture = false }
-                }
-            }
-            if (!query.hideHidden) {
-                addFilterChip(getString(R.string.filter_chip_show_hidden)) {
-                    changeQuery { q -> q.hideHidden = true }
-                }
-            }
-            if (query.hideLists) {
-                addFilterChip(getString(R.string.filter_chip_hide_lists)) {
-                    changeQuery { q -> q.hideLists = false }
-                }
-            }
-            if (query.hideTags) {
-                addFilterChip(getString(R.string.filter_chip_hide_tags)) {
-                    changeQuery { q -> q.hideTags = false }
-                }
-            }
-            if (query.hideCreateDate) {
-                addFilterChip(getString(R.string.filter_chip_hide_create_date)) {
-                    changeQuery { q -> q.hideCreateDate = false }
-                }
-            }
-            if (query.createIsThreshold) {
-                addFilterChip(getString(R.string.filter_chip_create_is_threshold)) {
-                    changeQuery { q -> q.createIsThreshold = false }
-                }
-            }
-        }
+    }
 
         private fun updateSavedFilterDrawer() {
-            val idQueryPairs =
-                QueryStore.ids().mapTo(mutableListOf()) { Pair(it, QueryStore.get(it)) }
-            val hasQueries = !idQueryPairs.isEmpty()
-            val queries = idQueryPairs.sortedBy { it.second.name }
-            val activeFilter = TodoApplication.config.mainQuery
-            val activeFilterJson = activeFilter.saveInJSON().toString(2)
-            val names = if (hasQueries) {
-                queries.map { entry ->
-                    if (entry.second.query.saveInJSON().toString(2) == activeFilterJson) {
-                        "✓ ${entry.second.name}"
-                    } else {
-                        entry.second.name
-                    }
-                }
-            } else {
-                val result = ArrayList<String>()
-                result.add(getString(R.string.nav_drawer_hint))
-                result
-            }
-
-            if (hasQueries) {
-                binding.navDrawer.adapter = SavedFilterAdapter(
-                    layoutInflater, names
-                ) { position, anchor ->
-                    showSavedFilterMenu(queries, position, anchor)
-                }
-                binding.navDrawer.choiceMode = AbsListView.CHOICE_MODE_NONE
-                binding.navDrawer.isLongClickable = true
-                binding.navDrawer.onItemClickListener =
-                    AdapterView.OnItemClickListener { _, _, position, _ ->
-                        applySavedFilter(queries, position)
-                    }
-                binding.navDrawer.onItemLongClickListener =
-                    OnItemLongClickListener { _, view, position, _ ->
-                        showSavedFilterMenu(queries, position, view)
-                        true
-                    }
-            } else {
-                binding.navDrawer.adapter =
-                    ArrayAdapter(this@Simpletask, R.layout.drawer_list_item, names)
-                // Do not keep click listeners from the last non-empty saved-filter list:
-                // they capture an old `queries` list and would apply a deleted filter.
-                binding.navDrawer.onItemClickListener = null
-                binding.navDrawer.onItemLongClickListener = null
-            }
-        }
-
-        private fun applySavedFilter(
-            queries: List<Pair<String, NamedQuery>>,
-            position: Int
-        ) {
-            queries.getOrNull(position)?.let {
-                val query = it.second.query
-                intent = query.saveInIntentTrusted(intent)
-                TodoApplication.config.mainQuery = query
-                if (!TodoApplication.config.hasKeepSelection) {
-                    viewModel.clearSelection()
-                }
-                taskAdapter.setFilteredTasks(this@Simpletask, query)
-                closeDrawer(SAVED_FILTER_DRAWER)
-                updateQuickFilterDrawer()
-            }
-        }
-
-        private fun showSavedFilterMenu(
-            queries: List<Pair<String, NamedQuery>>,
-            position: Int,
-            anchor: View
-        ) {
-            val query = queries.getOrNull(position) ?: return
-            val popupMenu = PopupMenu(this@Simpletask, anchor)
-            popupMenu.setOnMenuItemClickListener { item ->
-                when (item.itemId) {
-                    R.id.menu_saved_filter_delete -> deleteSavedQuery(query.first)
-                    R.id.menu_saved_filter_shortcut -> createFilterShortcut(query.second)
-                    R.id.menu_saved_filter_rename -> renameSavedQuery(query.first)
-                    R.id.menu_saved_filter_update -> updateSavedQuery(
-                        query.second, TodoApplication.config.mainQuery
-                    )
-                }
-                true
-            }
-            val inflater = popupMenu.menuInflater
-            inflater.inflate(R.menu.saved_filter, popupMenu.menu)
-            popupMenu.show()
+            savedFilterDrawer.update()
         }
 
         private fun updateTaskList(query: Query, afterOnUi: () -> Unit) {
@@ -1480,9 +1309,8 @@ class Simpletask : ThemedNoActionBarActivity() {
                 runOnUiThread(afterOnUi)
             }
         }
-
         private fun updateQuickFilterDrawer() {
-            updateFilterBar()
+            filterChips.update()
 
             val savedPosition = binding.filterDrawer.firstVisiblePosition
             val savedOffset = binding.filterDrawer.getChildAt(0)?.top ?: 0
@@ -1547,7 +1375,6 @@ class Simpletask : ThemedNoActionBarActivity() {
                 binding.offline.visibility = View.GONE
             }
         }
-    }
 
     private inner class DrawerItemClickListener : AdapterView.OnItemClickListener {
         override fun onItemClick(

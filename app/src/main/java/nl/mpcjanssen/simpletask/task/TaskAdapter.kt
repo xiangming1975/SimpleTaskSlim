@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView
 import nl.mpcjanssen.simpletask.*
 import nl.mpcjanssen.simpletask.databinding.ListHeaderBinding
 import nl.mpcjanssen.simpletask.databinding.ListItemBinding
+import nl.mpcjanssen.simpletask.usecase.OrderOps
 import nl.mpcjanssen.simpletask.util.*
 import java.util.ArrayList
 import java.util.concurrent.Executors
@@ -33,7 +34,11 @@ class TaskAdapter(
     val unCompleteAction: (Task) -> Unit,
     val onClickAction: (Task) -> Unit,
     val onLongClickAction: (Task) -> Unit = {},
-    val startDragAction: (RecyclerView.ViewHolder) -> Unit = {}
+    val startDragAction: (RecyclerView.ViewHolder) -> Unit = {},
+    var onManualOrderApplied: (List<String>) -> Unit = {},
+    var onRetryLoad: () -> Unit = {},
+    var onClearFilter: () -> Unit = {},
+    var onAddTask: () -> Unit = {}
 ) : RecyclerView.Adapter<TaskViewHolder>() {
     lateinit var query: Query
     val tag = "TaskAdapter"
@@ -70,7 +75,7 @@ class TaskAdapter(
             }
 
             else -> {
-                // Empty at end
+                // Empty state at end
                 LayoutInflater.from(parent.context).inflate(R.layout.empty_list_item, parent, false)
             }
         }
@@ -81,7 +86,37 @@ class TaskAdapter(
         when (holder.viewType) {
             0 -> bindHeader(holder, position)
             1 -> bindTask(holder, position)
-            else -> return
+            else -> bindEmptyState(holder)
+        }
+    }
+
+    /**
+     * Trailing row doubles as the empty-state view: it shows why the list is
+     * empty and offers the matching one-tap action (report §2.2).
+     */
+    private fun bindEmptyState(holder: TaskViewHolder) {
+        val view = holder.itemView
+        val text = view.findViewById<TextView>(R.id.empty_state_text) ?: return
+        val query = query
+        val hasActiveFilter = query.hasFilter()
+        val (messageRes, actionLabelRes) = when {
+            !TodoApplication.todoList.isLoaded -> {
+                R.string.empty_state_load_failed to R.string.empty_state_action_retry
+            }
+            hasActiveFilter -> {
+                R.string.empty_state_filtered to R.string.empty_state_action_clear_filter
+            }
+            else -> {
+                R.string.empty_state_no_tasks to R.string.empty_state_action_add
+            }
+        }
+        text.text = "${view.context.getString(messageRes)}\n${view.context.getString(actionLabelRes)}"
+        view.setOnClickListener {
+            when {
+                !TodoApplication.todoList.isLoaded -> onRetryLoad()
+                hasActiveFilter -> onClearFilter()
+                else -> onAddTask()
+            }
         }
     }
 
@@ -401,12 +436,15 @@ class TaskAdapter(
 
         // Manual ordering only works with file order. Switch the active query
         // so the dragged order is not re-sorted by other criteria on refresh.
-        val manualSorts = arrayListOf(Query.NORMAL_SORT + Query.SORT_SEPARATOR + "file_order")
+        val manualSorts = OrderOps.manualSorts()
         val manualQuery = TodoApplication.config.mainQuery
+        val previousMainSorts = ArrayList(
+            manualQuery.getSort(TodoApplication.config.defaultSorts)
+        )
         manualQuery.setSort(ArrayList(manualSorts))
         TodoApplication.config.mainQuery = manualQuery
         query = manualQuery
-        applySortToWidgets(manualSorts)
+        applySortToWidgets(manualSorts, previousMainSorts)
 
         TodoApplication.todoList.notifyTasklistChanged(
             TodoApplication.config.todoFile,
@@ -414,9 +452,26 @@ class TaskAdapter(
             refreshMainUI = true,
             forceKeepSelection = true
         )
+        onManualOrderApplied(previousMainSorts)
     }
 
-    private fun applySortToWidgets(sorts: ArrayList<String>) {
+    /**
+     * Switches the main list back to [sorts] and makes widgets that follow the
+     * main list's current sort switch with it.
+     */
+    fun restoreSort(sorts: ArrayList<String>) {
+        val manualQuery = TodoApplication.config.mainQuery
+        val currentMainSorts = ArrayList(manualQuery.getSort(TodoApplication.config.defaultSorts))
+        manualQuery.setSort(ArrayList(sorts))
+        TodoApplication.config.mainQuery = manualQuery
+        query = manualQuery
+        applySortToWidgets(ArrayList(sorts), currentMainSorts)
+    }
+
+    private fun applySortToWidgets(
+        sorts: ArrayList<String>,
+        previousMainSorts: ArrayList<String>
+    ) {
         val app = TodoApplication.app
         val manager = AppWidgetManager.getInstance(app)
         for (provider in ALL_WIDGET_PROVIDERS) {
@@ -424,8 +479,14 @@ class TaskAdapter(
             for (id in ids) {
                 val prefs = app.getSharedPreferences(id.toString(), Context.MODE_PRIVATE)
                 val widgetQuery = Query(prefs, luaModule = "widget$id")
-                widgetQuery.setSort(ArrayList(sorts))
-                widgetQuery.saveInPrefs(prefs)
+                val widgetSorts = widgetQuery.getSort(TodoApplication.config.defaultSorts)
+                // Only follow the main list when the widget used the same sort as
+                // the main list before the drag; keep user-customised widget sorting.
+                val update = OrderOps.sortUpdateForWidget(widgetSorts, previousMainSorts, sorts)
+                if (update != null) {
+                    widgetQuery.setSort(ArrayList(update))
+                    widgetQuery.saveInPrefs(prefs)
+                }
             }
         }
     }

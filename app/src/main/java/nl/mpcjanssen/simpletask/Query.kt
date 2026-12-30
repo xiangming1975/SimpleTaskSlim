@@ -276,17 +276,8 @@ data class Query(val luaModule: String) {
         var sorts = sorts
         if (sorts == null || sorts.isEmpty() || sorts[0].isEmpty()) {
             // Set a default sort
-            sorts = ArrayList<String>()
-            if (defaultSort == null) {
-                return sorts
-            }
-
-            for (type in defaultSort) {
-                sorts.add(NORMAL_SORT + SORT_SEPARATOR + type)
-            }
-
+            sorts = defaultSortList(defaultSort)
         }
-
         return sorts
     }
 
@@ -325,6 +316,16 @@ data class Query(val luaModule: String) {
 
     fun saveInPrefs(prefs: SharedPreferences?) {
         prefs?.edit()?.putString(INTENT_JSON, json.toString(2))?.apply()
+    }
+
+    /**
+     * Stable fingerprint of the filtering criteria, ignoring sort order so a
+     * drag-reorder does not make an active saved filter look inactive.
+     */
+    fun filterFingerprint(): String {
+        val copy = saveInJSON(JSONObject())
+        copy.remove(INTENT_SORT_ORDER)
+        return copy.toString(2)
     }
 
     fun clear(): Query {
@@ -449,6 +450,21 @@ data class Query(val luaModule: String) {
         const val NORMAL_SORT = "+"
         const val REVERSED_SORT = "-"
         const val SORT_SEPARATOR = "!"
+
+        /** Sort key that represents the manual, file-based order (used by MultiComparator). */
+        const val SORT_KEY_FILE_ORDER = "file_order"
+
+        /** Sort key list built from the configured default sort keys. */
+        fun defaultSortList(defaultSort: Array<String>?): ArrayList<String> {
+            val sorts = ArrayList<String>()
+            if (defaultSort == null) {
+                return sorts
+            }
+            for (type in defaultSort) {
+                sorts.add(NORMAL_SORT + SORT_SEPARATOR + type)
+            }
+            return sorts
+        }
 
         // Strings used in intent extras and other_preferences
         //

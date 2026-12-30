@@ -21,6 +21,17 @@ class HelpScreen : ThemedActionBarActivity() {
     private val history = Stack<String>()
 
     private var wvHelp: WebView? = null
+    private val helpLocale: String by lazy { resolveHelpLocale() }
+
+    private fun resolveHelpLocale(): String {
+        val requested = getText(R.string.help_locale).toString()
+        val available = try {
+            assets.list("")?.contains("index.$requested.md") ?: false
+        } catch (e: Exception) {
+            false
+        }
+        return if (available) requested else "en"
+    }
 
     private fun loadDesktop(wv: WebView, url: String) {
         wv.settings.userAgentString =
@@ -30,11 +41,10 @@ class HelpScreen : ThemedActionBarActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        var page = "index." + getText(R.string.help_locale).toString() + ".md"
+        var page = "index.$helpLocale.md"
         val i = intent
         if (i.hasExtra(Constants.EXTRA_HELP_PAGE)) {
-            page =
-                i.getStringExtra(Constants.EXTRA_HELP_PAGE) + "." + getText(R.string.help_locale).toString() + ".md"
+            page = i.getStringExtra(Constants.EXTRA_HELP_PAGE) + ".$helpLocale.md"
         }
 
         setContentView(R.layout.help)
@@ -120,7 +130,7 @@ class HelpScreen : ThemedActionBarActivity() {
             html,
             "text/html",
             "UTF-8",
-            "file:///android_asset/index." + getText(R.string.help_locale) + ".md"
+            "file:///android_asset/index.$helpLocale.md"
         )
     }
 
@@ -128,7 +138,7 @@ class HelpScreen : ThemedActionBarActivity() {
         when (item.itemId) {
             // Respond to the action bar's Up/Home button
             R.id.menu_simpletask -> {
-                showMarkdownAsset(wvHelp!!, this, "index." + getText(R.string.help_locale) + ".md")
+                showMarkdownAsset(wvHelp!!, this, "index.$helpLocale.md")
                 return true
             }
             // Changelog is Chinese only
@@ -138,24 +148,24 @@ class HelpScreen : ThemedActionBarActivity() {
             }
 
             R.id.menu_myn -> {
-                showMarkdownAsset(wvHelp!!, this, "MYN." + getText(R.string.help_locale) + ".md")
+                showMarkdownAsset(wvHelp!!, this, "MYN.$helpLocale.md")
                 return true
             }
 
             R.id.menu_script -> {
-                showMarkdownAsset(wvHelp!!, this, "script." + getText(R.string.help_locale) + ".md")
+                showMarkdownAsset(wvHelp!!, this, "script.$helpLocale.md")
                 return true
             }
 
             R.id.menu_intents -> {
                 showMarkdownAsset(
-                    wvHelp!!, this, "intents." + getText(R.string.help_locale) + ".md"
+                    wvHelp!!, this, "intents.$helpLocale.md"
                 )
                 return true
             }
 
             R.id.menu_ui -> {
-                showMarkdownAsset(wvHelp!!, this, "ui." + getText(R.string.help_locale) + ".md")
+                showMarkdownAsset(wvHelp!!, this, "ui.$helpLocale.md")
                 return true
             }
 

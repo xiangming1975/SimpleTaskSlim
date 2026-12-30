@@ -35,7 +35,7 @@ class MultiComparator(
             var comp: (Task) -> Comparable<*>
             val lastDate = "9999-99-99"
             when (sortType) {
-                "file_order" -> {
+                Query.SORT_KEY_FILE_ORDER -> {
                     fileOrder = !reverse
                     break@label
                 }

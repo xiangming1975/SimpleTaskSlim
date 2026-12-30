@@ -28,6 +28,8 @@ class Task(text: String, defaultPrependedDate: String? = null) {
 
     fun update(rawText: String) {
         tokens = parse(rawText)
+        id = uuid ?: UUID.nameUUIDFromBytes(rawText.toByteArray(Charsets.UTF_8)).toString()
+        alphaParts = showParts { it.isAlpha() }
     }
 
     private inline fun <reified T> getFirstToken(): T? {
@@ -169,7 +171,8 @@ class Task(text: String, defaultPrependedDate: String? = null) {
             return tokens.asSequence().filter { it is MailToken }.map { it.text }.toSet()
         }
     var selected: Boolean = false
-    val alphaParts: String = showParts { it.isAlpha() }
+    var alphaParts: String = showParts { it.isAlpha() }
+        private set
 
     fun removeTag(tag: String) {
         tokens.removeWhen {

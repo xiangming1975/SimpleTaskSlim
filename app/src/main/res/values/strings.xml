@@ -269,6 +269,8 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="search_hint">Search…</string>
     <!-- sort -->
     <string name="sort_help">Drag and drop to change the sort order. Click the items to change sort direction.</string>
+    <string name="manual_order_saved">Manual order saved</string>
+    <string name="restore_sort">Restore sort</string>
     <string name="file_order">File Order (unsorted)</string>
     <string name="alphabetical">Alphabetical</string>
     <string name="by_prio">Priority</string>
@@ -348,6 +350,12 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="no_creation_date">No creation date</string>
     <string name="no_threshold_date">No threshold date</string>
     <string name="no_header">None</string>
+    <string name="empty_state_no_tasks">No tasks yet</string>
+    <string name="empty_state_filtered">No tasks match the current filter</string>
+    <string name="empty_state_load_failed">Loading the todo file failed</string>
+    <string name="empty_state_action_add">Tap to add a task</string>
+    <string name="empty_state_action_clear_filter">Tap to clear the filter</string>
+    <string name="empty_state_action_retry">Tap to retry</string>
     <string name="no_prio">-</string>
     <string name="add_to_calendar">Add reminder</string>
     <string name="calendar_title">Simpletask reminder</string>

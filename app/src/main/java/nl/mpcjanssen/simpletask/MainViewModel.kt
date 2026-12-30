@@ -14,6 +14,21 @@ import nl.mpcjanssen.simpletask.remote.FileStore
 import nl.mpcjanssen.simpletask.task.Priority
 import nl.mpcjanssen.simpletask.task.Task
 
+/**
+ * UI state of the main screen.
+ *
+ * Events from [AppEvents] are translated into monotonically increasing version
+ * counters. Consumers (Simpletask) remember the last seen value per field and
+ * refresh when it moves. Rules:
+ *  - `taskListVersion`: the in-memory task list changed; re-filter the adapter.
+ *  - `selectionVersion`: selection changed; rebind rows and options menu.
+ *  - `syncInProgress`: exact sync state, not a counter.
+ *  - `fontVersion` / `themeVersion` / `datebarVersion`: appearance changed.
+ *  - `authFailedVersion`: file-store auth failed; show the login screen.
+ *  - `changesPending` / `isOnline`: current connectivity snapshot, not counters.
+ * New event types must map to an existing or new explicit field; never infer
+ * meaning from which counter the consumer happens to watch.
+ */
 data class MainUiState(
     val taskListVersion: Long = 0L,
     val selectionVersion: Long = 0L,
