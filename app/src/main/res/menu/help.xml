@@ -15,7 +15,7 @@
     <item
         android:id="@+id/menu_changelog"
         android:orderInCategory="100"
-        android:title="Changelog"
+        android:title="更新日志"
         app:showAsAction="never" />
     <item
         android:id="@+id/menu_intents"
