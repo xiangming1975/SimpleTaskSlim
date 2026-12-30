@@ -20,13 +20,7 @@ class DragTasksCallback(val taskAdapter: TaskAdapter) : ItemTouchHelper.Callback
     ): Int {
         if (viewHolder.itemViewType == 1) { // Task
             val fromIndex = viewHolder.bindingAdapterPosition
-            val canMove = taskAdapter.canMoveLineUpOrDown(fromIndex)
-
-            // If e.g. the item could really only be moved down, we also allow
-            // dragging in the UP direction.  This allows the item to be moved
-            // back to its original position, because to do so, you need to drag
-            // it slightly further up than it was previously.
-            if (canMove) {
+            if (taskAdapter.canDragLine(fromIndex)) {
                 return makeMovementFlags(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0)
             }
         }
@@ -73,7 +67,7 @@ class DragTasksCallback(val taskAdapter: TaskAdapter) : ItemTouchHelper.Callback
     }
 
     override fun isLongPressDragEnabled(): Boolean {
-        return false
+        return true
     }
 
     private fun updateCurrentMove(nowFrom: Int, nowTo: Int) {

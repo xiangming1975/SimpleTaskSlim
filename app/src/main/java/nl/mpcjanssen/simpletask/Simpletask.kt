@@ -25,7 +25,6 @@ import android.provider.CalendarContract.Events
 import android.util.Log
 import android.view.*
 import android.view.inputmethod.InputMethodManager
-import android.webkit.MimeTypeMap
 import android.widget.*
 import android.widget.AdapterView.OnItemLongClickListener
 import androidx.annotation.StyleableRes
@@ -96,8 +95,6 @@ class Simpletask : ThemedNoActionBarActivity() {
         intentFilter.addAction(Constants.BROADCAST_STATE_INDICATOR)
         intentFilter.addAction(Constants.BROADCAST_HIGHLIGHT_SELECTION)
 
-        var itemTouchHelper: ItemTouchHelper? = null
-
         taskAdapter = TaskAdapter(completeAction = {
             completeTasks(it)
             // Update the tri state checkbox
@@ -122,117 +119,12 @@ class Simpletask : ThemedNoActionBarActivity() {
                 }
                 invalidateOptionsMenu()
             }
-        }, onLongClickAction = {
-            val links = ArrayList<String>()
-            val actions = ArrayList<Action>()
-            val t = it
-            for (link in t.links) {
-                actions.add(Action.LINK)
-                links.add(link)
-            }
-            for (number in t.phoneNumbers) {
-                actions.add(Action.PHONE)
-                links.add(number)
-                actions.add(Action.SMS)
-                links.add(number)
-            }
-            for (mail in t.mailAddresses) {
-                actions.add(Action.MAIL)
-                links.add(mail)
-            }
-            if (actions.isNotEmpty()) {
-                val titles = ArrayList<String>()
-                for (i in links.indices) {
-                    when (actions[i]) {
-                        Action.SMS -> titles.add(
-                            i, getString(R.string.action_pop_up_sms) + links[i]
-                        )
-
-                        Action.PHONE -> titles.add(
-                            i, getString(R.string.action_pop_up_call) + links[i]
-                        )
-
-                        else -> titles.add(i, links[i])
-                    }
-                }
-                val build = AlertDialog.Builder(this@Simpletask)
-                build.setTitle(R.string.task_action)
-                val titleArray = titles.toArray<String>(arrayOfNulls<String>(titles.size))
-                build.setItems(titleArray) { _, which ->
-                    val actionIntent: Intent
-                    val url = links[which]
-                    Log.i(TAG, "" + actions[which] + ": " + url)
-                    when (actions[which]) {
-                        Action.LINK -> when {
-                            url.startsWith("todo://") -> {
-                                val todoFolder = TodoApplication.config.todoFile.parentFile
-                                val newName = File(todoFolder, url.substring(7))
-                                TodoApplication.app.switchTodoFile(newName)
-                            }
-
-                            url.startsWith("root://") -> {
-                                val rootFolder = TodoApplication.config.localFileRoot
-                                val file = File(rootFolder, url.substring(7))
-
-                                actionIntent = Intent(Intent.ACTION_VIEW)
-
-                                val contentUri = FileProvider.getUriForFile(
-                                    this, BuildConfig.APPLICATION_ID + ".provider", file
-                                )
-                                val mime = MimeTypeMap.getSingleton()
-                                    .getMimeTypeFromExtension(file.extension)
-
-                                actionIntent.setDataAndType(contentUri, mime)
-                                actionIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-
-                                startActivity(actionIntent)
-                            }
-
-                            else -> try {
-                                actionIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                                startActivity(actionIntent)
-                            } catch (_: ActivityNotFoundException) {
-                                Log.i(TAG, "No handler for task action $url")
-                                showToastLong(TodoApplication.app, "No handler for $url")
-                            }
-                        }
-
-                        Action.PHONE -> {
-                            actionIntent =
-                                Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(url)))
-                            startActivity(actionIntent)
-                        }
-
-                        Action.SMS -> {
-                            actionIntent =
-                                Intent(Intent.ACTION_VIEW, Uri.parse("sms:" + Uri.encode(url)))
-                            startActivity(actionIntent)
-                        }
-
-                        Action.MAIL -> {
-                            actionIntent = Intent(Intent.ACTION_SEND)
-                            actionIntent.putExtra(Intent.EXTRA_EMAIL, arrayOf(url))
-                            actionIntent.setDataAndType(Uri.parse(url), "text/plain")
-                            startActivity(actionIntent)
-                        }
-                    }
-                }
-                build.create().show()
-            }
-            true
-        }, startDrag = { viewHolder ->
-            // The itemTouchHelper is created very soon,
-            // it just needs a reference to the taskAdapter and listView
-            var theItemTouchHelper = itemTouchHelper ?: throw IllegalStateException()
-            theItemTouchHelper.startDrag(viewHolder)
         })
 
         binding = MainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val itemTouchHelperCallback = DragTasksCallback(this.taskAdapter)
-        itemTouchHelper = ItemTouchHelper(itemTouchHelperCallback)
-        itemTouchHelper.attachToRecyclerView(listView)
+        ItemTouchHelper(DragTasksCallback(taskAdapter)).attachToRecyclerView(listView)
 
         localBroadcastManager = TodoApplication.app.localBroadCastManager
 
@@ -1429,6 +1321,3 @@ enum class Mode {
     SAVED_FILTER_DRAWER, QUICK_FILTER_DRAWER, SELECTION, MAIN
 }
 
-enum class Action {
-    LINK, SMS, PHONE, MAIL
-}

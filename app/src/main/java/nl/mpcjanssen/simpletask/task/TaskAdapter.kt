@@ -8,7 +8,6 @@ import android.text.TextUtils
 import android.text.style.StrikethroughSpan
 import android.util.Log
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -26,9 +25,7 @@ class TaskViewHolder(itemView: View, val viewType: Int) : RecyclerView.ViewHolde
 class TaskAdapter(
     val completeAction: (Task) -> Unit,
     val unCompleteAction: (Task) -> Unit,
-    val onClickAction: (Task) -> Unit,
-    val onLongClickAction: (Task) -> Boolean,
-    val startDrag: (RecyclerView.ViewHolder) -> Unit
+    val onClickAction: (Task) -> Unit
 ) : RecyclerView.Adapter<TaskViewHolder>() {
     lateinit var query: Query
     val tag = "TaskAdapter"
@@ -87,7 +84,6 @@ class TaskAdapter(
         val taskAge = binding.taskage
         val taskDue = binding.taskdue
         val taskThreshold = binding.taskthreshold
-        val taskDragArea = binding.taskdragarea
 
         if (!TodoApplication.config.hasExtendedTaskView) {
             binding.datebar.visibility = View.GONE
@@ -173,22 +169,11 @@ class TaskAdapter(
         // Set selected state
         // Log.d(tag, "Setting selected state ${TodoList.isSelected(item)}")
         view.isActivated = TodoApplication.todoList.isSelected(task)
-        taskDragArea.visibility = dragIndicatorVisibility(position)
 
         // Set click listeners
         view.setOnClickListener {
             onClickAction(task)
             it.isActivated = !it.isActivated
-            taskDragArea.visibility = dragIndicatorVisibility(position)
-        }
-
-        view.setOnLongClickListener { onLongClickAction(task) }
-
-        taskDragArea.setOnTouchListener { view, motionEvent ->
-            if (motionEvent.actionMasked == MotionEvent.ACTION_DOWN) {
-                startDrag(holder)
-            }
-            false
         }
     }
 
@@ -281,53 +266,14 @@ class TaskAdapter(
         }
     }
 
-    fun dragIndicatorVisibility(visibleLineIndex: Int): Int {
-        if (!TodoApplication.config.hasTaskDrag) {
-            return View.GONE
-        }
-
-        val line = visibleLines[visibleLineIndex]
-        if (line.header) {
-            return View.GONE
-        }
-
-        val task =
-            line.task ?: throw IllegalStateException("If it's not a header, it must be a task")
-
-        val shouldShow =
-            TodoApplication.todoList.isSelected(task) && canMoveLineUpOrDown(visibleLineIndex)
-        return if (shouldShow) View.VISIBLE else View.GONE
-    }
-
-    fun canMoveLineUpOrDown(fromIndex: Int): Boolean {
-        return canMoveVisibleLine(fromIndex, fromIndex - 1) ||
-               canMoveVisibleLine(fromIndex, fromIndex + 1)
+    fun canDragLine(visibleLineIndex: Int): Boolean {
+        val line = visibleLines.getOrNull(visibleLineIndex) ?: return false
+        val task = line.task ?: return false
+        return !TodoApplication.todoList.isDoneTask(task)
     }
 
     fun canMoveVisibleLine(fromIndex: Int, toIndex: Int): Boolean {
-        if (fromIndex < 0 || fromIndex >= visibleLines.size) {
-            return false
-        }
-        if (toIndex < 0 || toIndex >= visibleLines.size) {
-            return false
-        }
-
-        val from = visibleLines[fromIndex]
-        if (from.header) {
-            return false
-        }
-        val to = visibleLines[toIndex]
-        if (to.header) {
-            return false
-        }
-
-        val comp = TodoApplication.todoList.getMultiComparator(
-            query, TodoApplication.config.sortCaseSensitive
-        )
-        comp.comparator.compare(from.task, to.task)
-        val comparison = comp.comparator.compare(from.task, to.task)
-
-        return comparison == 0
+        return canDragLine(fromIndex) && canDragLine(toIndex)
     }
 
     // Updates the UI, but avoids the red line

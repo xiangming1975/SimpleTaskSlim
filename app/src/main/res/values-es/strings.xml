@@ -360,7 +360,6 @@ Desmarcar esta opción para establecer las nuevas fechas respecto a hoy.</string
     <string name="pin_notification">Fijar en la barra de notificaciones</string>
     <string name="channel_name">Fijar notificaciones</string>
     <string name="channel_description">Canal para las tareas fijadas en la barra de notificaciones</string>
-    <string name="task_drag_title">Arrastrar tareas para reordenarlas (BETA)</string>
     <string name="show_filter_drawer">Filtros guardados</string>
     <string name="password_summary">%s</string>
     <string name="password_already_set_summary">Una contraseña ya fue establecida. Al introducir una nueva contraseña, se sobreescribirá la anterior y es posible que no pueda volver a acceder al archivo en caso de que olvide la contraseña.</string>
