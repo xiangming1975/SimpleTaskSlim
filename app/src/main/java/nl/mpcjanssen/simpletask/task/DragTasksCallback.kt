@@ -56,7 +56,7 @@ class DragTasksCallback(val taskAdapter: TaskAdapter) : ItemTouchHelper.Callback
 
         var finalMove = currentMove
         if (finalMove != null && finalMove.fromLineIndex != finalMove.toLineIndex) {
-            taskAdapter.persistLineMove(finalMove.fromTask, finalMove.toTask, finalMove.isMoveBelow)
+            taskAdapter.persistVisibleOrder()
         }
 
         currentMove = null

@@ -508,6 +508,18 @@ class TodoList(val config: Config) {
         }
     }
 
+    fun applyVisibleOrder(visibleTasks: List<Task>) {
+        val visible = visibleTasks.filter { t -> todoItems.any { it === t } }
+        val positions = todoItems.indices.filter { idx -> visible.any { it === todoItems[idx] } }
+        if (positions.size != visible.size) return
+        val reordered = ArrayList(todoItems)
+        for (i in visible.indices) {
+            reordered[positions[i]] = visible[i]
+        }
+        todoItems.clear()
+        todoItems.addAll(reordered)
+    }
+
     fun moveAbove(other: Task, itemToMove: Task) {
         val oldIndex = todoItems.indexOf(itemToMove)
         var newIndex = todoItems.indexOf(other)
