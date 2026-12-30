@@ -65,10 +65,10 @@
 
  A task can include any number of tags or be on multiple lists.
  </string>
-    <string name="preference_appearance">Зовнішній вигляд</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Інтерфейс</string>
     <string name="preference_widget">Віджет</string>
-    <string name="preference_other">Інше</string>
+    <string name="preference_other">Advanced</string>
     <string name="dropbox_logout_pref_title">Вийти</string>
     <string name="dropbox_logout_pref_summary">Вийти з Dropbox.</string>
     <string name="TODOTXTPATH_title">Розташування файлу</string>
@@ -81,7 +81,7 @@
     <string name="todotxt_configuration_settings_header">Налаштування</string>
     <string name="todotxt_configuration_settings_summary">Налаштувати поведінку додатку</string>
     <string name="todotxt_creation_settings_header">Створення задачі</string>
-    <string name="todotxt_ui_settings_header">Можливості</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">Визначення того, що відображатиметься</string>
     <string name="todotxt_behavior_settings_header">Поведінка</string>
     <string name="todotxt_settings_summary">Налаштування всього додатку</string>

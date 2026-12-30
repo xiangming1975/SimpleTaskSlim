@@ -55,10 +55,10 @@
     <string name="widget_name_empty">Nincs megadva widget név, a widget nem lesz hozzáadva</string>
     <string name="add_task_help">Adj hozzá vagy szerkessz feladatokat a feladatlistán. Feladat hozzáadásakor minden sor egy külön feladatot jelent, hogy gyorsan lehessen több feladatot is beírni. <b>Prioritás</b> - a sor elején zárójelben jelöld, pl. (A) <b>Címkék</b> használatához kezdd a szót + jellel, pl. +Konyha <b>Listák</b> használatához kezdd a szót @ jellel, pl. @otthon A feladatokhoz akármennyi címkét hozzá lehet rendelni, és több listán is szerepelhetnek. </string>
 
-    <string name="preference_appearance">Megjelenés</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Kezelőfelület</string>
     <string name="preference_widget">Widget</string>
-    <string name="preference_other">Egyéb</string>
+    <string name="preference_other">Advanced</string>
 
     <string name="dropbox_logout_pref_title">Kijelentkezés</string>
     <string name="dropbox_logout_pref_summary">Kijelentkezés Dropboxból.</string>
@@ -76,7 +76,7 @@
 
     <string name="todotxt_creation_settings_header">Feladatok létrehozása</string>
 
-    <string name="todotxt_ui_settings_header">Funkciók</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">Szabályozd, mi jelenjen meg</string>
     <string name="todotxt_behavior_settings_header">Viselkedés</string>
     <string name="todotxt_settings_summary">Alkalmazás szintű beállítások</string>

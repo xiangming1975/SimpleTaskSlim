@@ -68,7 +68,7 @@
     <string name="DROPBOX_settings_header">Dropbox</string>
     <string name="DROPBOX_settings_summary">Dropbox 동기화 설정</string>
 
-    <string name="todotxt_ui_settings_header">사용자 환경</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_behavior_settings_header">동작</string>
     <string name="todotxt_settings_summary">앱 전반 설정</string>
     <string name="sort_complete_last_pref_title">마지막으로 완료된 항목 보기</string>

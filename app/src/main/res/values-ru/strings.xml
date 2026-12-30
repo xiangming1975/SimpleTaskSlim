@@ -50,10 +50,10 @@
     <string name="write_failed">Ошибка записи файла! Ваши изменения не сохранены.</string>
     <string name="filter_name_empty">Имя не указано, фильтр не добавлен</string>
     <string name="widget_name_empty">Имя не указано, виджет не добавлен</string>
-    <string name="preference_appearance">Внешний вид</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Интерфейс</string>
     <string name="preference_widget">Виджет</string>
-    <string name="preference_other">Другое</string>
+    <string name="preference_other">Advanced</string>
     <string name="dropbox_logout_pref_title">Выйти</string>
     <string name="dropbox_logout_pref_summary">Выйти из Dropbox.</string>
     <string name="TODOTXTPATH_title">Расположение файла</string>
@@ -66,7 +66,7 @@
     <string name="todotxt_configuration_settings_header">Настройка</string>
     <string name="todotxt_configuration_settings_summary">Настроить поведение приложения</string>
     <string name="todotxt_creation_settings_header">Создание задачи</string>
-    <string name="todotxt_ui_settings_header">Возможности</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">Контроль отображаемых данных</string>
     <string name="todotxt_behavior_settings_header">Поведение</string>
     <string name="todotxt_settings_summary">Расширенные настройки</string>

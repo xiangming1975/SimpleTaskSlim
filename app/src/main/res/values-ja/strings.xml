@@ -50,10 +50,10 @@
     <string name="filter_name_empty">名前が指定されていないので、フィルターを追加できません</string>
     <string name="widget_name_empty">ウィジェット名が指定されていませんので、ウィジェットを追加できません</string>
     <string name="add_task_help">タスクリストに、更新または追加を行います。1行に1タスクです。 <b>優先順位</b> (A) のように、行が (.) で始まります <b>タグ</b> +キッチン のように、+ 記号で始まります <b>リスト</b> @自宅 のように、@ 記号で始まります タスクは、任意の数のタグを含めたり、複数のリストに入れることができます。 </string>
-    <string name="preference_appearance">表示</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">インターフェイス</string>
     <string name="preference_widget">ウィジェット</string>
-    <string name="preference_other">その他</string>
+    <string name="preference_other">Advanced</string>
     <string name="dropbox_logout_pref_title">ログアウト</string>
     <string name="dropbox_logout_pref_summary">Dropbox からログアウト。</string>
     <string name="TODOTXTPATH_title">ファイルの場所</string>
@@ -66,7 +66,7 @@
     <string name="todotxt_configuration_settings_header">設定</string>
     <string name="todotxt_configuration_settings_summary">アプリの動作を設定します</string>
     <string name="todotxt_creation_settings_header">タスクの作成</string>
-    <string name="todotxt_ui_settings_header">機能</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">表示条件を設定します</string>
     <string name="todotxt_behavior_settings_header">動作</string>
     <string name="todotxt_settings_summary">アプリ全体の設定</string>

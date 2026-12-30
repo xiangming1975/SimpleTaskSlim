@@ -45,7 +45,7 @@
     <string name="cancel">Avbryt</string>
     <string name="clear_filter">Tøm filter</string>
     <string name="write_failed">Klarte ikke å skrive fil. Endringene dine ble IKKE lagret.</string>
-    <string name="preference_appearance">Utseende</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Grensesnitt</string>
     <string name="preference_widget">Miniprogram</string>
     <string name="dropbox_logout_pref_title">Logg ut</string>
@@ -59,7 +59,7 @@
     <string name="todotxt_configuration_settings_header">Oppsett</string>
     <string name="todotxt_configuration_settings_summary">Sett opp programoppførsel</string>
     <string name="todotxt_creation_settings_header">Gjøremålsopprettelse</string>
-    <string name="todotxt_ui_settings_header">Funksjoner</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">Kontroller hva som vises</string>
     <string name="todotxt_behavior_settings_header">Oppførsel</string>
     <string name="todotxt_settings_summary">Innstillinger for hele programmet</string>
@@ -250,7 +250,7 @@
     <string name="filter_name_empty">Inget navn angitt, legger ikke til filter</string>
     <string name="widget_name_empty">Inget miniprogramsnavn angitt, legger ikke til miniprogram</string>
     <string name="add_task_help">Oppdater og gjør endringer i oppgavelisten. Ett gjøremål per linje. <b>Priority</b> Start linjen med (.), likt (A) <b>Etiketter</b> Start med et \"+\"-tegn, likt +Kitchen <b>-lister</b> Start med et @-tegn, likt @home. En oppgave kan inneholde vilkårlig mengde etiketter eller være på flerfoldige lister. </string>
-    <string name="preference_other">Annet</string>
+    <string name="preference_other">Advanced</string>
     <string name="TODOTXTPATH_defaultPath">/todo</string>
     <string name="keep_prio_header">Behold prioritet for fullførte gjøremål</string>
     <string name="keep_prio_summary">Simpletask beholder prioritet ved fullføring</string>

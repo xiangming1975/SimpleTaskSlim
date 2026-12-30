@@ -45,10 +45,10 @@
     <string name="write_failed">无法写入文件！你的改动没有保存。</string>
     <string name="filter_name_empty">筛选器未命名，无法添加</string>
     <string name="priority">优先级</string>
-    <string name="preference_appearance">外观</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">接口</string>
     <string name="preference_widget">窗口小部件</string>
-    <string name="preference_other">其他</string>
+    <string name="preference_other">Advanced</string>
     <string name="lua_open_config">Lua 配置</string>
     <string name="lua_config_share">分享</string>
     <string name="lua_config_export">保存并导出</string>
@@ -64,7 +64,7 @@
     <string name="todotxt_configuration_settings_header">配置</string>
     <string name="todotxt_configuration_settings_summary">配置应用程序行为</string>
     <string name="todotxt_creation_settings_header">创建任务</string>
-    <string name="todotxt_ui_settings_header">功能</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">控制显示的内容</string>
     <string name="todotxt_behavior_settings_header">行为</string>
     <string name="sort_complete_last_pref_title">显示已完成的最后一项</string>

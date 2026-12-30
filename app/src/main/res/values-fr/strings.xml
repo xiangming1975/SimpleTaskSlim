@@ -65,10 +65,10 @@ commencez avec un signe @, par exemple @maison
 
 Une tâche peut comprendre un nombre quelconque de balises, ou être dans plusieurs listes.
  </string>
-    <string name="preference_appearance">Apparence</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Interface</string>
     <string name="preference_widget">Widget</string>
-    <string name="preference_other">Autre</string>
+    <string name="preference_other">Advanced</string>
     <string name="widget_name_empty">Aucun nom de widget spécifié, widget non créé</string>
     <string name="dropbox_logout_pref_title">Se déconnecter</string>
     <string name="dropbox_logout_pref_summary">Se deconnecter de Dropbox.</string>
@@ -82,7 +82,7 @@ Une tâche peut comprendre un nombre quelconque de balises, ou être dans plusie
     <string name="todotxt_configuration_settings_header">Configuration</string>
     <string name="todotxt_configuration_settings_summary">Configurer le comportement de l’application</string>
     <string name="todotxt_creation_settings_header">Création de tâche</string>
-    <string name="todotxt_ui_settings_header">Fonctionnalités</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">Déterminer ce qui est affiché</string>
     <string name="todotxt_behavior_settings_header">Comportement</string>
     <string name="todotxt_settings_summary">Paramètres globaux de l\'application</string>

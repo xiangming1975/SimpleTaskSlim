@@ -54,10 +54,10 @@
     <string name="filter_name_empty">Geen naam opgegeven; filter wordt niet toegevoegd</string>
     <string name="widget_name_empty">Geen widgetnaam opgegeven; widget wordt niet toegevoegd</string>
     <string name="add_task_help">Voeg een taak toe aan de taaklijst of werk deze bij. Eén taak per regel. <b>Prioriteit</b> begin de regel met (.), bijv. (A) <b>Labels</b> begin met het +-teken, bijv. +Keuken <b>Lijsten</b> begin met het @-teken, bijv. @thuis Een taak mag een oneindig aantal labels bevatten of zich bevinden op meerdere lijsten. </string>
-    <string name="preference_appearance">Uiterlijk</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">App-uiterlijk</string>
     <string name="preference_widget">Widget</string>
-    <string name="preference_other">Overig</string>
+    <string name="preference_other">Advanced</string>
     <string name="dropbox_logout_pref_title">Uitloggen</string>
     <string name="dropbox_logout_pref_summary">Uitloggen bij Dropbox.</string>
     <string name="TODOTXTPATH_title">Bestandslocatie</string>
@@ -70,7 +70,7 @@
     <string name="todotxt_configuration_settings_header">Instellen</string>
     <string name="todotxt_configuration_settings_summary">App-gedrag instellen</string>
     <string name="todotxt_creation_settings_header">Taakcreatie</string>
-    <string name="todotxt_ui_settings_header">Mogelijkheden</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">Bepaal wat er moet worden weergegeven</string>
     <string name="todotxt_behavior_settings_header">Gedrag</string>
     <string name="todotxt_settings_summary">Instellingen voor de hele app</string>

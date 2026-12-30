@@ -52,10 +52,10 @@
     <string name="write_failed">Грешка приликом уписа у фајл. Измене НЕЋЕ бити сачуване.</string>
     <string name="filter_name_empty">Име није наведено, не додајем филтер</string>
     <string name="widget_name_empty">Име виџета није наведено, не додајем је</string>
-    <string name="preference_appearance">Изглед</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Интерфејс</string>
     <string name="preference_widget">Виџет</string>
-    <string name="preference_other">Остало</string>
+    <string name="preference_other">Advanced</string>
     <string name="dropbox_logout_pref_title">Одјава</string>
     <string name="dropbox_logout_pref_summary">Одјава са Dropbox-а.</string>
     <string name="TODOTXTPATH_title">Локација фајла</string>
@@ -68,7 +68,7 @@
     <string name="todotxt_configuration_settings_header">Конфигурација</string>
     <string name="todotxt_configuration_settings_summary">Поставке понашања апликације</string>
     <string name="todotxt_creation_settings_header">Креирање задатака</string>
-    <string name="todotxt_ui_settings_header">Могућности</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">Контролиши шта је приказано</string>
     <string name="todotxt_behavior_settings_header">Понашање</string>
     <string name="todotxt_settings_summary">Поставке целокупне апликације</string>

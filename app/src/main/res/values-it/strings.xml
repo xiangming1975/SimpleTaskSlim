@@ -84,7 +84,7 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="TODOTXTPATH_defaultPath">/todo</string>
     <string name="DROPBOX_settings_header">Dropbox</string>
     <string name="DROPBOX_settings_summary">Impostazioni per la sicronizzazione di Dropbox.</string>
-    <string name="todotxt_ui_settings_header">Interfaccia Utente</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_behavior_settings_header">Comportamento</string>
     <string name="todotxt_settings_summary">Impostazioni generali Applicazione</string>
     <string name="sort_complete_last_pref_title">Mostra completati alla fine</string>
@@ -284,10 +284,10 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="log">Log</string>
     <string name="cancel_changes">Le modifiche non saranno salvate.</string>
     <string name="write_failed">Impossibile scrivere il file. I cambiamenti NON sono stati salvati.</string>
-    <string name="preference_appearance">Aspetto</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Interfaccia</string>
     <string name="preference_widget">Widget</string>
-    <string name="preference_other">Altro</string>
+    <string name="preference_other">Advanced</string>
     <string name="todotxt_features_settings_summary">Attiva o Disattiva Funzioni</string>
     <string name="todotxt_configuration_settings_summary">Configura Comportamento App</string>
     <string name="todotxt_creation_settings_header">Creazione Attività</string>

@@ -52,10 +52,10 @@
 \nOdebrat tento text z nabídky @telefon</string>
     <string name="filter_name_empty">Není zadán název, filtr nebude přidán</string>
     <string name="widget_name_empty">Nebyl zadán název ovládacího prvku, nebude přidán</string>
-    <string name="preference_appearance">Vzhled</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Rozhraní</string>
     <string name="preference_widget">Ovládací prvek</string>
-    <string name="preference_other">Ostatní</string>
+    <string name="preference_other">Advanced</string>
     <string name="dropbox_logout_pref_title">Odhlásit</string>
     <string name="dropbox_logout_pref_summary">Odhlásit ze služby Dropbox.</string>
     <string name="TODOTXTPATH_title">Umístění souboru</string>
@@ -68,7 +68,7 @@
     <string name="todotxt_configuration_settings_header">Nastavení</string>
     <string name="todotxt_configuration_settings_summary">Nastavit chování aplikace</string>
     <string name="todotxt_creation_settings_header">Vytvoření úkolu</string>
-    <string name="todotxt_ui_settings_header">Funkce</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">Řízení toho, co je zobrazováno</string>
     <string name="todotxt_behavior_settings_header">Chování</string>
     <string name="todotxt_settings_summary">Nastavení pro celou aplikaci</string>

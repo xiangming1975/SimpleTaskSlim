@@ -86,7 +86,7 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="TODOTXTPATH_defaultPath">/todo</string>
     <string name="DROPBOX_settings_header">Dropbox</string>
     <string name="DROPBOX_settings_summary">Einstellungen für Dropbox Synchronisation</string>
-    <string name="todotxt_ui_settings_header">Funktionalitäten</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_behavior_settings_header">Verhalten</string>
     <string name="todotxt_settings_summary">Einstellungen für die gesamte App</string>
     <string name="sort_complete_last_pref_title">Zeige erledigte zuletzt</string>
@@ -311,9 +311,9 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="hello_world">Hallo Welt!</string>
     <string name="import_filter">Import</string>
     <string name="keep">behalten</string>
-    <string name="preference_appearance">Aussehen</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Schnittstelle</string>
-    <string name="preference_other">Andere</string>
+    <string name="preference_other">Advanced</string>
     <string name="preference_widget">Widget</string>
     <string name="todotxt_configuration_settings_header">Konfiguration</string>
     <string name="todotxt_configuration_settings_summary">Verhalten der App konfigurieren</string>

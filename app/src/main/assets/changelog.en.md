@@ -7,7 +7,11 @@
 
 Simpletask 是一款基于 todo.txt 格式的待办事项管理应用，支持优先级、列表/标签、日期、筛选、桌面小部件等功能。
 
-## 2.0.2（当前版本）
+## 2.0.3（当前版本）
+
+- 设置分类重命名为 Display / Behavior / Advanced。
+
+## 2.0.2
 
 - 任务支持长按后自由拖动排序；移除右侧拖动手柄以及 Features 中的“Drag tasks to reorder”选项。
 

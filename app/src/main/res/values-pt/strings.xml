@@ -55,10 +55,10 @@
     <string name="widget_name_empty">Impossível adicionar um widget sem nome</string>
     <string name="add_task_help">Adicionar ou atualizar tarefas à lista de tarefas. Uma tarefa por linha. <b>Prioridade</b> comece a linha com (.), como (A) <b>Etiquetas</b> comece com +, como +culinária <b>Listas</b> comece com @, como @casa Uma tarefa pode ter diversos projetos e inúmeras listas. </string>
     <!-- other_preferences -->
-    <string name="preference_appearance">Aparência</string>
+    <string name="preference_appearance">Display</string>
     <string name="preference_interface">Interface</string>
     <string name="preference_widget">Widget</string>
-    <string name="preference_other">Outro</string>
+    <string name="preference_other">Advanced</string>
     <string name="dropbox_logout_pref_title">Sair da sessão</string>
     <string name="dropbox_logout_pref_summary">Sair do Dropbox.</string>
     <string name="TODOTXTPATH_title">Localização do ficheiro</string>
@@ -71,7 +71,7 @@
     <string name="todotxt_configuration_settings_header">Configuração</string>
     <string name="todotxt_configuration_settings_summary">Configurar comportamento da app</string>
     <string name="todotxt_creation_settings_header">Criação de tarefa</string>
-    <string name="todotxt_ui_settings_header">Funções</string>
+    <string name="todotxt_ui_settings_header">Behavior</string>
     <string name="todotxt_ui_settings_summary">Controlar o que é mostrado</string>
     <string name="todotxt_behavior_settings_header">Comportamento</string>
     <string name="todotxt_settings_summary">Configurações para toda a aplicação</string>
