@@ -12,9 +12,7 @@
     <string name="main_no_items">Görüntülenecek görev yok.</string>
     <string name="set_preferences">Ayarlar</string>
     <string name="preferences">Ayarlar</string>
-    <string name="archive">Arşiv</string>
     <string name="help">Yardım</string>
-    <string name="history">Geçmiş</string>
     <string name="debug_info">Hata ayıklama bilgisi</string>
     <string name="log">Kayıtlar</string>
     <string name="next">Sonraki</string>
@@ -29,7 +27,6 @@
     <string name="updatetask">Güncelle</string>
     <string name="viewtask">Görevi Görüntüle</string>
     <string name="cleartask">Görevi Temizle</string>
-    <string name="clear_database">Veritabanını boşalt</string>
     <string name="done">Tamamlandı</string>
     <string name="priority">Öncelik tanı</string>
     <string name="select_priority">Öncelik seç</string>
@@ -45,7 +42,6 @@
     <string name="insert_due">Bitiş tarihi ekle</string>
     <string name="insert_threshold">Eşik tarihi ekle</string>
     <string name="share">Paylaş</string>
-    <string name="share_database">Veritabanını paylaş</string>
     <string name="unComplete">Tamamlamayı geri al</string>
     <string name="ok">Tamam</string>
     <string name="cancel">İptal</string>
@@ -73,12 +69,6 @@
     <string name="preference_interface">Arayüz</string>
     <string name="preference_widget">Widget</string>
     <string name="preference_other">Diğer</string>
-    <string name="ARCHIVE_settings_header">Arşiv</string>
-    <string name="ARCHIVE_settings_summary">Tamamlanan görevlerin done.txt dosyasında arşivlenmesi için ayarlar</string>
-    <string name="auto_archive_pref_title">Otomatik arşivleme</string>
-    <string name="auto_archive_pref_summary">Tamamlandıkları anda görevleri arşivle.</string>
-    <string name="archive_now_pref_title">Şimdi arşivle</string>
-    <string name="archive_now_pref_summary">Tamamlanan görevleri todo.txt dosyasından done.txt dosyasına taşı.</string>
     <string name="dropbox_logout_pref_title">Çıkış yap</string>
     <string name="dropbox_logout_pref_summary">Dropbox\'tan çıkış yapın.</string>
     <string name="TODOTXTPATH_title">Dosya konumu</string>
@@ -223,7 +213,6 @@
     <string name="login_cloudless">Bir Dropbox hesabınız yoksa veya görev listenizi saklamak için kullanmak istemiyorsanız, Google Play Store\'dan Simpletask Cloudless uygulamasını indirebilirsiniz.
 \nhttps://goo.gl/X1C55P</string>
     <string name="delete_task_title">%s Görevi Sil</string>
-    <string name="archive_task_title">%s Görevi Arşivle</string>
     <string name="delete_task_message">Bu geri alınamaz. Emin misiniz\?</string>
     <string name="logout_message">Lütfen tüm değişiklikleri Dropbox ile senkronize ettiğinizden veya Dropbox\'a bağlı değilseniz tüm görev listenizi paylaştığınızdan emin olun.
 \n Senkronize edilmemiş herhangi bir değişiklik oturumu kapattıktan sonra kaybolacak.</string>
@@ -331,8 +320,6 @@
     <string name="calendar_exists_warning">Uyarı: Aynı isimde olan bir takvim zaten var, üzerine yazılıyor…</string>
     <string name="calendar_write_error">Hata: Takvim yazılamadı</string>
     <string name="click_to_copy">Panoya kopyalamak için tıklayın.</string>
-    <string name="share_history">Kurtarma için dahili todo.txt geçmiş veritabanını görüntüle ve paylaş.</string>
-    <string name="share_history_title">Görev geçmişi</string>
     <string name="hello_world">Merhaba dünya!</string>
     <string name="action_settings">Ayarlar</string>
     <string name="help_locale">en</string>
@@ -356,7 +343,6 @@
 \n butonunu kullanarak kaydet</string>
     <string name="invalid_certificate_msg">Sunucu sertifikası geçersiz. Devam etmek istiyor musunuz\?</string>
     <string name="invalid_certificate_title">Geçersiz sertifika.</string>
-    <string name="no_tasks_to_archive">Arşivlenecek görev yok.</string>
     <string name="share_link">Linki paylaş</string>
     <string name="pref_key__set_encryption_password">pref_key__set_encryption_password</string>
     <string name="password_summary">%s</string>

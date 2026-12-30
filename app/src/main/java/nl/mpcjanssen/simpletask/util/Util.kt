@@ -41,7 +41,6 @@ import nl.mpcjanssen.simpletask.task.Task
 import org.commonmark.parser.Parser
 import org.commonmark.renderer.html.HtmlRenderer
 import java.io.*
-import java.nio.channels.FileChannel
 import java.util.*
 import java.util.regex.Pattern
 
@@ -411,30 +410,6 @@ fun createCachedFile(
         pw.flush()
         pw.close()
     }
-}
-
-@Throws(IOException::class)
-fun copyFile(sourceFile: File, destFile: File) {
-    if (destFile.createNewFile()) {
-        Log.d(TAG, "Destination file created {}" + destFile.absolutePath)
-    }
-
-    var source: FileChannel? = null
-    var destination: FileChannel? = null
-    try {
-        source = FileInputStream(sourceFile).channel
-        destination = FileOutputStream(destFile).channel
-        destination!!.transferFrom(source, 0, source!!.size())
-    } finally {
-        source?.close()
-        destination?.close()
-    }
-}
-
-@Throws(IOException::class)
-fun createCachedDatabase(context: Context, dbFile: File) {
-    val cacheFile = File(context.cacheDir, dbFile.name)
-    copyFile(dbFile, cacheFile)
 }
 
 fun alfaSort(

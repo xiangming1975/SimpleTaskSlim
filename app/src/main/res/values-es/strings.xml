@@ -63,7 +63,6 @@
     <string name="login_cloudless">"Si no tiene una cuenta de Dropbox o no quiere utilizarla para almacenar su lista de tareas, puede descargar Simpletask Cloudless de la Tienda de Aplicaciones de Google.  http://goo.gl/X1C55P"</string>
     <!-- delete -->
     <string name="delete_task_title">Eliminar %s tarea(s)</string>
-    <string name="archive_task_title">Archivar %s tarea(s)</string>
     <string name="delete_task_message">Esto no se puede deshacer. ¿Está seguro?</string>
     <string name="logout_message">Por favor, si no está conectado con Dropbox, asegúrese de haber sincronizado todos los cambios o que ha compartido su lista de tareas completa.
 Cualquier cambio que no haya sido sincronizado se perderá después de desconectarse.</string>
@@ -180,9 +179,7 @@ Cualquier cambio que no haya sido sincronizado se perderá después de desconect
     <string name="main_no_items">No hay tareas para mostrar.</string>
     <string name="set_preferences">Configuración</string>
     <string name="preferences">Configuración</string>
-    <string name="archive">Archivar</string>
     <string name="help">Ayuda</string>
-    <string name="history">Historial</string>
     <string name="debug_info">Información de depuración</string>
     <string name="log">Registro</string>
     <string name="next">Siguiente</string>
@@ -196,7 +193,6 @@ Cualquier cambio que no haya sido sincronizado se perderá después de desconect
     <string name="addtask">Agregar una Tarea</string>
     <string name="updatetask">Editar tarea</string>
     <string name="viewtask">Ver Tarea</string>
-    <string name="clear_database">Vaciar base de datos</string>
     <string name="done">Completar</string>
     <string name="priority">Asignar prioridad</string>
     <string name="select_priority">Seleccionar prioridad</string>
@@ -212,7 +208,6 @@ Cualquier cambio que no haya sido sincronizado se perderá después de desconect
     <string name="insert_due">Insertar fecha de vencimiento</string>
     <string name="insert_threshold">Insertar fecha de inicio</string>
     <string name="share">Compartir</string>
-    <string name="share_database">Compartir base de datos</string>
     <string name="unComplete">Deshacer completar</string>
     <string name="ok">Ok</string>
     <string name="cancel">Cancelar</string>
@@ -236,12 +231,6 @@ Una tarea puede incluir múltiples etiquetas y pertenecer a varias listas.
     <string name="preference_interface">Interfaz</string>
     <string name="preference_widget">Widget</string>
     <string name="preference_other">Otras configuraciones</string>
-    <string name="ARCHIVE_settings_header">Archivar</string>
-    <string name="ARCHIVE_settings_summary">Configuración para el archivado de tareas completadas en done.txt</string>
-    <string name="auto_archive_pref_title">Archivado automático</string>
-    <string name="auto_archive_pref_summary">Archivar tareas inmediatamente al completarlas</string>
-    <string name="archive_now_pref_title">Archivar ahora</string>
-    <string name="archive_now_pref_summary">Mover tareas completadas desde todo.txt a done.txt.</string>
     <string name="dropbox_logout_pref_title">Cerrar sesión</string>
     <string name="dropbox_logout_pref_summary">Cerrar sesión de Dropbox.</string>
     <string name="TODOTXTPATH_title">Ubicación del archivo</string>
@@ -316,8 +305,6 @@ Desmarcar esta opción para establecer las nuevas fechas respecto a hoy.</string
     <string name="all">todo</string>
     <string name="input_new">Nueva entrada</string>
     <string name="filter_import_export">Importar/exportar filtros</string>
-    <string name="share_history">Ver y compartir la base de datos interna del historial de todo.txt para su recuperación.</string>
-    <string name="share_history_title">Historial de tareas</string>
     <string name="task_action">Acción</string>
     <string name="name">Nombre</string>
     <string name="date">Fecha</string>
@@ -362,7 +349,6 @@ Desmarcar esta opción para establecer las nuevas fechas respecto a hoy.</string
 \npresionando el botón de guardar</string>
     <string name="invalid_certificate_msg">El certificado del servidor no es válido. ¿Desea continuar?</string>
     <string name="invalid_certificate_title">Certificado no válido.</string>
-    <string name="no_tasks_to_archive">No hay tareas para archivar.</string>
     <string name="use_list_and_tags_icons_title">Usar iconos</string>
     <string name="use_list_and_tags_icons_summary">Utilice iconos para cambiar la lista y la etiqueta de la tarea. Deshabilite para utilizar los términos todo.txt @ y + .</string>
     <string name="idle_before_safe_title">Espera antes de guardar cambios</string>

@@ -42,11 +42,6 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import androidx.room.Room
-import nl.mpcjanssen.simpletask.dao.AppDatabase
-import nl.mpcjanssen.simpletask.dao.DB_FILE
-import nl.mpcjanssen.simpletask.dao.TodoFile
-import nl.mpcjanssen.simpletask.remote.BackupInterface
 import nl.mpcjanssen.simpletask.remote.FileDialog
 import nl.mpcjanssen.simpletask.remote.FileStore
 import nl.mpcjanssen.simpletask.task.TodoList
@@ -65,9 +60,6 @@ class TodoApplication : Application() {
         app = this
         config = Config(app)
         todoList = TodoList(config)
-        db = Room.databaseBuilder(
-            this, AppDatabase::class.java, DB_FILE
-        ).fallbackToDestructiveMigration().build()
 
         localBroadCastManager = LocalBroadcastManager.getInstance(this)
 
@@ -292,25 +284,7 @@ class TodoApplication : Application() {
         lateinit var app: TodoApplication
         lateinit var config: Config
         lateinit var todoList: TodoList
-        lateinit var db: AppDatabase
     }
 
     var today: String = todayAsString
-}
-
-object Backupper : BackupInterface {
-    override fun backup(file: File, lines: List<String>) {
-        val start = SystemClock.elapsedRealtime()
-        val now = Date().time
-        val fileToBackup = TodoFile(lines.joinToString("\n"), file.canonicalPath, now)
-
-        val dao = TodoApplication.db.todoFileDao()
-        if (dao.insert(fileToBackup) == -1L) {
-            dao.update(fileToBackup)
-        }
-        dao.removeBefore(now - 2 * 24 * 60 * 60 * 1000)
-
-        val end = SystemClock.elapsedRealtime()
-        Log.d(TAG, "Backing up of tasks took ${end - start} ms")
-    }
 }

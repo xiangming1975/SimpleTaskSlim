@@ -13,9 +13,7 @@
     <string name="main_no_items">表示するタスクはありません。</string>
     <string name="set_preferences">設定</string>
     <string name="preferences">設定</string>
-    <string name="archive">アーカイブ</string>
     <string name="help">ヘルプ</string>
-    <string name="history">履歴</string>
     <string name="debug_info">デバッグ情報</string>
     <string name="log">ログ</string>
     <string name="next">次へ</string>
@@ -30,7 +28,6 @@
     <string name="updatetask">更新</string>
     <string name="viewtask">タスクの表示</string>
     <string name="cleartask">タスクをクリア</string>
-    <string name="clear_database">データベースを空にする</string>
     <string name="done">完了</string>
     <string name="priority">優先順位を付ける</string>
     <string name="select_priority">優先度を選択</string>
@@ -46,7 +43,6 @@
     <string name="insert_due">期限日を挿入</string>
     <string name="insert_threshold">着手日を挿入</string>
     <string name="share">共有</string>
-    <string name="share_database">データベースを共有</string>
     <string name="ok">OK</string>
     <string name="cancel">キャンセル</string>
     <string name="clear_filter">フィルターをクリア</string>
@@ -58,12 +54,6 @@
     <string name="preference_interface">インターフェイス</string>
     <string name="preference_widget">ウィジェット</string>
     <string name="preference_other">その他</string>
-    <string name="ARCHIVE_settings_header">アーカイブ</string>
-    <string name="ARCHIVE_settings_summary">done.txt に完了したタスクをアーカイブする設定</string>
-    <string name="auto_archive_pref_title">自動アーカイブ</string>
-    <string name="auto_archive_pref_summary">完了時にすぐにタスクをアーカイブします。</string>
-    <string name="archive_now_pref_title">今すぐアーカイブ</string>
-    <string name="archive_now_pref_summary">完了したタスクを todo.txt から done.txt に移動します。</string>
     <string name="dropbox_logout_pref_title">ログアウト</string>
     <string name="dropbox_logout_pref_summary">Dropbox からログアウト。</string>
     <string name="TODOTXTPATH_title">ファイルの場所</string>
@@ -184,7 +174,6 @@
 \nhttp://goo.gl/X1C55P
 \n "</string>
     <string name="delete_task_title">%s タスクを削除</string>
-    <string name="archive_task_title">%s タスクをアーカイブ</string>
     <string name="delete_task_message">これは元に戻すことができません。よろしいですか?</string>
     <string name="logout_message">Dropbox とすべての変更を同期したこと、または Dropbox に接続されていない場合、完了タスク リストを共有したかを確認してください。
 \nログアウト後、同期されていない変更は失われます。</string>
@@ -289,8 +278,6 @@
     <string name="calendar_exists_warning">警告: 同じ名前のカレンダーが既に存在します。上書きします…</string>
     <string name="calendar_write_error">エラー: カレンダーを書き込めませんでした</string>
     <string name="click_to_copy">クリックしてクリップボードにコピーします。</string>
-    <string name="share_history">回復のため内部 todo.txt 履歴データベースを表示および共有します。</string>
-    <string name="share_history_title">タスクの履歴</string>
     <string name="hello_world">Hello world!</string>
     <string name="action_settings">設定</string>
     <string name="help_locale">ja</string>
@@ -342,7 +329,6 @@
     <string name="cancel_changes">変更は失われます。</string>
     <string name="invalid_certificate_msg">サーバー証明書が正しくありません。続行しますか?</string>
     <string name="invalid_certificate_title">無効な証明書です。</string>
-    <string name="no_tasks_to_archive">アーカイブするタスクはありません。</string>
     <string name="use_list_and_tags_icons_title">アイコンを使用する</string>
     <string name="use_list_and_tags_icons_summary">タスクの一覧とタグを変更するためにアイコンを使用します。 todo.txt @ および + 条件の使用を不可にします。</string>
     <string name="idle_before_safe_title">保存するまでの時間</string>

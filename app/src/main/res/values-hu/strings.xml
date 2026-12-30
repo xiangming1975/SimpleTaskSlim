@@ -11,9 +11,7 @@
     <string name="main_no_items">Nincs megjeleníthető feladat.</string>
     <string name="set_preferences">Beállítások</string>
     <string name="preferences">Beállítások</string>
-    <string name="archive">Archív</string>
     <string name="help">Súgó</string>
-    <string name="history">Előzmények</string>
     <string name="debug_info">Hibakeresési infók</string>
     <string name="log">Napló</string>
     <string name="next">Következő</string>
@@ -28,7 +26,6 @@
     <string name="updatetask">Frissítés</string>
     <string name="viewtask">Feladat megtekintése</string>
     <string name="cleartask">Feladat törlése</string>
-    <string name="clear_database">Adatbázis ürítése</string>
     <string name="done">Kész</string>
     <string name="priority">Prioritás</string>
     <string name="select_priority">Prioritás választása</string>
@@ -44,7 +41,6 @@
     <string name="insert_due">Határidő beszúrása</string>
     <string name="insert_threshold">Aktiválás dátumának beszúrása</string>
     <string name="share">Megosztás</string>
-    <string name="share_database">Adatbázis megosztása</string>
     <string name="unComplete">Késznek jelölés visszavonása</string>
     <string name="ok">OK</string>
     <string name="cancel">Mégse</string>
@@ -64,12 +60,6 @@
     <string name="preference_widget">Widget</string>
     <string name="preference_other">Egyéb</string>
 
-    <string name="ARCHIVE_settings_header">Archív</string>
-    <string name="ARCHIVE_settings_summary">Elvégzett feladatok archiválása done.txt nevű fájlba</string>
-    <string name="auto_archive_pref_title">Automatikus archiválás</string>
-    <string name="auto_archive_pref_summary">Feladatok azonnali archiválása, amikor elvégzed őket.</string>
-    <string name="archive_now_pref_title">Archiválás most</string>
-    <string name="archive_now_pref_summary">Az elvégzett feladatok mozgatása a todo.txt fájlból a done.txt fájlba.</string>
     <string name="dropbox_logout_pref_title">Kijelentkezés</string>
     <string name="dropbox_logout_pref_summary">Kijelentkezés Dropboxból.</string>
     <string name="TODOTXTPATH_title">File helye</string>
@@ -249,7 +239,6 @@
 \nhttp://goo.gl/X1C55P</string>
 
     <string name="delete_task_title">%s feladat törlése</string>
-    <string name="archive_task_title">%s feladat archiválása</string>
     <string name="delete_task_message">Ezt nem lehet visszavonni. Biztos ezt akarod?</string>
     <string name="logout_message">Győződj meg róla, hogy minden módosítás szinkronizált-e a dropboxszal, illetve ha nem használsz dropboxot, akkor megosztottad-e a teljes feladatlistád.
 \n Minden nem szinkronizált módosítás el fog veszni, amikor kilépsz.</string>
@@ -373,9 +362,6 @@
     <string name="calendar_write_error">Hiba: Nem sikerült a naptárba írni</string>
 
     <string name="click_to_copy">Kattints a vágólapra másoláshoz.</string>
-
-    <string name="share_history">A belső todo.txt előzménylista adatbázisának megtekintése és megosztása helyreállításhoz.</string>
-    <string name="share_history_title">Feladatelőzmények</string>
 
     <string name="hello_world">Helló világ!</string>
     <string name="action_settings">Beállítások</string>

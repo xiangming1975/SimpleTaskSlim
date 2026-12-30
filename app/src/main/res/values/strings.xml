@@ -40,10 +40,8 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="main_no_items">No tasks to display.</string>
     <string name="set_preferences">Settings</string>
     <string name="preferences">Settings</string>
-    <string name="archive">Archive</string>
     <string name="help">Help</string>
     <string name="show_filter_drawer">Saved filters</string>
-    <string name="history">History</string>
     <string name="debug_info">Debugging info</string>
     <string name="log">Log</string>
     <string name="next">Next</string>
@@ -58,7 +56,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="updatetask">Update</string>
     <string name="viewtask">View Task</string>
     <string name="cleartask">Clear Task</string>
-    <string name="clear_database">Empty database</string>
     <string name="done">Complete</string>
     <string name="toggle_completed">Toggle completed</string>
     <string name="priority">Prioritize</string>
@@ -75,7 +72,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="insert_due">Insert due date</string>
     <string name="insert_threshold">Insert threshold date</string>
     <string name="share">Share</string>
-    <string name="share_database">Share database</string>
     <string name="unComplete">Undo complete</string>
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
@@ -106,12 +102,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="preference_interface">Interface</string>
     <string name="preference_widget">Widget</string>
     <string name="preference_other">Other</string>
-    <string name="ARCHIVE_settings_header">Archive</string>
-    <string name="ARCHIVE_settings_summary">Settings for archiving completed tasks in done.txt</string>
-    <string name="auto_archive_pref_title">Auto archive</string>
-    <string name="auto_archive_pref_summary">Archive tasks immediately on completion.</string>
-    <string name="archive_now_pref_title">Archive now</string>
-    <string name="archive_now_pref_summary">Move completed tasks from todo.txt to done.txt.</string>
     <string name="dropbox_logout_pref_title">Log out</string>
     <string name="dropbox_logout_pref_summary">Log out of Dropbox.</string>
     <string name="TODOTXTPATH_title">File location</string>
@@ -265,7 +255,6 @@ You should have received a copy of the GNU General Public License along with Tod
     </string>
     <!-- delete -->
     <string name="delete_task_title">Delete %s Task(s)</string>
-    <string name="archive_task_title">Archive %s Task(s)</string>
     <string name="delete_task_message">This cannot be undone. Are you sure?</string>
     <string name="logout_message">Please make sure you have synced all changes with dropbox or
         shared your complete task list if not connected to Dropbox.\n
@@ -385,8 +374,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="calendar_exists_warning">Warning: Calendar with the same name already exists, overwriting…</string>
     <string name="calendar_write_error">Error: Could not write calendar</string>
     <string name="click_to_copy">Click to copy to clipboard.</string>
-    <string name="share_history">View and share the internal todo.txt history database for recovery.</string>
-    <string name="share_history_title">Task history</string>
     <string name="hello_world">Hello world!</string>
     <string name="action_settings">Settings</string>
     <!-- Default Help localisation -->
@@ -413,7 +400,6 @@ You should have received a copy of the GNU General Public License along with Tod
         using the save button</string>
     <string name="invalid_certificate_msg">Server certificate is invalid. Do you want to continue?</string>
     <string name="invalid_certificate_title">Invalid certificate.</string>
-    <string name="no_tasks_to_archive">No tasks to archive.</string>
     <string name="share_link">Share link</string>
     <string name="pref_key__default_encryption_password">pref_key__default_encryption_password</string>
     <string name="pref_key__set_encryption_password">pref_key__set_encryption_password</string>

@@ -13,9 +13,7 @@
     <string name="set_preferences">设置</string>
     <string name="preferences">设置</string>
     <string name="added_task">已添加的任务</string>
-    <string name="archive">归档</string>
     <string name="help">帮助</string>
-    <string name="history">历史</string>
     <string name="debug_info">调试信息</string>
     <string name="log">日志</string>
     <string name="next">下一个</string>
@@ -29,7 +27,6 @@
     <string name="addtask">添加任务</string>
     <string name="updatetask">更新</string>
     <string name="viewtask">查看任务</string>
-    <string name="clear_database">清空数据库</string>
     <string name="done">完成</string>
     <string name="select_priority">选择优先级</string>
     <string name="select_all">选择全部</string>
@@ -41,7 +38,6 @@
     <string name="delete">删除</string>
     <string name="defer_due">设置截止日期</string>
     <string name="share">分享</string>
-    <string name="share_database">分享数据库</string>
     <string name="unComplete">取消完成</string>
     <string name="ok">好的</string>
     <string name="cancel">取消</string>
@@ -53,13 +49,10 @@
     <string name="preference_interface">接口</string>
     <string name="preference_widget">窗口小部件</string>
     <string name="preference_other">其他</string>
-    <string name="ARCHIVE_settings_header">归档</string>
-    <string name="auto_archive_pref_title">自动归档</string>
     <string name="lua_open_config">Lua 配置</string>
     <string name="lua_config_share">分享</string>
     <string name="lua_config_export">保存并导出</string>
     <string name="lua_config_import">导入</string>
-    <string name="archive_now_pref_summary">将已完成的任务从 todo.txt 移动到 done.txt。</string>
     <string name="dropbox_logout_pref_title">退出登录</string>
     <string name="dropbox_logout_pref_summary">退出 Dropbox 登录。</string>
     <string name="TODOTXTPATH_title">文件位置</string>
@@ -133,7 +126,6 @@
     <string name="experimental_summary">启用实验性功能</string>
     <string name="keep_selection_title">保留选择</string>
     <string name="keep_selection_summary">在更改后保留任务选中。</string>
-    <string name="share_history_title">任务历史</string>
     <string name="hello_world">你好世界！</string>
     <string name="action_settings">设置</string>
     <string name="name">名称</string>
@@ -149,11 +141,8 @@
     <string name="insert_due">插入截止日期</string>
     <string name="insert_threshold">插入启动日期</string>
     <string name="widget_name_empty">窗口小部件未命名，无法添加</string>
-    <string name="ARCHIVE_settings_summary">关于将已完成的任务存档到 done.txt 的设置</string>
-    <string name="archive_now_pref_title">立即归档</string>
     <string name="TODOTXTPATH_summary">保存 todo.txt 的 Dropbox 文件夹。</string>
     <string name="todotxt_settings_summary">应用程序的整体设置</string>
-    <string name="auto_archive_pref_summary">任务完成后立即归档。</string>
     <string name="share_task_show_edit_summary">在保存之前编辑记入事务的任务</string>
     <string name="local_file_root_summary">%s</string>
     <string name="back_saves_summary">当按下返回键时，保存打开的任务列表或使用筛选器。</string>
@@ -222,7 +211,6 @@
     <string name="login_cloudless">如果您没有 Dropbox 帐户，或者不想使用它来存储您的任务清单，您可以到 Play Store 下载 Simpletask Cloudless。 
 \nhttps://goo.gl/X1C55P</string>
     <string name="delete_task_title">将删除 %s 条任务</string>
-    <string name="archive_task_title">将归档 %s 条任务</string>
     <string name="delete_task_message">这不能撤销。你确定吗？</string>
     <string name="cancel_changes">将丢失己做的更改。</string>
     <string name="tasktexthint">和 +Hector @讨论 +巴黎 相关事宜 @Troy 
@@ -333,14 +321,12 @@
     <string name="calendar_sync_desc_due">由事务自动生成的任务截止日期提醒</string>
     <string name="calendar_sync_desc_thre">由事务自动生成的任务启动日期提醒</string>
     <string name="calendar_exists_warning">警告：日历已存在同名事件，覆盖中……</string>
-    <string name="share_history">查看和分享内部 todo.txt 历史数据库以用于恢复。</string>
     <string name="task_action">行动</string>
     <string name="use_uuid_title">为每个任务分配一个 UUID</string>
     <string name="nav_drawer_hint">使用“保存”按钮
 \n保存当前筛选器</string>
     <string name="invalid_certificate_msg">服务器证书无效，你想继续吗？</string>
     <string name="invalid_certificate_title">证书无效。</string>
-    <string name="no_tasks_to_archive">没有要归档的任务。</string>
     <string name="use_list_and_tags_icons_title">使用图标</string>
     <string name="use_list_and_tags_icons_summary">使用图标更改任务相关的清单和标签。如使用todo.txt习惯的@和+符号请禁用此项。</string>
     <string name="idle_before_safe_title">保存前时间</string>

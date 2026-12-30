@@ -259,10 +259,6 @@ class TodoList(val config: Config) {
                     config.todoList = todoItems.toList()
                 }
                 // Update cache
-                // Backup
-                FileStoreActionQueue.add("Backup") {
-                    Backupper.backup(file, items)
-                }
                 notifyTasklistChanged(file, save = false, refreshMainUI = true)
             } catch (e: Exception) {
                 Log.e(tag, "TodoList load failed: ${file.path}", e)
@@ -287,9 +283,6 @@ class TodoList(val config: Config) {
         }
 
         // Update cache
-        FileStoreActionQueue.add("Backup") {
-            Backupper.backup(todoFile, lines)
-        }
         runOnMainThread {
             timer?.apply { cancel() }
             val saveAction = {

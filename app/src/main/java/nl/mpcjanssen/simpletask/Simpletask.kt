@@ -767,10 +767,12 @@ class Simpletask : ThemedNoActionBarActivity() {
         TodoApplication.todoList.complete(
             tasks, TodoApplication.config.hasKeepPrio, TodoApplication.config.hasAppendAtEnd
         )
-        if (TodoApplication.config.isAutoArchive) {
-            archiveTasks(false)
+        val config = TodoApplication.config
+        if (config.todoFile.canonicalPath == config.doneFile.canonicalPath) {
+            TodoApplication.todoList.notifyTasklistChanged(config.todoFile, true)
+        } else {
+            TodoApplication.todoList.archive(config.todoFile, config.doneFile, tasks, config.eol)
         }
-        TodoApplication.todoList.notifyTasklistChanged(TodoApplication.config.todoFile, true)
     }
 
     private fun uncompleteTasks(task: Task) {
@@ -837,48 +839,6 @@ class Simpletask : ThemedNoActionBarActivity() {
         showConfirmationDialog(this, R.string.delete_task_message, delete, title)
     }
 
-    private fun archiveTasks(showDialog: Boolean = true) {
-        val selection = TodoApplication.todoList.selectedTasks
-        val tasksToArchive = ArrayList<Task>()
-
-        if (selection.isNotEmpty()) {
-            tasksToArchive.addAll(selection)
-        } else {
-            tasksToArchive.addAll(taskAdapter.visibleLines.asSequence().filterNot { it.header }
-                .map { (it as TaskLine).task }.filter { it.isCompleted() })
-        }
-
-        val archiveAction = {
-            if (TodoApplication.config.todoFile.canonicalPath == TodoApplication.config.doneFile.canonicalPath) {
-                showToastShort(this, "You have the done.txt file opened.")
-            } else {
-                TodoApplication.todoList.archive(
-                    TodoApplication.config.todoFile,
-                    TodoApplication.config.doneFile,
-                    tasksToArchive,
-                    TodoApplication.config.eol
-                )
-                invalidateOptionsMenu()
-            }
-        }
-
-        val numTasks = tasksToArchive.size
-        if (numTasks == 0) {
-            showToastLong(this, R.string.no_tasks_to_archive)
-            return
-        }
-
-        if (showDialog) {
-            val title = getString(R.string.archive_task_title).replaceFirst(
-                Regex("%s"), numTasks.toString()
-            )
-            val archive = DialogInterface.OnClickListener { _, _ -> archiveAction() }
-            showConfirmationDialog(this, R.string.delete_task_message, archive, title)
-        } else {
-            archiveAction()
-        }
-    }
-
     // @RequiresApi(Build.VERSION_CODES.M)
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         Log.i(TAG, "onMenuItemSelected: " + item.itemId)
@@ -911,17 +871,14 @@ class Simpletask : ThemedNoActionBarActivity() {
                 shareText(this@Simpletask, "Simpletask tasks", shareText)
             }
 
-            R.id.context_archive -> archiveTasks(TodoApplication.config.showConfirmationDialogs)
             R.id.help -> showHelp()
             R.id.open_lua -> if (resources.getBoolean(R.bool.has_lua)) openLuaConfig()
             R.id.sync -> {
                 broadcastFileSync(TodoApplication.app.localBroadCastManager)
             }
 
-            R.id.archive -> archiveTasks(true)
             R.id.show_filter_drawer -> openSavedFilterDrawer()
             R.id.open_file -> TodoApplication.app.browseForNewFile(this)
-            R.id.history -> startActivity(Intent(this, HistoryScreen::class.java))
             R.id.btn_filter_add -> onAddFilterClick()
             R.id.clear_filter -> clearFilter()
             R.id.update -> startAddTaskActivity()

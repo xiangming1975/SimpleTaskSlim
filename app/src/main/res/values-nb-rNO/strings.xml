@@ -12,9 +12,7 @@
     <string name="main_no_items">Ingen gjøremål å vise.</string>
     <string name="set_preferences">Innstillinger</string>
     <string name="preferences">Innstillinger</string>
-    <string name="archive">Arkiver</string>
     <string name="help">Hjelp</string>
-    <string name="history">Historikk</string>
     <string name="debug_info">Feilrettingsinfo</string>
     <string name="log">Logg</string>
     <string name="next">Neste</string>
@@ -29,7 +27,6 @@
     <string name="updatetask">Oppdater</string>
     <string name="viewtask">Vis gjøremål</string>
     <string name="cleartask">Tøm gjøremål</string>
-    <string name="clear_database">Tøm database</string>
     <string name="done">Ferdig</string>
     <string name="priority">Prioriter</string>
     <string name="select_priority">Velg prioritet</string>
@@ -43,7 +40,6 @@
     <string name="defer_due">Velg frist</string>
     <string name="insert_due">Sett inn fristdato</string>
     <string name="share">Del</string>
-    <string name="share_database">Del database</string>
     <string name="unComplete">Angre fullføring</string>
     <string name="ok">OK</string>
     <string name="cancel">Avbryt</string>
@@ -52,7 +48,6 @@
     <string name="preference_appearance">Utseende</string>
     <string name="preference_interface">Grensesnitt</string>
     <string name="preference_widget">Miniprogram</string>
-    <string name="archive_now_pref_summary">Flytt fullførte gjøremål fra todo.txt til done.txt.</string>
     <string name="dropbox_logout_pref_title">Logg ut</string>
     <string name="dropbox_logout_pref_summary">Logg ut av Dropbox.</string>
     <string name="TODOTXTPATH_title">Filplassering</string>
@@ -155,7 +150,6 @@
     <string name="login_folder_screen_button">Logg inn på Dropbox
 \n(Programmappetilgang)</string>
     <string name="delete_task_title">Slett %s gjøremål</string>
-    <string name="archive_task_title">Arkiver %s gjøremål</string>
     <string name="delete_task_message">Dette kan ikke angres. Er du sikker?</string>
     <string name="delete_task_confirm">Slett</string>
     <string name="word_wrap">Tekstbryting</string>
@@ -257,11 +251,6 @@
     <string name="widget_name_empty">Inget miniprogramsnavn angitt, legger ikke til miniprogram</string>
     <string name="add_task_help">Oppdater og gjør endringer i oppgavelisten. Ett gjøremål per linje. <b>Priority</b> Start linjen med (.), likt (A) <b>Etiketter</b> Start med et \"+\"-tegn, likt +Kitchen <b>-lister</b> Start med et @-tegn, likt @home. En oppgave kan inneholde vilkårlig mengde etiketter eller være på flerfoldige lister. </string>
     <string name="preference_other">Annet</string>
-    <string name="ARCHIVE_settings_header">Arkivering</string>
-    <string name="ARCHIVE_settings_summary">Innstillinger for arkivering av fullførte gjøremål i done.txt</string>
-    <string name="auto_archive_pref_title">Automatisk arkivering</string>
-    <string name="auto_archive_pref_summary">Arkiver gjøremål umiddelbart ved fullføring.</string>
-    <string name="archive_now_pref_title">Arkiver nå</string>
     <string name="TODOTXTPATH_defaultPath">/todo</string>
     <string name="keep_prio_header">Behold prioritet for fullførte gjøremål</string>
     <string name="keep_prio_summary">Simpletask beholder prioritet ved fullføring</string>
@@ -305,7 +294,6 @@
     <string name="visit_donate_data">https://bitly.com/VYR7Fq</string>
     <string name="calendar_sync_desc_due">Påminnelse om frist, automatisk generert av Simpletask</string>
     <string name="calendar_sync_desc_thre">Påminnelse om terskel, automatisk generert av Simpletask</string>
-    <string name="share_history_title">Gjøremålshistorikk</string>
     <string name="cancel_changes">Endringer vil gå tapt.</string>
     <string name="calendar_sync_dues_title">Tidsfristpåminnelser</string>
     <string name="calendar_sync_thresholds_title">Terskel for tidsfristpåminndelser</string>
@@ -333,7 +321,6 @@
     <string name="in_future">Terskeldato i framtiden</string>
     <string name="by_lua">Lua-skript</string>
     <string name="calendar_exists_warning">Advarsel: En kalender med samme navn finnes allerede, overskriver…</string>
-    <string name="share_history">Vis og del den interne todo.txt-historikkdatabasen for gjenoppretting.</string>
     <string name="use_uuid_title">Tildel hver oppgave en UUID</string>
     <string name="nav_drawer_hint">Lagre nåværende filter
 \nved bruk av \"Lagre\"-knappen</string>
@@ -341,7 +328,6 @@
     <string name="invalid_certificate_title">Ugyldig sertifikat.</string>
     <string name="use_list_and_tags_icons_title">Bruk ikoner</string>
     <string name="use_list_and_tags_icons_summary">Bruk ikoner for å endre gjøremålenes liste og etiketter. Skru av for å bruke todo.txt @ og + begrepene.</string>
-    <string name="no_tasks_to_archive">Ingen gjøremål å arkivere.</string>
     <string name="idle_before_safe_title">Tid før lagring</string>
     <string name="idle_before_safe_summary">Uvirksom tid før endriger lagres (i sekunder)</string>
     <string name="link_added">Lenke lagt til i Simpletask</string>

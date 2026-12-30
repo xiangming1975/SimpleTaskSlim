@@ -13,9 +13,7 @@
     <string name="main_no_items">Er zijn geen taken om weer te geven.</string>
     <string name="set_preferences">Instellingen</string>
     <string name="preferences">Instellingen</string>
-    <string name="archive">Archiveer</string>
     <string name="help">Hulp</string>
-    <string name="history">Geschiedenis</string>
     <string name="debug_info">Foutopsporingsinformatie</string>
     <string name="log">Logboek</string>
     <string name="next">Volgende</string>
@@ -30,7 +28,6 @@
     <string name="updatetask">Bijwerken</string>
     <string name="viewtask">Taak weergeven</string>
     <string name="cleartask">Taak wissen</string>
-    <string name="clear_database">Database legen</string>
     <string name="done">Voltooid</string>
     <string name="priority">Prioriteit geven</string>
     <string name="select_priority">Prioriteit selecteren</string>
@@ -46,7 +43,6 @@
     <string name="insert_due">Vervaldatum invoeren</string>
     <string name="insert_threshold">Drempeldatum invoeren</string>
     <string name="share">Delen</string>
-    <string name="share_database">Database delen</string>
     <string name="unComplete">Ongedaan maken voltooid</string>
     <string name="ok">Oké</string>
     <string name="cancel">Annuleren</string>
@@ -62,12 +58,6 @@
     <string name="preference_interface">App-uiterlijk</string>
     <string name="preference_widget">Widget</string>
     <string name="preference_other">Overig</string>
-    <string name="ARCHIVE_settings_header">Archiveren</string>
-    <string name="ARCHIVE_settings_summary">Instellingen voor voltooide taken in done.txt</string>
-    <string name="auto_archive_pref_title">Automatisch archiveren</string>
-    <string name="auto_archive_pref_summary">Taken direct archiveren na voltooiing.</string>
-    <string name="archive_now_pref_title">Nu archiveren</string>
-    <string name="archive_now_pref_summary">Voltooide taken verplaatsen van todo.txt naar done.txt.</string>
     <string name="dropbox_logout_pref_title">Uitloggen</string>
     <string name="dropbox_logout_pref_summary">Uitloggen bij Dropbox.</string>
     <string name="TODOTXTPATH_title">Bestandslocatie</string>
@@ -188,7 +178,6 @@
 \n 
 \nhttps://goo.gl/X1C55P</string>
     <string name="delete_task_title">%s ta(a)k(en) verwijderen</string>
-    <string name="archive_task_title">%s ta(a)k(en) acrhiveren</string>
     <string name="delete_task_message">Dit kan niet ongedaan worden gemaakt. Weet u het zeker?</string>
     <string name="logout_message">Zorg ervoor dat u alle wijzigingen heeft gesynchroniseerd met Dropbox of
  dat u uw volledige taaklijst heeft gedeeld (indien niet verbonden met Dropbox).
@@ -297,8 +286,6 @@
     <string name="calendar_exists_warning">Waarschuwing: er bestaat al een kalender met deze naam. Bezig met overschrijven…</string>
     <string name="calendar_write_error">Fout: het schrijven van de kalender is mislukt</string>
     <string name="click_to_copy">Druk om te kopiëren naar het klembord.</string>
-    <string name="share_history">Bekijk en deel de interne todo.txt-geschiedenisdatabase voor herstel.</string>
-    <string name="share_history_title">Taakgeschiedenis</string>
     <string name="hello_world">Hallo wereld!</string>
     <string name="action_settings">Instellingen</string>
     <string name="help_locale">nl</string>

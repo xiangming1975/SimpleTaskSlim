@@ -35,7 +35,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="main_no_items">Nessun Tasks da mostrare.</string>
     <string name="set_preferences">Impostazioni</string>
     <string name="preferences">Impostazioni</string>
-    <string name="archive">Archivio</string>
     <string name="help">Aiuto</string>
     <string name="open_file">Apri file</string>
     <string name="sync">Ricarica</string>
@@ -78,12 +77,6 @@ You should have received a copy of the GNU General Public License along with Tod
 \n<b>Liste</b>: Inizia con \"@\" (es. \"@Casa\"). 
 \nUn\'Attività può contenere qualsiasi numero di Etichette o essere in Liste multiple. </string>
     <!-- other_preferences -->
-    <string name="ARCHIVE_settings_header">Archivio</string>
-    <string name="ARCHIVE_settings_summary">Impostazione per archiviare i Task completati in done.txt</string>
-    <string name="auto_archive_pref_title">Auto archivia</string>
-    <string name="auto_archive_pref_summary">Archivia automaticamente i Tasks in done.txt al completamento.</string>
-    <string name="archive_now_pref_title">Archivia ora</string>
-    <string name="archive_now_pref_summary">Muovi i Task completati da todo.txt a done.txt.</string>
     <string name="dropbox_logout_pref_title">Log out</string>
     <string name="dropbox_logout_pref_summary">Log out da Dropbox.</string>
     <string name="TODOTXTPATH_title">Posizione File</string>
@@ -188,7 +181,6 @@ You should have received a copy of the GNU General Public License along with Tod
     </string>
     <!-- delete -->
     <string name="delete_task_title">Cancella Task</string>
-    <string name="archive_task_title">Archivia Task</string>
     <string name="delete_task_message">Non si può annullare questa operazione, sei sicuro?</string>
     <string name="logout_message">Tutte le modifiche non sincronizzate con Dropbox o non salvate localmente
         saranno perse dopo il logout.</string>
@@ -288,11 +280,8 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="calendar_exists_warning">Warning: Calendar with the same name already exists, overwriting...</string>
     <string name="calendar_write_error">Error: Could not write calendar</string>
     <string name="click_to_copy">Click to copy to clipboard.</string>
-    <string name="history">Cronologia</string>
     <string name="debug_info">Informazioni Debug</string>
     <string name="log">Log</string>
-    <string name="clear_database">Svuota Database</string>
-    <string name="share_database">Condividi Database</string>
     <string name="cancel_changes">Le modifiche non saranno salvate.</string>
     <string name="write_failed">Impossibile scrivere il file. I cambiamenti NON sono stati salvati.</string>
     <string name="preference_appearance">Aspetto</string>

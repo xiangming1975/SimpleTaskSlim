@@ -37,9 +37,7 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="main_no_items">Brak zadań do wyświetlenia.</string>
     <string name="set_preferences">Ustawienia</string>
     <string name="preferences">Ustawienia</string>
-    <string name="archive">Archiwizuj</string>
     <string name="help">Pomoc</string>
-    <string name="history">Historia</string>
     <string name="log">Log</string>
     <string name="next">Następny</string>
     <string name="prev">Poprzedni</string>
@@ -53,7 +51,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="updatetask">Aktualizacja</string>
     <string name="viewtask">Podgląd zadania</string>
     <string name="cleartask">Wyczyść zadanie</string>
-    <string name="clear_database">Pusta baza danych</string>
     <string name="done">Zakończony</string>
     <string name="priority">Priorytet</string>
     <string name="select_priority">Wybierz priorytet</string>
@@ -69,7 +66,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="insert_due">Wstaw termin</string>
     <string name="insert_threshold">Wstaw datę progową</string>
     <string name="share">Udostępnij</string>
-    <string name="share_database">Udostępnij bazę danych</string>
     <string name="unComplete">Cofnij zakończone</string>
     <string name="ok">OK</string>
     <string name="cancel">Anuluj</string>
@@ -90,12 +86,6 @@ You should have received a copy of the GNU General Public License along with Tod
         listach.
     </string>
     <!-- other_preferences -->
-    <string name="ARCHIVE_settings_header">Archiwum</string>
-    <string name="ARCHIVE_settings_summary">Ustawienia archiwizacji zakończonych zadań w done.txt</string>
-    <string name="auto_archive_pref_title">Auto archiwizacja</string>
-    <string name="auto_archive_pref_summary">Automatycznie zarchiwizuj zadania do done.txt po zakończeniu.</string>
-    <string name="archive_now_pref_title">Archiwizuj teraz</string>
-    <string name="archive_now_pref_summary">Przenieś wykonane zadania z todo.txt do done.txt.</string>
     <string name="dropbox_logout_pref_title">Wyloguj się</string>
     <string name="dropbox_logout_pref_summary">Wyloguj się z Dropboxa.</string>
     <string name="TODOTXTPATH_title">Lokalizacja pliku</string>
@@ -214,7 +204,6 @@ You should have received a copy of the GNU General Public License along with Tod
     </string>
     <!-- delete -->
     <string name="delete_task_title">Usuń Zadanie(a)</string>
-    <string name="archive_task_title">Archiwizuj Zadanie(a)</string>
     <string name="delete_task_message">Danej operacji nie da się cofnąć. Jesteś pewien?</string>
     <string name="logout_message">Proszę upewnij się, że zsynchronizowałeś wszystkie zmiany z Dropboxem lub
         wspóldzieliłeś Twoje zakończone zadania, jeżeli nie jesteś połączony z Dropboxem.\n
@@ -322,8 +311,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="calendar_exists_warning">Uwaga: Kalendarz z taką samą nazwą już istnieje, nadpisuję...</string>
     <string name="calendar_write_error">Błąd : Nie można zapisać kalendarza</string>
     <string name="click_to_copy">Kliknij i skopiuj do schowka.</string>
-    <string name="share_history">Przeglądaj i udostępnij wewnętrzną bazę danych todo.txt do odzyskania.</string>
-    <string name="share_history_title">Historia todo</string>
     <string name="hello_world">Witaj świecie!</string>
     <string name="action_settings">Ustawienia</string>
     <!-- Default Help localisation -->

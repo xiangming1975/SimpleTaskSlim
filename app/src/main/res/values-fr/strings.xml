@@ -13,9 +13,7 @@
     <string name="main_no_items">Aucune tâche à afficher.</string>
     <string name="set_preferences">Paramètres</string>
     <string name="preferences">Paramètres</string>
-    <string name="archive">Archiver</string>
     <string name="help">Aide</string>
-    <string name="history">Historique</string>
     <string name="debug_info">Informations de débogage</string>
     <string name="log">Journal</string>
     <string name="next">Suivant</string>
@@ -30,7 +28,6 @@
     <string name="updatetask">Mettre à jour</string>
     <string name="viewtask">Afficher la tâche</string>
     <string name="cleartask">Effacer la tâche</string>
-    <string name="clear_database">Base de données vide</string>
     <string name="done">Terminé</string>
     <string name="priority">Prioriser</string>
     <string name="select_priority">Choisir la priorité</string>
@@ -46,7 +43,6 @@
     <string name="insert_due">Insérer date d’échéance</string>
     <string name="insert_threshold">Insérer la date limite</string>
     <string name="share">Partager</string>
-    <string name="share_database">Partager la base de données</string>
     <string name="ok">OK</string>
     <string name="cancel">Annuler</string>
     <string name="clear_filter">Effacer le filtre</string>
@@ -73,13 +69,7 @@ Une tâche peut comprendre un nombre quelconque de balises, ou être dans plusie
     <string name="preference_interface">Interface</string>
     <string name="preference_widget">Widget</string>
     <string name="preference_other">Autre</string>
-    <string name="ARCHIVE_settings_header">Archiver</string>
     <string name="widget_name_empty">Aucun nom de widget spécifié, widget non créé</string>
-    <string name="ARCHIVE_settings_summary">Paramètres d’archivage des tâches terminées en done.txt</string>
-    <string name="auto_archive_pref_title">Archivage automatique</string>
-    <string name="auto_archive_pref_summary">Archivage des tâches dès leur achèvement.</string>
-    <string name="archive_now_pref_title">Archiver maintenant</string>
-    <string name="archive_now_pref_summary">Déplacer les tâches terminées de todo.txt à done.txt.</string>
     <string name="dropbox_logout_pref_title">Se déconnecter</string>
     <string name="dropbox_logout_pref_summary">Se deconnecter de Dropbox.</string>
     <string name="TODOTXTPATH_title">Emplacement du fichier</string>
@@ -221,7 +211,6 @@ Décochez cette option pour définir les nouvelles dates par rapport à aujourd\
     <string name="login_cloudless">Si vous n\'avez pas de compte Dropbox ou que vous ne voulez pas l\'utiliser pour stocker votre liste de tâches, vous pouvez télécharger Simpletask Cloudless depuis le Play Store.
 \nhttp://goo.gl/X1C55P</string>
     <string name="delete_task_title">Supprimer %s tâche(s)</string>
-    <string name="archive_task_title">Archiver %s tâche(s)</string>
     <string name="delete_task_message">Cela ne peut pas être annulé. Êtes-vous sûr \?</string>
     <string name="logout_message">Veuillez vérifier que vous avez synchronisé toutes vos modifications avec Dropbox ou partagé votre liste de tâches complète si vous n\'êtes pas connecté à Dropbox.
 \nToutes les modifications non synchronisées seront perdues après la déconnexion.</string>
@@ -323,8 +312,6 @@ Décochez cette option pour définir les nouvelles dates par rapport à aujourd\
     <string name="calendar_exists_warning">Attention : un calendrier avec le même nom existe déjà, écrasement…</string>
     <string name="calendar_write_error">Erreur : impossible d\'écrire dans le calendrier</string>
     <string name="click_to_copy">Cliquer pour copier dans le presse-papiers.</string>
-    <string name="share_history">Voir et partager le fichier d\'historique todo.txt interne pour restauration.</string>
-    <string name="share_history_title">Historique des tâches</string>
     <string name="hello_world">Bonjour le monde !</string>
     <string name="action_settings">Paramètres</string>
     <string name="help_locale">fr</string>
@@ -356,7 +343,6 @@ Décochez cette option pour définir les nouvelles dates par rapport à aujourd\
     <string name="invalid_certificate_title">Certificat invalide.</string>
     <string name="use_list_and_tags_icons_title">Utiliser les icônes</string>
     <string name="use_list_and_tags_icons_summary">Utiliser des icônes pour modifier la liste et l\'étiquette de la tâche. Désactiver pour utiliser les termes todo.txt @ et +.</string>
-    <string name="no_tasks_to_archive">Aucune tâche à archiver.</string>
     <string name="link_added">Lien ajouté à Simpletask</string>
     <string name="share_link">Lien de partage</string>
     <string name="share_link_failed">Impossible d\'ajouter un lien vide.</string>

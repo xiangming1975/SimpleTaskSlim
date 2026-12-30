@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.android.application)
 
     id("com.gladed.androidgitversion")
-    id("com.google.devtools.ksp")
 }
 
 val keystoreProperties = Properties()
@@ -114,10 +113,6 @@ dependencies {
     implementation(libs.commonmark)
     implementation(libs.hirondelle.date4j)
     implementation(libs.material)
-
-    annotationProcessor(libs.androidx.room.compiler)
-    ksp(libs.androidx.room.compiler)
-    implementation(libs.androidx.room.runtime)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

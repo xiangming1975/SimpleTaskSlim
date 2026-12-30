@@ -12,9 +12,7 @@
     <string name="main_no_items">Žádné úkoly k zobrazení.</string>
     <string name="set_preferences">Nastavení</string>
     <string name="preferences">Nastavení</string>
-    <string name="archive">Archiv</string>
     <string name="help">Nápověda</string>
-    <string name="history">Historie</string>
     <string name="debug_info">Ladící informace</string>
     <string name="log">Záznam událostí (log)</string>
     <string name="next">Další</string>
@@ -29,7 +27,6 @@
     <string name="updatetask">Aktualizovat</string>
     <string name="viewtask">Zobrazit úkol</string>
     <string name="cleartask">Vyčistit úkol</string>
-    <string name="clear_database">Prázdná databáze</string>
     <string name="done">Dokončeno</string>
     <string name="priority">Upravit pořadí důležitosti</string>
     <string name="select_priority">Vyberte prioritu</string>
@@ -45,7 +42,6 @@
     <string name="insert_due">Vložit termín</string>
     <string name="insert_threshold">Vložit hraniční datum</string>
     <string name="share">Sdílet</string>
-    <string name="share_database">Sdílet databázi</string>
     <string name="unComplete">Vzetí zpět dokončeno</string>
     <string name="ok">Ok</string>
     <string name="cancel">Storno</string>
@@ -60,12 +56,6 @@
     <string name="preference_interface">Rozhraní</string>
     <string name="preference_widget">Ovládací prvek</string>
     <string name="preference_other">Ostatní</string>
-    <string name="ARCHIVE_settings_header">Archiv</string>
-    <string name="ARCHIVE_settings_summary">Nastavení pro archivaci dokončených úkolů v souboru done.txt</string>
-    <string name="auto_archive_pref_title">Automatická archivace</string>
-    <string name="auto_archive_pref_summary">Při dokončení úkoly automaticky archivovat.</string>
-    <string name="archive_now_pref_title">Archivovat nyní</string>
-    <string name="archive_now_pref_summary">Přesunout dokončené úkoly ze souboru todo.txt do done.txt.</string>
     <string name="dropbox_logout_pref_title">Odhlásit</string>
     <string name="dropbox_logout_pref_summary">Odhlásit ze služby Dropbox.</string>
     <string name="TODOTXTPATH_title">Umístění souboru</string>
@@ -155,7 +145,6 @@
     <string name="sync_download_message">Stahování todo.txt…</string>
     <string name="login_screen_button">Přihlásit k Dropbox</string>
     <string name="delete_task_title">Smazat %s úkolů</string>
-    <string name="archive_task_title">Archivovat %s úkolů</string>
     <string name="delete_task_message">Toto není možné vrátit zpět. Opravdu chcete udělat?</string>
     <string name="delete_task_confirm">Smazat</string>
     <string name="clone_tags">Předvyplnit</string>
@@ -240,7 +229,6 @@
     <string name="sort_reverse">Obrácené pořadí</string>
     <string name="calendar_write_error">Chyba: Nepodařilo se zapsat kalendář</string>
     <string name="click_to_copy">Kliknutím zkopírujte do schránky.</string>
-    <string name="share_history_title">Historie úkolu</string>
     <string name="hello_world">Ahoj světe!</string>
     <string name="action_settings">Nastavení</string>
     <string name="task_action">Akce</string>
@@ -335,11 +323,9 @@
     <string name="save_filter_message">Zadejte název pro stávající filtr, který bude zobrazován v přihrádce s uloženými filtry.</string>
     <string name="calendar_sync_desc_due">Připomínka termínu, automaticky vytvořená Simpletask</string>
     <string name="calendar_sync_desc_thre">Připomínka hraničního data, automaticky vytvořená Simpletask</string>
-    <string name="share_history">Zobrazit a sdílet vnitřní databáze historie todo.txt pro účely obnovy.</string>
     <string name="help_locale">cs</string>
     <string name="invalid_certificate_msg">Certifikát serveru není platný. Chcete pokračovat i tak?</string>
     <string name="invalid_certificate_title">Neplatný certifikát.</string>
     <string name="use_list_and_tags_icons_title">Použít ikony</string>
     <string name="use_list_and_tags_icons_summary">Používat pro změnu seznamu úkolu a štítku ikony. Vypnout používání pojmů z todo.txt: @ a +.</string>
-    <string name="no_tasks_to_archive">Žádné úkoly k archivaci.</string>
     </resources>

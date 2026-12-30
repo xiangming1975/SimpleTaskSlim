@@ -12,9 +12,7 @@
     <string name="main_no_items">Нема задатака за приказ.</string>
     <string name="set_preferences">Поставке</string>
     <string name="preferences">Поставке</string>
-    <string name="archive">Архива</string>
     <string name="help">Помоћ</string>
-    <string name="history">Историјат</string>
     <string name="debug_info">Информације за исправку грешака</string>
     <string name="log">Записник</string>
     <string name="next">Следеће</string>
@@ -29,7 +27,6 @@
     <string name="updatetask">Ажурирај</string>
     <string name="viewtask">Погледај задатак</string>
     <string name="cleartask">Очисти задатак</string>
-    <string name="clear_database">Испразни базу</string>
     <string name="done">Готово</string>
     <string name="priority">Приоритизуј</string>
     <string name="select_priority">Одабери приоритет</string>
@@ -45,7 +42,6 @@
     <string name="insert_due">Убаци крајњи рок</string>
     <string name="insert_threshold">Убаци датум окидања</string>
     <string name="share">Подели</string>
-    <string name="share_database">Подели базу</string>
     <string name="ok">У реду</string>
     <string name="cancel">Поништи</string>
     <string name="cancel_changes">Измене ће бити изгубљене.</string>
@@ -60,12 +56,6 @@
     <string name="preference_interface">Интерфејс</string>
     <string name="preference_widget">Виџет</string>
     <string name="preference_other">Остало</string>
-    <string name="ARCHIVE_settings_header">Архива</string>
-    <string name="ARCHIVE_settings_summary">Поставке за архивирање завршених задатака у done.txt</string>
-    <string name="auto_archive_pref_title">Аутоматско архивирање</string>
-    <string name="auto_archive_pref_summary">Архивирај задатке одмах по завршетку.</string>
-    <string name="archive_now_pref_title">Архивирај сада</string>
-    <string name="archive_now_pref_summary">Премести завршене задатаке из todo.txt у done.txt.</string>
     <string name="dropbox_logout_pref_title">Одјава</string>
     <string name="dropbox_logout_pref_summary">Одјава са Dropbox-а.</string>
     <string name="TODOTXTPATH_title">Локација фајла</string>
@@ -223,7 +213,6 @@
     <string name="sync_conflict_dialog_title">Конфликт са фајлом</string>
     <string name="login_screen_button">Пријавите се на Dropbox</string>
     <string name="delete_task_title">Обриши %s задатак(а)</string>
-    <string name="archive_task_title">Архивирај %s задатак(а)</string>
     <string name="delete_task_message">Ово се не може опозвати. Да ли сте сигурни?</string>
     <string name="delete_task_confirm">Обриши</string>
     <string name="word_wrap">Прелом речи</string>
@@ -302,7 +291,6 @@
     <string name="calendar_sync_desc_thre">Подсетник на датум окидања, аутоматски генерисан од стране Simpletask-а</string>
     <string name="calendar_write_error">Грешка: не могу да пишем календар</string>
     <string name="click_to_copy">Кликни за копирање у клипборд.</string>
-    <string name="share_history_title">Историјат задатака</string>
     <string name="task_action">Радња</string>
     <string name="experimental_title">Експериментално</string>
     <string name="experimental_summary">Укључи експерименталне могућности</string>
@@ -335,11 +323,9 @@
     <string name="task_added">Задатак додат у Simpletask</string>
     <string name="calendar_disp_name">Simpletask подсетници</string>
     <string name="calendar_exists_warning">Упозорење: календар са истим именом већ постоји, преписујем…</string>
-    <string name="share_history">Погледај и подели интерну todo.txt базу историјата измена за опоравак.</string>
     <string name="lua_config_import_export">Увези/извези Луа конфигурацију</string>
     <string name="invalid_certificate_msg">Сертификат са сервера није исправан. Да ли желите да наставите\?</string>
     <string name="invalid_certificate_title">Неисправан сертификат.</string>
-    <string name="no_tasks_to_archive">Нема задатак за архивирање.</string>
     <string name="use_list_and_tags_icons_title">Користи иконице</string>
     <string name="use_list_and_tags_icons_summary">Користи иконице за промену листе задатака и ознаке. Искључи да би користио todo.txt @ и + знаке.</string>
     <string name="idle_before_safe_title">Време пре снимања</string>

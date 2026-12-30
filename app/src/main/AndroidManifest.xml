@@ -60,11 +60,6 @@ You should have received a copy of the GNU General Public License along with Sim
             android:parentActivityName=".Preferences"
             tools:ignore="UnusedAttribute" />
         <activity
-            android:name=".HistoryScreen"
-            android:label="@string/history"
-            android:parentActivityName=".Preferences"
-            tools:ignore="UnusedAttribute" />
-        <activity
             android:name=".Preferences"
             android:label="@string/set_preferences"
             android:parentActivityName=".Simpletask"

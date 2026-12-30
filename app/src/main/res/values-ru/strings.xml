@@ -13,9 +13,7 @@
     <string name="main_no_items">Нет задач для отображения.</string>
     <string name="set_preferences">Настройка</string>
     <string name="preferences">Настройка</string>
-    <string name="archive">Архивирование</string>
     <string name="help">Помощь</string>
-    <string name="history">История</string>
     <string name="debug_info">Информация для отладки</string>
     <string name="log">Журнал</string>
     <string name="next">Следующая</string>
@@ -30,7 +28,6 @@
     <string name="updatetask">Обновить задачу</string>
     <string name="viewtask">Посмотреть</string>
     <string name="cleartask">Очистить задачу</string>
-    <string name="clear_database">Очистить БД</string>
     <string name="done">Выполнено</string>
     <string name="priority">Приоритет</string>
     <string name="select_priority">Выбрать приоритет</string>
@@ -46,7 +43,6 @@
     <string name="insert_due">Вставить дату</string>
     <string name="insert_threshold">Вставить дату ожидания</string>
     <string name="share">Поделиться</string>
-    <string name="share_database">Поделиться БД</string>
     <string name="unComplete">Отменить завершения</string>
     <string name="ok">ОК</string>
     <string name="cancel">Отменить</string>
@@ -58,12 +54,6 @@
     <string name="preference_interface">Интерфейс</string>
     <string name="preference_widget">Виджет</string>
     <string name="preference_other">Другое</string>
-    <string name="ARCHIVE_settings_header">Архивирование</string>
-    <string name="ARCHIVE_settings_summary">Настройка архивирования выполненных задач в done.txt</string>
-    <string name="auto_archive_pref_title">Автоархивирование</string>
-    <string name="auto_archive_pref_summary">Архивировать задачи немедленно после завершения.</string>
-    <string name="archive_now_pref_title">Архивировать сейчас</string>
-    <string name="archive_now_pref_summary">Переместить завершены задачи по todo.txt к done.txt.</string>
     <string name="dropbox_logout_pref_title">Выйти</string>
     <string name="dropbox_logout_pref_summary">Выйти из Dropbox.</string>
     <string name="TODOTXTPATH_title">Расположение файла</string>
@@ -244,7 +234,6 @@
 http://goo.gl/X1C55P
  "</string>
     <string name="delete_task_title">Удалить %s задачи</string>
-    <string name="archive_task_title">Архивировать %s задачи</string>
     <string name="delete_task_message">Это не может быть отменено. Вы уверены?</string>
     <string name="logout_message">Пожалуйста, убедитесь, что вы синхронизировали все изменения с Dropbox или
 другим списком задач, если не подключали Dropbox.
@@ -320,8 +309,6 @@ http://goo.gl/X1C55P
     <string name="calendar_sync_desc_thre">Напоминание о крайнем сроке выполнения, сгенерированное в Simpletask</string>
     <string name="calendar_exists_warning">Внимание: календарь с таким названием уже есть, перезапись…</string>
     <string name="calendar_write_error">Ошибка: невозможно записать календарь</string>
-    <string name="share_history">Просмотр и передача внутренней базы истории todo.txt для восстановления.</string>
-    <string name="share_history_title">История задач</string>
     <string name="hello_world">Здравствуй, мир!</string>
     <string name="cancel_changes">Изменения будут потеряны.</string>
     <string name="use_list_and_tags_icons_title">Используйте иконки</string>
