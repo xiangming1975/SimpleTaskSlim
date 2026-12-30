@@ -236,7 +236,7 @@
     <string name="show_fast_scroll_summary">Використовувати швидку прокрутку для довших списків завдань</string>
     <string name="visit_tracker_title">Запит функцій чи звіт про ваду</string>
     <string name="visit_tracker_summary">Надішліть запит нової функції або вдосконалення чи звіт про ваду.</string>
-    <string name="visit_tracker_data">https://github.com/mpcjanssen/simpletask-android/issues</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <string name="preference_summary_debug_info">Перегляд і надсилання версії застосунку та журналу.</string>
     <string name="use_list_and_tags_icons_summary">Використовувати піктограми для зміни списку та мітки завдань. Вимкніть використання в todo.txt термінів @ і +.</string>
     <string name="first_title_word">Simpletask</string>

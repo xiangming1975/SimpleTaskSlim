@@ -160,7 +160,7 @@ class HelpScreen : ThemedActionBarActivity() {
             }
 
             R.id.menu_tracker -> {
-                openUrl("https://github.com/willemw12/simpletask-android")
+                openUrl("https://github.com/xiangming1975/SimpleTaskSlim")
                 return true
             }
         }

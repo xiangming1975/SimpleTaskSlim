@@ -159,7 +159,7 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="visit_website_data">http://mpcjanssen.nl/pages/simpletask.html</string>
     <string name="visit_tracker_title">Richiedi una funzione o segnala un errore</string>
     <string name="visit_tracker_summary">Richiedi una nuova funzione o un miglioramento o segnala un problema.</string>
-    <string name="visit_tracker_data">http://mpcjanssen.nl/redmine/projects/simpletask-android/issues/</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <!-- sync dialog -->
     <string name="sync_dialog_title">Sincronizzazione manuale</string>
     <string name="sync_dialog_msg">Si vuole caricare o scaricare il file todo.txt?</string>

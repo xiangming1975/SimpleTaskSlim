@@ -268,7 +268,7 @@
     <string name="sort_case_sensitive_title">Sorter etter størrelse på forbokstav</string>
     <string name="sort_case_sensitive_summary">Ta hensyn til forbokstavsstørrelse ved sortering av lister, etiketter og lagrede filter.</string>
     <string name="visit_website_data">https://mpcjanssen.nl/</string>
-    <string name="visit_tracker_data">https://github.com/mpcjanssen/simpletask-android/issues</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <string name="preference_summary_debug_info">Vis og del programversjonen og loggen.</string>
     <string name="clone_tags">Forhåndsutfyll</string>
     <string name="by_due_date">Frist</string>

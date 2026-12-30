@@ -212,7 +212,7 @@
     <string name="todotxt_terms_title">Používať pojmy todo.txt</string>
     <string name="todotxt_terms_summary">Kontext a projekt namiesto zoznamu a štítkov</string>
     <string name="visit_tracker_summary">Požiadať o novú funkci/vylepšenie alebo nahlásiť problém.</string>
-    <string name="visit_tracker_data">https://github.com/mpcjanssen/simpletask-android/issues</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <string name="preference_title_debug_info">Zobraziť informácie pre ladenie</string>
     <string name="preference_summary_debug_info">Zobraziť a zdieľať verziu aplikácie a záznam udalostí (log).</string>
     <string name="sync_dialog_title">Ručná synchronizácia</string>

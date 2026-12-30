@@ -223,7 +223,7 @@
     <string name="about_settings_summary">Сведения о приложении</string>
     <string name="visit_website_data">http://mpcjanssen.nl/pages/simpletask.html</string>
     <string name="visit_tracker_summary">Запросить новую функцию, улучшение или сообщить о проблеме.</string>
-    <string name="visit_tracker_data">http://mpcjanssen.nl/redmine/projects/simpletask-android/issues/</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <string name="sync_conflict_dialog_title">Конфликт файлов</string>
     <string name="sync_conflict_dialog_msg">Ой! Существует более новая версия файла todo.txt в Dropbox. 
 \nВы хотите загрузить ваши локальные изменения, или загрузить версию из Dropbox?</string>

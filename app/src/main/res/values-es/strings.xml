@@ -45,7 +45,7 @@
     <string name="visit_website_data">https://mpcjanssen.nl/</string>
     <string name="visit_tracker_title">Solicitae una característica o informe de un error</string>
     <string name="visit_tracker_summary">Solicitar una característica nueva o mejora o informar de un problema.</string>
-    <string name="visit_tracker_data">https://github.com/mpcjanssen/simpletask-android/issues</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <!-- sync dialog -->
     <string name="sync_dialog_title">Sincronización Manual</string>
     <string name="sync_dialog_msg">¿Quiere subir o descargar su archivo todo.txt?</string>

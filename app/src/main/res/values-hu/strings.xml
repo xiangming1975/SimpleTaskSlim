@@ -216,7 +216,7 @@
 
     <string name="visit_tracker_title">Javasolj funkciót vagy jelents hibát</string>
     <string name="visit_tracker_summary">Javasolj új funkciót vagy javítást, vagy jelents be hibát.</string>
-    <string name="visit_tracker_data">http://mpcjanssen.nl/redmine/projects/simpletask-android/issues/</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <string name="preference_title_debug_info">Hibanapló megtekintése</string>
     <string name="preference_summary_debug_info">Az alkalmazás verziójának és naplófájl mutatása, megosztása.</string>
 

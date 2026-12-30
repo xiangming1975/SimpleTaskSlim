@@ -192,7 +192,7 @@
     <string name="visit_website_data">https://mpcjanssen.nl/</string>
     <string name="visit_tracker_title">请求新功能或报告问题</string>
     <string name="visit_tracker_summary">请求新功能或请求增强功能或报告问题。</string>
-    <string name="visit_tracker_data">https://github.com/mpcjanssen/simpletask-android/issues</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <string name="preference_title_debug_info">浏览调试日志</string>
     <string name="preference_summary_debug_info">查看和分享应用版本和日志。</string>
     <string name="sync_dialog_title">手动同步</string>

@@ -203,7 +203,7 @@
     <string name="visit_website_data">https://mpcjanssen.nl/</string>
     <string name="visit_tracker_title">Затражите нову функционалности или пријавите грешку</string>
     <string name="visit_tracker_summary">Затражите нову функционалности или побољшање или пријавите проблем.</string>
-    <string name="visit_tracker_data">https://github.com/mpcjanssen/simpletask-android/issues</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <string name="preference_title_debug_info">Види дневник за исправљање грешака</string>
     <string name="sync_dialog_title">Ручна синхронизација</string>
     <string name="sync_dialog_upload">Отпреми на Dropbox</string>

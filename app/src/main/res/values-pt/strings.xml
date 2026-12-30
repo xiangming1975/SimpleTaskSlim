@@ -158,7 +158,7 @@
     <string name="visit_website_data">https://mpcjanssen.nl/</string>
     <string name="visit_tracker_title">Pedir uma funcionalidade ou reportar um erro</string>
     <string name="visit_tracker_summary">Pedir uma nova funcionalidade ou aperfeiçoamento ou reportar um problema.</string>
-    <string name="visit_tracker_data">https://github.com/mpcjanssen/simpletask-android/issues</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <string name="preference_title_debug_info">Ver registo de depuração</string>
     <string name="preference_summary_debug_info">Ver e partilhar versão da aplicação e registo de erros.</string>
     <!-- sync dialog -->

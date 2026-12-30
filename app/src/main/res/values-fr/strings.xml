@@ -192,7 +192,7 @@ Décochez cette option pour définir les nouvelles dates par rapport à aujourd\
     <string name="visit_website_data">https://mpcjanssen.nl/</string>
     <string name="visit_tracker_title">Demander une fonctionnalité ou rapporter un bug</string>
     <string name="visit_tracker_summary">Demander une nouvelle fonctionnalité ou une amélioration ou rapporter un problème.</string>
-    <string name="visit_tracker_data">https://github.com/mpcjanssen/simpletask-android/issues</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <string name="preference_title_debug_info">Voir le journal de débogage</string>
     <string name="preference_summary_debug_info">Voir et partager la version de l\'application et les journaux.</string>
     <string name="sync_dialog_title">Synchronisation manuelle</string>

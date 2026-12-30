@@ -165,7 +165,7 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="visit_website_data">https://mpcjanssen.nl/</string>
     <string name="visit_tracker_title">Frage nach Funktionen oder melde einen Fehler</string>
     <string name="visit_tracker_summary">Frage nach neuen Funktionen oder Verbesserungen oder berichte von einem Problem.</string>
-    <string name="visit_tracker_data">https://github.com/mpcjanssen/simpletask-android/issues</string>
+    <string name="visit_tracker_data">https://github.com/xiangming1975/SimpleTaskSlim/issues</string>
     <!-- sync dialog -->
     <string name="sync_dialog_title">Manuelle Synchronisation</string>
     <string name="sync_dialog_msg">Willst Du die todo.txt Datei hoch- oder runterladen?</string>

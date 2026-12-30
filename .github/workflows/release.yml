@@ -1,0 +1,106 @@
+name: Release APK
+
+# 每次推送 master 自动构建并发布 Release；也可以到 Actions 页面手动运行。
+# 若只想手动发布，删除下面的 push 触发器即可。
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # 跳过版本号回写提交触发的二次运行
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" > /dev/null 2>&1 \
+            || sdkmanager "platforms;android-37" "build-tools;37.0.0" > /dev/null 2>&1 || true
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p signing
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > signing/release.keystore
+
+      - name: Write keystore.properties
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          cat > keystore.properties <<EOF
+          storeFile=signing/release.keystore
+          storePassword=${KEYSTORE_PASSWORD}
+          keyAlias=${KEY_ALIAS}
+          keyPassword=${KEY_PASSWORD}
+          EOF
+
+      - name: Build release APKs
+        run: ./gradlew --no-daemon assembleCloudlessColorRelease assembleCloudlessMonoRelease
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(grep '^versionName=' version.properties | cut -d= -f2 | tr -d '\r')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Collect APKs
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/cloudlessColor/release/app-cloudless-color-release.apk \
+            "dist/SimpleTaskSlim-color-v${{ steps.version.outputs.version }}.apk"
+          cp app/build/outputs/apk/cloudlessMono/release/app-cloudless-mono-release.apk \
+            "dist/SimpleTaskSlim-mono-v${{ steps.version.outputs.version }}.apk"
+          ls -lh dist
+
+      - name: Commit version bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet version.properties; then
+            git add version.properties
+            git commit -m "Bump version to ${{ steps.version.outputs.version }} [skip ci]"
+            git push origin HEAD:master
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          if [ -n "$PREV_TAG" ]; then RANGE="$PREV_TAG..HEAD"; else RANGE="HEAD"; fi
+          NOTES=$(git log --pretty=format:"- %s" $RANGE | grep -v "\[skip ci\]" || true)
+          if [ -z "$NOTES" ]; then NOTES="Automated release for v$VERSION"; fi
+          gh release create "v$VERSION" dist/*.apk \
+            --title "SimpleTask Slim v$VERSION" \
+            --notes "$NOTES"
