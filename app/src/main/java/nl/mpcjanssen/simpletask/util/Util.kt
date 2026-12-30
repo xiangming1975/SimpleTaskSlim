@@ -512,7 +512,7 @@ fun showLoadingOverlay(act: Activity, visibleDialog: Dialog?, show: Boolean): Di
 
 fun showChangelogOverlay(act: Activity): Dialog? {
     val builder = AlertDialog.Builder(act)
-    builder.setMessage(readAsset(act.assets, "changelog.en.md"))
+    builder.setMessage(readAsset(act.assets, "changelog.zh.md"))
     builder.setCancelable(true)
     builder.setPositiveButton("OK", null)
 

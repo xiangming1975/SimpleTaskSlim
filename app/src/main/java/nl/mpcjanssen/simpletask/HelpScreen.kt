@@ -131,9 +131,9 @@ class HelpScreen : ThemedActionBarActivity() {
                 showMarkdownAsset(wvHelp!!, this, "index." + getText(R.string.help_locale) + ".md")
                 return true
             }
-            // Changelog is English only
+            // Changelog is Chinese only
             R.id.menu_changelog -> {
-                showMarkdownAsset(wvHelp!!, this, "changelog.en.md")
+                showMarkdownAsset(wvHelp!!, this, "changelog.zh.md")
                 return true
             }
 

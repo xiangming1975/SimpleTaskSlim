@@ -35,7 +35,7 @@ Más ayuda
 Vea el menú para encontrar más secciones de ayuda o haga clic abajo.
 
 - [Interfaz de usuario](./ui.es.md) Ayuda para la interfaz de usuario.
-- [Changelog](./changelog.en.md)
+- [Changelog](./changelog.zh.md)
 - [Listas y Etiquetas](./listsandtags.es.md) ¿Por qué Simpletask usa listas y etiquetas en lugar de Contextos y Proyectos de todo.txt?
 - [Definiendo intents](./intents.es.md) Intents que pueden ser utilizados para automatizar Simpletask
 - [Utilizando Simpletask para 1MTD/MYN - 1 Minute ToDo List/Manage Your Now](./MYN.es.md)

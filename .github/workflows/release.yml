@@ -105,12 +105,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="${{ steps.version.outputs.version }}"
-          NOTES_FILE=".github/release-notes-zh.md"
-          if [ -s "$NOTES_FILE" ]; then
-            # 优先使用仓库中的中文更新说明
-            NOTES=$(cat "$NOTES_FILE")
-          else
-            # 文件不存在或为空时，退回到提交记录
+          CHANGELOG="app/src/main/assets/changelog.zh.md"
+          NOTES=""
+          if [ -s "$CHANGELOG" ]; then
+            # 提取 changelog 中第一个 "## " 版本段落的正文（不含标题行）
+            NOTES=$(awk '/^## /{ if (found) exit; found=1; next } found' "$CHANGELOG")
+          fi
+          if [ -z "$NOTES" ]; then
+            # changelog 为空或没有版本段落时，退回提交记录
             PREV_TAG=$(git describe --tags --abbrev=0 2>/dev/null || true)
             if [ -n "$PREV_TAG" ]; then RANGE="$PREV_TAG..HEAD"; else RANGE="HEAD"; fi
             NOTES=$(git log --pretty=format:"- %s" $RANGE | grep -v "\[skip ci\]" || true)

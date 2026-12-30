@@ -24,7 +24,7 @@ Inhalt
 Weitere Hilfekapitel im App-Menü oder unter folgenden Links:
 
 - [Benutzeroberfläche](./ui.de.md)
-- [Änderungsprotokoll](./changelog.en.md)
+- [Änderungsprotokoll](./changelog.zh.md)
 - [Todo.txt Erweiterungen](./extensions.de.md)
 - [Listen und Tags](./listsandtags.de.md) Warum verwendet Simpletask die Begriffe "Liste" und "Tag" statt "Kontext" und "Projekt" aus todo.txt?
 - [Definierte Intents](./intents.de.md) Android Intents, die für die Automatisierung von Simpletask verwendet werden können.
