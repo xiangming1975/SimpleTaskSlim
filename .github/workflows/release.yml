@@ -45,6 +45,11 @@ jobs:
           sdkmanager "platforms;android-37.0" "build-tools;37.0.0" > /dev/null 2>&1 \
             || sdkmanager "platforms;android-37" "build-tools;37.0.0" > /dev/null 2>&1 || true
 
+      - name: Run unit tests
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon testCloudlessColorDebugUnitTest
+
       - name: Decode signing keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
