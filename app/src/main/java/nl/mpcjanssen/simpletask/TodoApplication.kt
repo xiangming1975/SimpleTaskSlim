@@ -41,7 +41,11 @@ import android.os.Environment
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import nl.mpcjanssen.simpletask.remote.FileDialog
 import nl.mpcjanssen.simpletask.remote.FileStore
 import nl.mpcjanssen.simpletask.task.TodoList
@@ -51,8 +55,7 @@ import java.util.*
 
 class TodoApplication : Application() {
     private var androidUncaughtExceptionHandler: Thread.UncaughtExceptionHandler? = null
-    private lateinit var m_broadcastReceiver: BroadcastReceiver
-    lateinit var localBroadCastManager: LocalBroadcastManager
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onCreate() {
         super.onCreate()
@@ -61,40 +64,31 @@ class TodoApplication : Application() {
         config = Config(app)
         todoList = TodoList(config)
 
-        localBroadCastManager = LocalBroadcastManager.getInstance(this)
-
         setupUncaughtExceptionHandler()
-
-        val intentFilter = IntentFilter()
-        intentFilter.addAction(Constants.BROADCAST_UPDATE_WIDGETS)
-        intentFilter.addAction(Constants.BROADCAST_FILE_SYNC)
-        intentFilter.addAction(Constants.BROADCAST_TASKLIST_CHANGED)
-
         createNotificationChannel()
 
-        m_broadcastReceiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                Log.i(TAG, "Received broadcast ${intent.action}")
-                when {
-                    intent.action == Constants.BROADCAST_TASKLIST_CHANGED -> {
+        appScope.launch {
+            AppEvents.events.collect { event ->
+                when (event) {
+                    AppEvent.TaskListChanged -> {
                         CalendarSync.syncLater()
                         redrawWidgets()
                         updateWidgets()
                         updatePinnedNotifications()
                     }
-                    intent.action == Constants.BROADCAST_UPDATE_WIDGETS -> {
-                        Log.i(TAG, "Refresh widgets from broadcast")
+                    AppEvent.UpdateWidgets -> {
+                        Log.i(TAG, "Refresh widgets from event")
                         redrawWidgets()
                         updateWidgets()
                         updatePinnedNotifications()
                     }
-                    intent.action == Constants.BROADCAST_FILE_SYNC -> loadTodoList("From BROADCAST_FILE_SYNC")
+                    AppEvent.FileSync -> loadTodoList("From AppEvent.FileSync")
+                    else -> {
+                    }
                 }
             }
         }
         FileStoreActionQueue.start()
-
-        localBroadCastManager.registerReceiver(m_broadcastReceiver, intentFilter)
         Log.i(TAG, "onCreate()")
         Log.i(TAG, "Created todolist $todoList")
         Log.i(TAG, "Started ${appVersion(this)}")
@@ -170,9 +164,6 @@ class TodoApplication : Application() {
     }
 
     override fun onTerminate() {
-        Log.i(TAG, "De-registered receiver")
-        localBroadCastManager.unregisterReceiver(m_broadcastReceiver)
-
         super.onTerminate()
     }
 

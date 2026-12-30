@@ -39,15 +39,19 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import java.util.*
 
 class Preferences : ThemedPreferenceActivity(), SharedPreferences.OnSharedPreferenceChangeListener {
     lateinit var prefs: SharedPreferences
     lateinit var app: TodoApplication
 
-    private lateinit var localBroadcastManager: LocalBroadcastManager
-    private lateinit var m_broadcastReceiver: BroadcastReceiver
+    private val screenScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,24 +67,13 @@ class Preferences : ThemedPreferenceActivity(), SharedPreferences.OnSharedPrefer
 
         prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this)
         app = application as TodoApplication
-        localBroadcastManager = app.localBroadCastManager
-        val intentFilter = IntentFilter()
-        intentFilter.addAction(Constants.BROADCAST_THEME_CHANGED)
-
-        m_broadcastReceiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, receivedIntent: Intent) {
-                if (receivedIntent.action == Constants.BROADCAST_THEME_CHANGED) {
-                    Log.i(
-                        TAG, "Reloading preference screen with fragment ${
-                            intent.getStringExtra(EXTRA_SHOW_FRAGMENT)
-                        }"
-                    )
+        screenScope.launch {
+            AppEvents.events.collect { event ->
+                if (event == AppEvent.ThemeChanged) {
                     recreate()
                 }
             }
         }
-        Log.i(TAG, "Registering broadcast receiver")
-        localBroadcastManager.registerReceiver(m_broadcastReceiver, intentFilter)
     }
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
@@ -88,21 +81,15 @@ class Preferences : ThemedPreferenceActivity(), SharedPreferences.OnSharedPrefer
             getString(R.string.calendar_sync_thresholds), getString(R.string.calendar_sync_dues) -> requestCalendarPermission()
             getString(R.string.theme_pref_key) -> {
                 onContentChanged()
-                val broadcastIntent = Intent(Constants.BROADCAST_THEME_CHANGED)
-                intent.putExtra(
-                    EXTRA_SHOW_FRAGMENT, AppearancePrefFragment::class.java.name
-                )
-                localBroadcastManager.sendBroadcast(broadcastIntent)
+                AppEvents.emit(AppEvent.ThemeChanged)
             }
 
             getString(R.string.datebar_relative_size) -> {
-                val broadcastIntent = Intent(Constants.BROADCAST_DATEBAR_SIZE_CHANGED)
-                localBroadcastManager.sendBroadcast(broadcastIntent)
+                AppEvents.emit(AppEvent.DatebarSizeChanged)
             }
 
             getString(R.string.custom_font_size), getString(R.string.font_size) -> {
-                val broadcastIntent = Intent(Constants.BROADCAST_MAIN_FONTSIZE_CHANGED)
-                localBroadcastManager.sendBroadcast(broadcastIntent)
+                AppEvents.emit(AppEvent.MainFontSizeChanged)
             }
         }
     }
@@ -144,8 +131,8 @@ class Preferences : ThemedPreferenceActivity(), SharedPreferences.OnSharedPrefer
     }
 
     override fun onDestroy() {
+        screenScope.cancel()
         super.onDestroy()
-        localBroadcastManager.unregisterReceiver(m_broadcastReceiver)
     }
 
     override fun onBuildHeaders(target: MutableList<Header>) {

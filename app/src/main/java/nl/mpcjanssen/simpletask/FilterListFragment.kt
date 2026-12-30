@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
 import java.util.*
 import kotlin.collections.ArrayList
 
@@ -17,6 +18,9 @@ class FilterListFragment : Fragment() {
     internal var actionbar: ActionBar? = null
     private var mSelectedItems: ArrayList<String>? = null
     private var not: Boolean = false
+    private val filterViewModel: FilterViewModel by lazy {
+        ViewModelProvider(requireActivity())[FilterViewModel::class.java]
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,10 +33,27 @@ class FilterListFragment : Fragment() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        syncToViewModel()
         super.onSaveInstanceState(outState)
         Log.d(TAG, "onSaveInstanceState() this:$this")
         outState.putStringArrayList("selectedItems", getSelectedItems())
         outState.putBoolean("not", getNot())
+    }
+
+    override fun onDestroyView() {
+        syncToViewModel()
+        super.onDestroyView()
+    }
+
+    private fun syncToViewModel() {
+        if (mSelectedItems == null || lv == null) return
+        val selected = getSelectedItems()
+        val isNot = getNot()
+        when (arguments?.getString(FilterActivity.TAB_TYPE)) {
+            FilterActivity.CONTEXT_TAB -> filterViewModel.updateContexts(selected, isNot)
+            FilterActivity.PROJECT_TAB -> filterViewModel.updateProjects(selected, isNot)
+            FilterActivity.PRIO_TAB -> filterViewModel.updatePriorities(selected, isNot)
+        }
     }
 
     override fun onCreateView(
@@ -74,6 +95,13 @@ class FilterListFragment : Fragment() {
         }
 
         cb!!.isChecked = not
+        cb!!.setOnCheckedChangeListener { _, _ ->
+            syncToViewModel()
+        }
+        lv!!.setOnItemClickListener { _, _, _, _ ->
+            lv!!.post { syncToViewModel() }
+        }
+        syncToViewModel()
 
         return layout
     }

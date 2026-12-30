@@ -51,7 +51,7 @@ interface IFileStore {
     // Call this in the filestore code to force file sync
     @Suppress("unused")
     fun remoteTodoFileChanged() {
-        broadcastFileSync(TodoApplication.app.localBroadCastManager)
+        broadcastFileSync()
     }
 
     // Generic special folder names for use in File dialogs

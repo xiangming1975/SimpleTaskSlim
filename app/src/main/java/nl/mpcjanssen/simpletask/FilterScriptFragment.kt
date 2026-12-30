@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.snackbar.Snackbar
 import nl.mpcjanssen.simpletask.task.Task
 import nl.mpcjanssen.simpletask.util.createAlertDialog
@@ -29,10 +30,22 @@ class FilterScriptFragment : Fragment() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        syncToViewModel()
         super.onSaveInstanceState(outState)
         Log.d(TAG, "onSaveInstanceState() this:$this")
         outState.putString(Query.INTENT_SCRIPT_FILTER, script)
         outState.putString(Query.INTENT_SCRIPT_TEST_TASK_FILTER, testTask)
+    }
+
+    override fun onDestroyView() {
+        syncToViewModel()
+        super.onDestroyView()
+    }
+
+    private fun syncToViewModel() {
+        if (txtScript == null || cbUseScript == null) return
+        val vm = ViewModelProvider(requireActivity())[FilterViewModel::class.java]
+        vm.updateScript(useScript, script, testTask)
     }
 
     override fun onCreateView(

@@ -32,7 +32,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import hirondelle.date4j.DateTime
 import nl.mpcjanssen.simpletask.*
@@ -658,41 +657,41 @@ fun String.toDateTime(): DateTime? {
     return date
 }
 
-fun broadcastFileSync(broadcastManager: LocalBroadcastManager) {
-    Log.i(TAG, "Sending file changed broadcast")
-    broadcastManager.sendBroadcast(Intent(Constants.BROADCAST_FILE_SYNC))
+fun broadcastFileSync() {
+    Log.i(TAG, "Sending file changed event")
+    AppEvents.emit(AppEvent.FileSync)
 }
 
-fun broadcastFileSyncStart(broadcastManager: LocalBroadcastManager) {
-    Log.i(TAG, "Sending file sync start broadcast")
-    broadcastManager.sendBroadcast(Intent(Constants.BROADCAST_SYNC_START))
+fun broadcastFileSyncStart() {
+    Log.i(TAG, "Sending file sync start event")
+    AppEvents.emit(AppEvent.SyncStart)
 }
 
-fun broadcastFileSyncDone(broadcastManager: LocalBroadcastManager) {
-    Log.i(TAG, "Sending file sync done changed broadcast")
-    broadcastManager.sendBroadcast(Intent(Constants.BROADCAST_SYNC_DONE))
+fun broadcastFileSyncDone() {
+    Log.i(TAG, "Sending file sync done event")
+    AppEvents.emit(AppEvent.SyncDone)
 }
 
-fun broadcastTasklistChanged(broadcastManager: LocalBroadcastManager) {
-    broadcastManager.sendBroadcast(Intent(Constants.BROADCAST_TASKLIST_CHANGED))
+fun broadcastTasklistChanged() {
+    AppEvents.emit(AppEvent.TaskListChanged)
 }
 
 @Suppress("unused")
-fun broadcastAuthFailed(broadcastManager: LocalBroadcastManager) {
-    broadcastManager.sendBroadcast(Intent(Constants.BROADCAST_AUTH_FAILED))
+fun broadcastAuthFailed() {
+    AppEvents.emit(AppEvent.AuthFailed)
 }
 
-fun broadcastRefreshSelection(broadcastManager: LocalBroadcastManager) {
-    broadcastManager.sendBroadcast(Intent(Constants.BROADCAST_HIGHLIGHT_SELECTION))
+fun broadcastRefreshSelection() {
+    AppEvents.emit(AppEvent.SelectionChanged)
 }
 
-fun broadcastRefreshWidgets(broadcastManager: LocalBroadcastManager) {
-    Log.i(TAG, "Sending widget refresh broadcast")
-    broadcastManager.sendBroadcast(Intent(Constants.BROADCAST_UPDATE_WIDGETS))
+fun broadcastRefreshWidgets() {
+    Log.i(TAG, "Sending widget refresh event")
+    AppEvents.emit(AppEvent.UpdateWidgets)
 }
 
-fun broadcastUpdateStateIndicator(broadcastManager: LocalBroadcastManager) {
-    broadcastManager.sendBroadcast(Intent(Constants.BROADCAST_STATE_INDICATOR))
+fun broadcastUpdateStateIndicator() {
+    AppEvents.emit(AppEvent.UpdateStateIndicator)
 }
 
 fun createShortcut(ctxt: Context, id: String, name: String, icon: Int, target: Intent) {

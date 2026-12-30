@@ -36,8 +36,8 @@ class ScriptConfigScreen : ThemedActionBarActivity() {
             TodoApplication.config.luaConfig = script
             // Run the script and refilter
             runScript()
-            broadcastTasklistChanged(TodoApplication.app.localBroadCastManager)
-            broadcastRefreshWidgets(TodoApplication.app.localBroadCastManager)
+            broadcastTasklistChanged()
+            broadcastRefreshWidgets()
             finish()
         }
     }

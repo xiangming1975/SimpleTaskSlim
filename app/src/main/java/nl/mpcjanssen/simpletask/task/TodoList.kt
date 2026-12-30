@@ -228,16 +228,16 @@ class TodoList(val config: Config) {
             save(FileStore, todoFile, eol = config.eol)
         }
         if (selectedTasks.isEmpty()) {
-            broadcastRefreshSelection(TodoApplication.app.localBroadCastManager)
+            broadcastRefreshSelection()
         } else if (!config.hasKeepSelection && !forceKeepSelection) {
             clearSelection()
         }
         mLists = null
         mTags = null
         if (refreshMainUI) {
-            broadcastTasklistChanged(TodoApplication.app.localBroadCastManager)
+            broadcastTasklistChanged()
         } else {
-            broadcastRefreshWidgets(TodoApplication.app.localBroadCastManager)
+            broadcastRefreshWidgets()
         }
     }
 
@@ -319,7 +319,7 @@ class TodoList(val config: Config) {
 
     private fun reloadaction(file: File): Boolean {
         Log.d(tag, "Executing reloadaction")
-        broadcastFileSyncStart(TodoApplication.app.localBroadCastManager)
+        broadcastFileSyncStart()
         var loaded = true
         val needSync = FileStore.needSync(file)
         if (needSync) {
@@ -347,14 +347,14 @@ class TodoList(val config: Config) {
         } else {
             Log.i(tag, "Remote version is same, load from cache")
         }
-        broadcastFileSyncDone(TodoApplication.app.localBroadCastManager)
+        broadcastFileSyncDone()
         return loaded
     }
 
     private fun save(fileStore: IFileStore, todoFile: File, eol: String) {
         Log.d(tag, "Save: ${todoFile.path}")
         config.changesPending = true
-        broadcastUpdateStateIndicator(TodoApplication.app.localBroadCastManager)
+        broadcastUpdateStateIndicator()
         val lines = todoItems.toList().let {
             config.todoList = it
             it.map {
@@ -367,7 +367,7 @@ class TodoList(val config: Config) {
             timer?.apply { cancel() }
             val saveAction = {
                 FileStoreActionQueue.add("Save") {
-                    broadcastFileSyncStart(TodoApplication.app.localBroadCastManager)
+                    broadcastFileSyncStart()
                     try {
                         Log.i(tag, "Saving todo list, size ${lines.size}")
                         val newFile =
@@ -376,7 +376,7 @@ class TodoList(val config: Config) {
                         if (config.changesPending) {
                             // Remove the red bar
                             config.changesPending = false
-                            broadcastUpdateStateIndicator(TodoApplication.app.localBroadCastManager)
+                            broadcastUpdateStateIndicator()
                         }
                         if (newFile != todoFile.canonicalPath) {
                             // The file was written under another name.
@@ -395,7 +395,7 @@ class TodoList(val config: Config) {
                             showToastShort(TodoApplication.app, "Saving of todo file failed")
                         }
                     }
-                    broadcastFileSyncDone(TodoApplication.app.localBroadCastManager)
+                    broadcastFileSyncDone()
                 }
             }
             val idleSeconds = TodoApplication.config.idleBeforeSaveSeconds
@@ -418,7 +418,7 @@ class TodoList(val config: Config) {
         Log.d(tag, "Archive ${tasks.size} tasks")
 
         FileStoreActionQueue.add("Append to file") {
-            broadcastFileSyncStart(TodoApplication.app.localBroadCastManager)
+            broadcastFileSyncStart()
             try {
                 FileStore.appendTaskToFile(
                     doneFile,
@@ -432,7 +432,7 @@ class TodoList(val config: Config) {
                 Log.e(tag, "Task archiving failed", e)
                 showToastShort(TodoApplication.app, "Task archiving failed")
             }
-            broadcastFileSyncDone(TodoApplication.app.localBroadCastManager)
+            broadcastFileSyncDone()
         }
     }
 
@@ -535,7 +535,7 @@ class TodoList(val config: Config) {
     fun selectTasks(items: List<Task>) {
         Log.d(tag, "Select")
         items.filterNot { isDoneTask(it) }.forEach { selectTask(it) }
-        broadcastRefreshSelection(TodoApplication.app.localBroadCastManager)
+        broadcastRefreshSelection()
     }
 
     private fun selectTask(item: Task?) {
@@ -549,14 +549,14 @@ class TodoList(val config: Config) {
     fun unSelectTasks(items: List<Task>) {
         Log.d(tag, "Unselect")
         items.forEach { unSelectTask(it) }
-        broadcastRefreshSelection(TodoApplication.app.localBroadCastManager)
+        broadcastRefreshSelection()
 
     }
 
     fun clearSelection() {
         Log.d(tag, "Clear selection")
         todoItems.iterator().forEach { it.selected = false }
-        broadcastRefreshSelection(TodoApplication.app.localBroadCastManager)
+        broadcastRefreshSelection()
 
     }
 

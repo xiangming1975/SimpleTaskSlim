@@ -12,10 +12,11 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentManager
-import androidx.fragment.app.FragmentStatePagerAdapter
-import androidx.viewpager.widget.ViewPager
+import androidx.lifecycle.ViewModelProvider
+import androidx.viewpager2.adapter.FragmentStateAdapter
+import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
+import com.google.android.material.tabs.TabLayoutMediator
 import nl.mpcjanssen.simpletask.remote.FileDialog
 import nl.mpcjanssen.simpletask.remote.FileStore
 import nl.mpcjanssen.simpletask.task.Priority
@@ -33,10 +34,14 @@ class FilterActivity : ThemedNoActionBarActivity() {
 
     val prefs = TodoApplication.config.prefs
 
-    private var pager: ViewPager? = null
+    private var pager: ViewPager2? = null
     private var m_menu: Menu? = null
-    private var pagerAdapter: ScreenSlidePagerAdapter? = null
+    private var pagerAdapter: FilterPagerAdapter? = null
+    private var tabLayoutMediator: TabLayoutMediator? = null
+    private var pageChangeCallback: ViewPager2.OnPageChangeCallback? = null
     private var scriptFragment: FilterScriptFragment? = null
+    private lateinit var filterViewModel: FilterViewModel
+    private lateinit var environment: String
     private var m_page = 0
 
     public override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,7 +57,7 @@ class FilterActivity : ThemedNoActionBarActivity() {
         supportActionBar?.setHomeAsUpIndicator(R.drawable.ic_close_white_24dp)
 
         val intent = intent
-        val environment: String = if (intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE) {
+        environment = if (intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE) {
             asWidgetConfigure = true
             val id = if (intent.hasExtra(Constants.EXTRA_WIDGET_ID)) {
                 intent.getIntExtra(Constants.EXTRA_WIDGET_ID, 0)
@@ -88,6 +93,31 @@ class FilterActivity : ThemedNoActionBarActivity() {
             mFilter = Query(prefs, luaModule = environment)
         }
 
+        filterViewModel = ViewModelProvider(this)[FilterViewModel::class.java]
+        if (!filterViewModel.isInitialized()) {
+            val initialContexts = alfaSort(
+                TodoApplication.todoList.contexts, TodoApplication.config.sortCaseSensitive, "-"
+            )
+            val initialProjects = alfaSort(
+                TodoApplication.todoList.projects, TodoApplication.config.sortCaseSensitive, "-"
+            )
+            val initialPriorities = Priority.inCode(TodoApplication.todoList.priorities)
+            val initialSorts = mFilter.getSort(TodoApplication.config.defaultSorts)
+            val tabs = ArrayList<String>().apply {
+                add(CONTEXT_TAB)
+                add(PROJECT_TAB)
+                add(PRIO_TAB)
+                add(OTHER_TAB)
+                add(SORT_TAB)
+                if (resources.getBoolean(R.bool.has_lua)) add(SCRIPT_TAB)
+            }
+            filterViewModel.initialize(
+                mFilter, initialContexts, initialProjects, initialPriorities, initialSorts, tabs
+            )
+        } else {
+            mFilter = filterViewModel.query
+        }
+
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (!asWidgetConfigure && !asWidgetReConfigure) {
@@ -99,102 +129,41 @@ class FilterActivity : ThemedNoActionBarActivity() {
             }
         })
 
-        pagerAdapter = ScreenSlidePagerAdapter(supportFragmentManager)
-
-        val contextTab = FilterListFragment()
-        contextTab.arguments = Bundle().apply {
-            val contexts = alfaSort(
-                TodoApplication.todoList.contexts, TodoApplication.config.sortCaseSensitive, "-"
-            )
-            putStringArrayList(FILTER_ITEMS, contexts)
-            putStringArrayList(INITIAL_SELECTED_ITEMS, mFilter.contexts)
-            putBoolean(INITIAL_NOT, mFilter.contextsNot)
-            putString(TAB_TYPE, CONTEXT_TAB)
-        }
-        pagerAdapter!!.add(contextTab)
-
-        val projectTab = FilterListFragment()
-        projectTab.arguments = Bundle().apply {
-            val projects = alfaSort(
-                TodoApplication.todoList.projects, TodoApplication.config.sortCaseSensitive, "-"
-            )
-            putStringArrayList(FILTER_ITEMS, projects)
-            putStringArrayList(INITIAL_SELECTED_ITEMS, mFilter.projects)
-            putBoolean(INITIAL_NOT, mFilter.projectsNot)
-            putString(TAB_TYPE, PROJECT_TAB)
-        }
-        pagerAdapter!!.add(projectTab)
-
-        val prioTab = FilterListFragment()
-        prioTab.arguments = Bundle().apply {
-            putStringArrayList(FILTER_ITEMS, Priority.inCode(TodoApplication.todoList.priorities))
-            putStringArrayList(INITIAL_SELECTED_ITEMS, Priority.inCode(mFilter.priorities))
-            putBoolean(INITIAL_NOT, mFilter.prioritiesNot)
-            putString(TAB_TYPE, PRIO_TAB)
-        }
-        pagerAdapter!!.add(prioTab)
-
-        val otherTab = FilterOtherFragment()
-        otherTab.arguments = Bundle().apply {
-            putBoolean(Query.INTENT_HIDE_COMPLETED_FILTER, mFilter.hideCompleted)
-            putBoolean(Query.INTENT_HIDE_FUTURE_FILTER, mFilter.hideFuture)
-            putBoolean(Query.INTENT_HIDE_LISTS_FILTER, mFilter.hideLists)
-            putBoolean(Query.INTENT_HIDE_TAGS_FILTER, mFilter.hideTags)
-            putBoolean(Query.INTENT_HIDE_CREATE_DATE_FILTER, mFilter.hideCreateDate)
-            putBoolean(Query.INTENT_HIDE_HIDDEN_FILTER, mFilter.hideHidden)
-            putBoolean(Query.INTENT_CREATE_AS_THRESHOLD, mFilter.createIsThreshold)
-            putString(TAB_TYPE, OTHER_TAB)
-        }
-        pagerAdapter!!.add(otherTab)
-
-        // Fill arguments for fragment
-        val sortTab = FilterSortFragment()
-        sortTab.arguments = Bundle().apply {
-            putStringArrayList(FILTER_ITEMS, mFilter.getSort(TodoApplication.config.defaultSorts))
-            putString(TAB_TYPE, SORT_TAB)
-        }
-        pagerAdapter!!.add(sortTab)
-
-        if (resources.getBoolean(R.bool.has_lua)) {
-            val scriptTab = FilterScriptFragment()
-            scriptFragment = scriptTab
-            scriptTab.arguments = Bundle().apply {
-                putString(Query.INTENT_LUA_MODULE, environment)
-                putBoolean(Query.INTENT_USE_SCRIPT_FILTER, mFilter.useScript)
-                putString(Query.INTENT_SCRIPT_FILTER, mFilter.script)
-                putString(Query.INTENT_SCRIPT_TEST_TASK_FILTER, mFilter.scriptTestTask)
-                putString(TAB_TYPE, SCRIPT_TAB)
-            }
-            pagerAdapter!!.add(scriptTab)
-        }
-
-        pager = findViewById<ViewPager>(R.id.pager)
+        pagerAdapter = FilterPagerAdapter()
+        pager = findViewById<ViewPager2>(R.id.pager)
         pager!!.adapter = pagerAdapter
+        pager!!.offscreenPageLimit = 1
 
-        // Give the TabLayout the ViewPager
         val tabLayout = findViewById<TabLayout>(R.id.sliding_tabs)
-        tabLayout.setupWithViewPager(pager as ViewPager)
         tabLayout.tabMode = TabLayout.MODE_SCROLLABLE
-        pager?.addOnPageChangeListener(object : ViewPager.OnPageChangeListener {
-            override fun onPageScrollStateChanged(state: Int) {
-                return
-            }
+        tabLayoutMediator = TabLayoutMediator(tabLayout, pager!!) { tab, position ->
+            tab.text = tabTitle(filterViewModel.tabTypes[position])
+        }.also { it.attach() }
 
-            override fun onPageScrolled(
-                position: Int, positionOffset: Float, positionOffsetPixels: Int
-            ) {
-                return
-            }
-
+        val callback = object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 Log.i(TAG, "Page $position selected")
                 m_page = position
             }
-        })
+        }
+        pageChangeCallback = callback
+        pager!!.registerOnPageChangeCallback(callback)
 
         val activePage = prefs.getInt(getString(R.string.last_open_filter_tab), 0)
-        if (activePage < (pagerAdapter?.count ?: 0)) {
+        if (activePage < (pagerAdapter?.itemCount ?: 0)) {
             pager?.setCurrentItem(activePage, false)
+        }
+    }
+
+    private fun tabTitle(type: String): CharSequence {
+        return when (type) {
+            PROJECT_TAB -> TodoApplication.config.tagTerm
+            CONTEXT_TAB -> TodoApplication.config.listTerm
+            PRIO_TAB -> getString(R.string.filter_tab_header_prio)
+            OTHER_TAB -> getString(R.string.filter_tab_header_other)
+            SORT_TAB -> getString(R.string.filter_tab_header_sort)
+            SCRIPT_TAB -> getString(R.string.filter_tab_header_script)
+            else -> type
         }
     }
 
@@ -266,7 +235,23 @@ class FilterActivity : ThemedNoActionBarActivity() {
         newIntent.putExtra(EXTRA_LOADED_SAVED_FILTER, true)
         query.saveInIntentTrusted(newIntent)
         setIntent(newIntent)
-        recreate()
+        filterViewModel.replaceQuery(query)
+        mFilter = query
+        rebuildPager()
+    }
+
+    private fun rebuildPager() {
+        scriptFragment = null
+        tabLayoutMediator?.detach()
+        pagerAdapter = FilterPagerAdapter()
+        pager?.adapter = pagerAdapter
+        pager?.offscreenPageLimit = 1
+        val tabLayout = findViewById<TabLayout>(R.id.sliding_tabs)
+        tabLayoutMediator = TabLayoutMediator(tabLayout, pager!!) { tab, position ->
+            tab.text = tabTitle(filterViewModel.tabTypes[position])
+        }.also { it.attach() }
+        pager?.setCurrentItem(0, false)
+        m_page = 0
     }
 
     private fun saveCurrentFilter() {
@@ -323,62 +308,18 @@ class FilterActivity : ThemedNoActionBarActivity() {
     }
 
     private fun updateFilterFromFragments() {
-        for (f in pagerAdapter!!.fragments) {
-            when (f.arguments?.getString(TAB_TYPE, "") ?: "") {
-                "" -> {
-                }
-
-                OTHER_TAB -> {
-                    val of = f as FilterOtherFragment
-                    mFilter.hideCompleted = of.hideCompleted
-                    mFilter.hideFuture = of.hideFuture
-                    mFilter.hideLists = of.hideLists
-                    mFilter.hideTags = of.hideTags
-                    mFilter.hideCreateDate = of.hideCreateDate
-                    mFilter.hideHidden = of.hideHidden
-                    mFilter.createIsThreshold = of.createAsThreshold
-                }
-
-                CONTEXT_TAB -> {
-                    val lf = f as FilterListFragment
-                    mFilter.contexts = lf.getSelectedItems()
-                    mFilter.contextsNot = lf.getNot()
-                }
-
-                PROJECT_TAB -> {
-                    val pf = f as FilterListFragment
-                    mFilter.projects = pf.getSelectedItems()
-                    mFilter.projectsNot = pf.getNot()
-                }
-
-                PRIO_TAB -> {
-                    val prf = f as FilterListFragment
-                    mFilter.priorities = Priority.toPriority(prf.getSelectedItems())
-                    mFilter.prioritiesNot = prf.getNot()
-                }
-
-                SORT_TAB -> {
-                    val sf = f as FilterSortFragment
-                    mFilter.setSort(sf.selectedItem)
-                }
-
-                SCRIPT_TAB -> {
-                    val scrf = f as FilterScriptFragment
-                    mFilter.useScript = scrf.useScript
-                    mFilter.script = scrf.script
-                    mFilter.scriptTestTask = scrf.testTask
-                }
-            }
+        // Fragments write their state into FilterViewModel as the user edits.
+        // Only the script fragment needs a final sync because its text fields are free-form.
+        scriptFragment?.let { scrf ->
+            filterViewModel.updateScript(scrf.useScript, scrf.script, scrf.testTask)
         }
     }
 
     private fun setScript(script: String?) {
-        if (scriptFragment == null) {
-            // Fragment was never initialized
-            showToastShort(this, "Script tab not visible??")
-        } else {
-            script?.let { scriptFragment!!.script = script }
-        }
+        if (script == null) return
+        val current = filterViewModel.query
+        filterViewModel.updateScript(current.useScript, script, current.scriptTestTask)
+        scriptFragment?.script = script
     }
 
     private fun updateWidget() {
@@ -389,7 +330,7 @@ class FilterActivity : ThemedNoActionBarActivity() {
         val preferences = applicationContext.getSharedPreferences("" + widgetId, MODE_PRIVATE)
         mFilter.saveInPrefs(preferences)
 
-        broadcastRefreshWidgets(m_app.localBroadCastManager)
+        broadcastRefreshWidgets()
     }
 
     private fun createWidget(name: String) {
@@ -456,43 +397,81 @@ class FilterActivity : ThemedNoActionBarActivity() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
         prefs.edit().putInt(getString(R.string.last_open_filter_tab), m_page).apply()
-        pager?.clearOnPageChangeListeners()
+        pageChangeCallback?.let { pager?.unregisterOnPageChangeCallback(it) }
+        pageChangeCallback = null
+        tabLayoutMediator?.detach()
+        tabLayoutMediator = null
+        super.onDestroy()
     }
 
-    /**
-     * A simple pager adapter that represents 5 ScreenSlidePageFragment objects, in
-     * sequence.
-     */
-    private inner class ScreenSlidePagerAdapter(fm: FragmentManager) :
-        FragmentStatePagerAdapter(fm) {
-        val fragments: ArrayList<Fragment> = ArrayList<Fragment>()
+    private inner class FilterPagerAdapter : FragmentStateAdapter(this) {
+        override fun getItemCount(): Int = filterViewModel.tabTypes.size
 
-        fun add(frag: Fragment) {
-            fragments.add(frag)
+        override fun getItemId(position: Int): Long {
+            return filterViewModel.tabTypes[position].hashCode().toLong()
         }
 
-        override fun getPageTitle(position: Int): CharSequence {
-            val f = fragments[position]
-            val type = f.arguments?.getString(TAB_TYPE, "unknown") ?: "unknown"
+        override fun createFragment(position: Int): Fragment {
+            val vm = filterViewModel
+            val query = vm.query
+            val type = vm.tabTypes[position]
             return when (type) {
-                PROJECT_TAB -> TodoApplication.config.tagTerm
-                CONTEXT_TAB -> TodoApplication.config.listTerm
-                PRIO_TAB -> getString(R.string.filter_tab_header_prio)
-                OTHER_TAB -> getString(R.string.filter_tab_header_other)
-                SORT_TAB -> getString(R.string.filter_tab_header_sort)
-                SCRIPT_TAB -> getString(R.string.filter_tab_header_script)
-                else -> type
+                CONTEXT_TAB -> FilterListFragment().apply {
+                    arguments = Bundle().apply {
+                        putStringArrayList(FILTER_ITEMS, vm.contexts)
+                        putStringArrayList(INITIAL_SELECTED_ITEMS, query.contexts)
+                        putBoolean(INITIAL_NOT, query.contextsNot)
+                        putString(TAB_TYPE, CONTEXT_TAB)
+                    }
+                }
+                PROJECT_TAB -> FilterListFragment().apply {
+                    arguments = Bundle().apply {
+                        putStringArrayList(FILTER_ITEMS, vm.projects)
+                        putStringArrayList(INITIAL_SELECTED_ITEMS, query.projects)
+                        putBoolean(INITIAL_NOT, query.projectsNot)
+                        putString(TAB_TYPE, PROJECT_TAB)
+                    }
+                }
+                PRIO_TAB -> FilterListFragment().apply {
+                    arguments = Bundle().apply {
+                        putStringArrayList(FILTER_ITEMS, vm.priorities)
+                        putStringArrayList(INITIAL_SELECTED_ITEMS, Priority.inCode(query.priorities))
+                        putBoolean(INITIAL_NOT, query.prioritiesNot)
+                        putString(TAB_TYPE, PRIO_TAB)
+                    }
+                }
+                OTHER_TAB -> FilterOtherFragment().apply {
+                    arguments = Bundle().apply {
+                        putBoolean(Query.INTENT_HIDE_COMPLETED_FILTER, query.hideCompleted)
+                        putBoolean(Query.INTENT_HIDE_FUTURE_FILTER, query.hideFuture)
+                        putBoolean(Query.INTENT_HIDE_LISTS_FILTER, query.hideLists)
+                        putBoolean(Query.INTENT_HIDE_TAGS_FILTER, query.hideTags)
+                        putBoolean(Query.INTENT_HIDE_CREATE_DATE_FILTER, query.hideCreateDate)
+                        putBoolean(Query.INTENT_HIDE_HIDDEN_FILTER, query.hideHidden)
+                        putBoolean(Query.INTENT_CREATE_AS_THRESHOLD, query.createIsThreshold)
+                        putString(TAB_TYPE, OTHER_TAB)
+                    }
+                }
+                SORT_TAB -> FilterSortFragment().apply {
+                    arguments = Bundle().apply {
+                        putStringArrayList(FILTER_ITEMS, vm.sorts)
+                        putString(TAB_TYPE, SORT_TAB)
+                    }
+                }
+                SCRIPT_TAB -> FilterScriptFragment().also { scriptTab ->
+                    scriptFragment = scriptTab
+                }.apply {
+                    arguments = Bundle().apply {
+                        putString(Query.INTENT_LUA_MODULE, environment)
+                        putBoolean(Query.INTENT_USE_SCRIPT_FILTER, query.useScript)
+                        putString(Query.INTENT_SCRIPT_FILTER, query.script)
+                        putString(Query.INTENT_SCRIPT_TEST_TASK_FILTER, query.scriptTestTask)
+                        putString(TAB_TYPE, SCRIPT_TAB)
+                    }
+                }
+                else -> Fragment()
             }
-        }
-
-        override fun getItem(position: Int): Fragment {
-            return fragments[position]
-        }
-
-        override fun getCount(): Int {
-            return fragments.size
         }
     }
 

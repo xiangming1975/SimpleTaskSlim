@@ -11,6 +11,9 @@ import android.widget.LinearLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+
+import android.widget.CompoundButton;
 
 public class FilterOtherFragment extends Fragment {
     final static String TAG = FilterOtherFragment.class.getSimpleName();
@@ -84,7 +87,36 @@ public class FilterOtherFragment extends Fragment {
             cbCreateAsThreshold.setChecked(arguments.getBoolean(Query.INTENT_CREATE_AS_THRESHOLD, false));
         }
 
+        CompoundButton.OnCheckedChangeListener listener = (buttonView, isChecked) -> syncToViewModel();
+        cbHideCompleted.setOnCheckedChangeListener(listener);
+        cbHideFuture.setOnCheckedChangeListener(listener);
+        cbHideLists.setOnCheckedChangeListener(listener);
+        cbHideTags.setOnCheckedChangeListener(listener);
+        cbHideCreateDate.setOnCheckedChangeListener(listener);
+        cbHideHidden.setOnCheckedChangeListener(listener);
+        cbCreateAsThreshold.setOnCheckedChangeListener(listener);
+
         return layout;
+    }
+
+    @Override
+    public void onDestroyView() {
+        syncToViewModel();
+        super.onDestroyView();
+    }
+
+    private void syncToViewModel() {
+        if (getActivity() == null || cbHideCompleted == null) return;
+        FilterViewModel vm = new ViewModelProvider(requireActivity()).get(FilterViewModel.class);
+        vm.updateOther(
+            getHideCompleted(),
+            getHideFuture(),
+            getHideLists(),
+            getHideTags(),
+            getHideCreateDate(),
+            getHideHidden(),
+            getCreateAsThreshold()
+        );
     }
 
     public boolean getHideCompleted() {

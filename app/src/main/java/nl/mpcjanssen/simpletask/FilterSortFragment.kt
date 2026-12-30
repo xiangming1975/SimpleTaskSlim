@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.*
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
 import com.mobeta.android.dslv.DragSortListView
 import java.util.*
 import kotlin.collections.ArrayList
@@ -23,6 +24,9 @@ class FilterSortFragment : Fragment() {
     internal var sortDownId: Int = 0
 
     internal lateinit var app: TodoApplication
+    private val filterViewModel: FilterViewModel by lazy {
+        ViewModelProvider(requireActivity())[FilterViewModel::class.java]
+    }
 
     private val onDrop = DragSortListView.DropListener { from, to ->
         adapter?.let {
@@ -33,12 +37,16 @@ class FilterSortFragment : Fragment() {
                 val sortItem = directions[from]
                 directions.removeAt(from)
                 directions.add(to, sortItem)
+                syncToViewModel()
             }
         }
     }
 
     private val onRemove =
-        DragSortListView.RemoveListener { which -> adapter?.remove(adapter?.getItem(which)) }
+        DragSortListView.RemoveListener { which ->
+            adapter?.remove(adapter?.getItem(which))
+            syncToViewModel()
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -119,17 +127,26 @@ class FilterSortFragment : Fragment() {
             directions.removeAt(position)
             directions.add(position, direction)
             adapter?.notifyDataSetChanged()
+            syncToViewModel()
         }
+        syncToViewModel()
 
         return layout
     }
 
+    private fun syncToViewModel() {
+        if (lv == null) return
+        filterViewModel.updateSorts(selectedItem)
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
+        syncToViewModel()
         super.onSaveInstanceState(outState)
         outState.putStringArrayList(STATE_SELECTED, selectedItem)
     }
 
     override fun onDestroyView() {
+        syncToViewModel()
         originalItems = selectedItem
         super.onDestroyView()
     }

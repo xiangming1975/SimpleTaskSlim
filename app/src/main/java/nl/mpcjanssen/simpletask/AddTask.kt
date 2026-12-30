@@ -17,11 +17,15 @@ import android.view.Window
 import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import hirondelle.date4j.DateTime
 import nl.mpcjanssen.simpletask.databinding.AddTaskBinding
 import nl.mpcjanssen.simpletask.task.Priority
 import nl.mpcjanssen.simpletask.task.Task
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import nl.mpcjanssen.simpletask.util.*
 import java.util.*
 
@@ -30,8 +34,6 @@ class AddTask : ThemedActionBarActivity() {
 
     private val shareText: String? = null
 
-    private var mBroadcastReceiver: BroadcastReceiver? = null
-    private var localBroadcastManager: LocalBroadcastManager? = null
     private lateinit var binding: AddTaskBinding
 
     // Deprecated functions still work fine.
@@ -45,22 +47,18 @@ class AddTask : ThemedActionBarActivity() {
 
         TodoApplication.app.loadTodoList("before adding tasks")
 
-        val intentFilter = IntentFilter()
-        intentFilter.addAction(Constants.BROADCAST_SYNC_START)
-        intentFilter.addAction(Constants.BROADCAST_SYNC_DONE)
-
-        localBroadcastManager = TodoApplication.app.localBroadCastManager
-        val broadcastReceiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context, intent: Intent) {
-                if (intent.action == Constants.BROADCAST_SYNC_START) {
-                    setProgressBarIndeterminateVisibility(true)
-                } else if (intent.action == Constants.BROADCAST_SYNC_DONE) {
-                    setProgressBarIndeterminateVisibility(false)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                AppEvents.events.collect { event ->
+                    when (event) {
+                        AppEvent.SyncStart -> setProgressBarIndeterminateVisibility(true)
+                        AppEvent.SyncDone -> setProgressBarIndeterminateVisibility(false)
+                        else -> {
+                        }
+                    }
                 }
             }
         }
-        localBroadcastManager!!.registerReceiver(broadcastReceiver, intentFilter)
-        mBroadcastReceiver = broadcastReceiver
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED)
         binding = AddTaskBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -525,9 +523,6 @@ class AddTask : ThemedActionBarActivity() {
 
     public override fun onDestroy() {
         super.onDestroy()
-        mBroadcastReceiver?.let {
-            localBroadcastManager?.unregisterReceiver(it)
-        }
     }
 
     companion object {

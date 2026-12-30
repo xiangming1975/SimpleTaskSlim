@@ -47,7 +47,7 @@ object FileStore : IFileStore {
 
     private fun requireAuthentication(): Boolean {
         if (!isAuthenticated) {
-            broadcastAuthFailed(TodoApplication.app.localBroadCastManager)
+            broadcastAuthFailed()
             return false
         }
         return true

@@ -7,6 +7,16 @@
 
 Simpletask 是一款基于 todo.txt 格式的待办事项管理应用，支持优先级、列表/标签、日期、筛选、桌面小部件等功能。
 
+## 开发中（第 3 阶段架构优化）
+
+- 引入生命周期、协程、ViewPager2 和 ViewModel 依赖。
+- 用应用内 `SharedFlow` 事件总线替换已废弃的 `LocalBroadcastManager`。
+- 任务列表、选择变化、同步状态、主题变更等事件改为 Flow 事件分发。
+- 新增 TasksRepository 与 MainViewModel，使用 StateFlow 管理主界面状态。
+- Simpletask 的任务写操作改由 ViewModel/Repository 统一处理。
+- FilterActivity 迁移到 ViewPager2 + FragmentStateAdapter，并引入共享 FilterViewModel 管理筛选编辑状态。
+- 加载已保存筛选器时通过共享 ViewModel 重建分页，避免旧 Fragment 状态覆盖新筛选条件。
+
 ## 2.0.4（当前版本）
 
 - Filter 界面新增“已保存筛选器”入口：可加载已有筛选方案到当前筛选条件，并支持保存当前筛选；主菜单的 Saved filters 快捷入口保留。
