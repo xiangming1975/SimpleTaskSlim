@@ -135,7 +135,7 @@ class FilterSortFragment : Fragment() {
     }
 
     private fun syncToViewModel() {
-        if (lv == null) return
+        if (!isAdded || lv == null) return
         filterViewModel.updateSorts(selectedItem)
     }
 

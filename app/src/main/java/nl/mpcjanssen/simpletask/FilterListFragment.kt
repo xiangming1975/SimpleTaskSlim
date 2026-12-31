@@ -46,7 +46,7 @@ class FilterListFragment : Fragment() {
     }
 
     private fun syncToViewModel() {
-        if (mSelectedItems == null || lv == null) return
+        if (!isAdded || mSelectedItems == null || lv == null) return
         val selected = getSelectedItems()
         val isNot = getNot()
         when (arguments?.getString(FilterActivity.TAB_TYPE)) {

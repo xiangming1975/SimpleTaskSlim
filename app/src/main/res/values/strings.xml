@@ -350,12 +350,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="no_creation_date">No creation date</string>
     <string name="no_threshold_date">No threshold date</string>
     <string name="no_header">None</string>
-    <string name="empty_state_no_tasks">No tasks yet</string>
-    <string name="empty_state_filtered">No tasks match the current filter</string>
-    <string name="empty_state_load_failed">Loading the todo file failed</string>
-    <string name="empty_state_action_add">Tap to add a task</string>
-    <string name="empty_state_action_clear_filter">Tap to clear the filter</string>
-    <string name="empty_state_action_retry">Tap to retry</string>
     <string name="no_prio">-</string>
     <string name="add_to_calendar">Add reminder</string>
     <string name="calendar_title">Simpletask reminder</string>
@@ -449,5 +443,17 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="widget_label_4x5">Simpletask 4×5</string>
     <string name="widget_label_4x6">Simpletask 4×6</string>
     <string name="filter_saved">Filter saved</string>
+    <string name="prio_level_urgent">Urgent</string>
+    <string name="prio_level_important">Important</string>
+    <string name="prio_level_normal">Normal</string>
+    <string name="prio_level_low">Low</string>
+    <string name="prio_level_no_rush">No rush</string>
+    <string name="task_colors_key" translatable="false">task_colors</string>
+    <string name="task_colors_title">Task colors</string>
+    <string name="task_colors_pref_title">Task colors</string>
+    <string name="task_colors_pref_summary">Set custom colors for lists, projects and priorities</string>
+    <string name="task_colors_empty">Nothing to color yet. Add a task with a list, project or priority first.</string>
+    <string name="task_colors_reset">Reset</string>
+    <string name="task_colors_invalid">Invalid color, use #RRGGBB</string>
 
 </resources>

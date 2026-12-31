@@ -155,15 +155,6 @@ class Simpletask : ThemedNoActionBarActivity() {
         }, onManualOrderApplied = { previousSorts ->
             onManualOrderApplied(previousSorts)
         })
-        taskAdapter.onRetryLoad = {
-            viewModel.reload(reason = "Empty state retry")
-        }
-        taskAdapter.onClearFilter = {
-            clearFilter()
-        }
-        taskAdapter.onAddTask = {
-            startAddTaskActivity()
-        }
 
         binding = MainBinding.inflate(layoutInflater)
         setContentView(binding.root)

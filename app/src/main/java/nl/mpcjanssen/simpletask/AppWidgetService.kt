@@ -141,6 +141,8 @@ data class AppWidgetRemoteViewsFactory(val intent: Intent) : RemoteViewsService.
             setColor(ss, prioColor, task.priority.fileFormat)
         }
 
+        applyTaskTokenColors(ss, task)
+
         if (task.isCompleted()) {
             ss.setSpan(StrikethroughSpan(), 0, ss.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }

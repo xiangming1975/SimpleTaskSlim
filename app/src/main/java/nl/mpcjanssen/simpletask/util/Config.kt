@@ -292,4 +292,42 @@ class Config(app: TodoApplication) : Preferences(app) {
     val idleBeforeSaveSeconds by IntPreference(R.string.idle_before_save, 5)
 
     var uppercaseHeaders by BooleanPreference(R.string.uppercase_headers, true)
+
+    // region per-item task colors (lists, projects, priorities)
+    private var taskColorsJson by StringPreference(R.string.task_colors_key, "{}")
+
+    fun colorFor(key: String): Int? {
+        return try {
+            val json = JSONObject(taskColorsJson)
+            if (json.has(key)) json.getInt(key) else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun setTaskColor(key: String, color: Int) {
+        runCatching {
+            val json = JSONObject(taskColorsJson)
+            json.put(key, color)
+            taskColorsJson = json.toString()
+        }
+    }
+
+    fun removeTaskColor(key: String) {
+        runCatching {
+            val json = JSONObject(taskColorsJson)
+            json.remove(key)
+            taskColorsJson = json.toString()
+        }
+    }
+
+    fun taskColors(): Map<String, Int> {
+        val result = HashMap<String, Int>()
+        runCatching {
+            val json = JSONObject(taskColorsJson)
+            json.keys().forEach { key -> result[key] = json.getInt(key) }
+        }
+        return result
+    }
+    // endregion
 }

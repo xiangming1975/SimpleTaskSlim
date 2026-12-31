@@ -50,16 +50,19 @@ class FilterViewModel : ViewModel() {
     }
 
     fun updateContexts(selected: List<String>, not: Boolean) {
+        if (!initialized) return
         query.contexts = ArrayList(selected)
         query.contextsNot = not
     }
 
     fun updateProjects(selected: List<String>, not: Boolean) {
+        if (!initialized) return
         query.projects = ArrayList(selected)
         query.projectsNot = not
     }
 
     fun updatePriorities(selected: List<String>, not: Boolean) {
+        if (!initialized) return
         query.priorities = Priority.toPriority(selected)
         query.prioritiesNot = not
     }
@@ -73,6 +76,7 @@ class FilterViewModel : ViewModel() {
         hideHidden: Boolean,
         createIsThreshold: Boolean
     ) {
+        if (!initialized) return
         query.hideCompleted = hideCompleted
         query.hideFuture = hideFuture
         query.hideLists = hideLists
@@ -83,10 +87,12 @@ class FilterViewModel : ViewModel() {
     }
 
     fun updateSorts(selected: List<String>) {
+        if (!initialized) return
         query.setSort(ArrayList(selected))
     }
 
     fun updateScript(useScript: Boolean, script: String?, testTask: String?) {
+        if (!initialized) return
         query.useScript = useScript
         query.script = script
         query.scriptTestTask = testTask

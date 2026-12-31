@@ -106,7 +106,7 @@ public class FilterOtherFragment extends Fragment {
     }
 
     private void syncToViewModel() {
-        if (getActivity() == null || cbHideCompleted == null) return;
+        if (!isAdded() || getActivity() == null || cbHideCompleted == null) return;
         FilterViewModel vm = new ViewModelProvider(requireActivity()).get(FilterViewModel.class);
         vm.updateOther(
             getHideCompleted(),

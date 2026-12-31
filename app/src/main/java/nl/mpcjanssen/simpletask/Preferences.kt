@@ -171,7 +171,16 @@ class Preferences : ThemedPreferenceActivity(), SharedPreferences.OnSharedPrefer
         }
     }
 
-    class AppearancePrefFragment : PrefFragment(R.xml.appearance_preferences)
+    class AppearancePrefFragment : PrefFragment(R.xml.appearance_preferences) {
+        override fun onCreate(savedInstanceState: Bundle?) {
+            super.onCreate(savedInstanceState)
+            findPreference(getString(R.string.task_colors_key))
+                ?.setOnPreferenceClickListener {
+                    startActivity(Intent(activity, TaskColorsActivity::class.java))
+                    true
+                }
+        }
+    }
 
     class InterfacePrefFragment : PrefFragment(R.xml.interface_preferences) {
         override fun onCreate(savedInstanceState: Bundle?) {

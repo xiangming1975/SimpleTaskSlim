@@ -57,4 +57,8 @@
         android:defaultValue="true"
         android:key="@string/uppercase_headers"
         android:title="@string/uppercase_headers_title" />
+    <Preference
+        android:key="@string/task_colors_key"
+        android:summary="@string/task_colors_pref_summary"
+        android:title="@string/task_colors_pref_title" />
 </PreferenceScreen>

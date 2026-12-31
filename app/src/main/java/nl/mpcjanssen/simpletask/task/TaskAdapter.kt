@@ -35,26 +35,18 @@ class TaskAdapter(
     val onClickAction: (Task) -> Unit,
     val onLongClickAction: (Task) -> Unit = {},
     val startDragAction: (RecyclerView.ViewHolder) -> Unit = {},
-    var onManualOrderApplied: (List<String>) -> Unit = {},
-    var onRetryLoad: () -> Unit = {},
-    var onClearFilter: () -> Unit = {},
-    var onAddTask: () -> Unit = {}
+    var onManualOrderApplied: (List<String>) -> Unit = {}
 ) : RecyclerView.Adapter<TaskViewHolder>() {
     lateinit var query: Query
     val tag = "TaskAdapter"
     var textSize: Float = 14.0F
-
-    private companion object {
-        // Id for the fixed trailing tap-to-add row; must differ from NO_ID (-1).
-        const val EMPTY_ITEM_ID = -2L
-    }
 
     init {
         // Stable ids let RecyclerView reuse/animate rows across DiffUtil updates.
         setHasStableIds(true)
     }
     override fun getItemCount(): Int {
-        return visibleLines.size + 1
+        return visibleLines.size
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
@@ -69,14 +61,9 @@ class TaskAdapter(
                 LayoutInflater.from(parent.context).inflate(layout, parent, false)
             }
 
-            1 -> {
+            else -> {
                 // Task
                 LayoutInflater.from(parent.context).inflate(R.layout.list_item, parent, false)
-            }
-
-            else -> {
-                // Empty state at end
-                LayoutInflater.from(parent.context).inflate(R.layout.empty_list_item, parent, false)
             }
         }
         return TaskViewHolder(view, viewType)
@@ -85,38 +72,7 @@ class TaskAdapter(
     override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
         when (holder.viewType) {
             0 -> bindHeader(holder, position)
-            1 -> bindTask(holder, position)
-            else -> bindEmptyState(holder)
-        }
-    }
-
-    /**
-     * Trailing row doubles as the empty-state view: it shows why the list is
-     * empty and offers the matching one-tap action (report §2.2).
-     */
-    private fun bindEmptyState(holder: TaskViewHolder) {
-        val view = holder.itemView
-        val text = view.findViewById<TextView>(R.id.empty_state_text) ?: return
-        val query = query
-        val hasActiveFilter = query.hasFilter()
-        val (messageRes, actionLabelRes) = when {
-            !TodoApplication.todoList.isLoaded -> {
-                R.string.empty_state_load_failed to R.string.empty_state_action_retry
-            }
-            hasActiveFilter -> {
-                R.string.empty_state_filtered to R.string.empty_state_action_clear_filter
-            }
-            else -> {
-                R.string.empty_state_no_tasks to R.string.empty_state_action_add
-            }
-        }
-        text.text = "${view.context.getString(messageRes)}\n${view.context.getString(actionLabelRes)}"
-        view.setOnClickListener {
-            when {
-                !TodoApplication.todoList.isLoaded -> onRetryLoad()
-                hasActiveFilter -> onClearFilter()
-                else -> onAddTask()
-            }
+            else -> bindTask(holder, position)
         }
     }
 
@@ -175,6 +131,9 @@ class TaskAdapter(
             else -> ContextCompat.getColor(TodoApplication.app, R.color.gray67)
         }
         setColor(ss, priorityColor, priority.fileFormat)
+
+        // Custom per-item colors (lists, projects, priorities) override the defaults.
+        applyTaskTokenColors(ss, task)
         val completed = task.isCompleted()
 
         taskAge.textSize = textSize * TodoApplication.config.dateBarRelativeSize
@@ -320,9 +279,6 @@ class TaskAdapter(
     }
 
     override fun getItemId(position: Int): Long {
-        if (position == visibleLines.size) {
-            return EMPTY_ITEM_ID
-        }
         return when (val line = visibleLines[position]) {
             is HeaderLine -> ("header:" + line.title).hashCode().toLong()
             is TaskLine -> ("task:" + line.task.id).hashCode().toLong()
@@ -330,17 +286,7 @@ class TaskAdapter(
         }
     }
 
-    override fun getItemViewType(position: Int): Int {
-        if (position == visibleLines.size) {
-            return 2
-        }
-        val line = visibleLines[position]
-        return if (line.header) {
-            0
-        } else {
-            1
-        }
-    }
+    override fun getItemViewType(position: Int) = if (visibleLines[position].header) 0 else 1
 
     private fun handleEllipsis(taskText: TextView) {
         val noEllipsizeValue = "no_ellipsize"

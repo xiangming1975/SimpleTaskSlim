@@ -235,6 +235,48 @@ fun setColor(ss: SpannableString, color: Int) {
     )
 }
 
+/**
+ * Colors the priority, list and project tokens of a rendered task line using
+ * the per-item colors stored in [Config], falling back to the built-in
+ * defaults in [TaskColorDefaults].
+ */
+fun applyTaskTokenColors(ss: SpannableString, task: Task) {
+    val config = TodoApplication.config
+    fun colorFor(key: String): Int? {
+        return config.colorFor(key) ?: TaskColorDefaults.defaultColor(key)
+    }
+    val data = ss.toString()
+    val prioKey = "prio:${task.priority.code}"
+    val prioColor = colorFor(prioKey)
+    if (prioColor != null && task.priority.fileFormat.isNotEmpty()) {
+        setColor(ss, prioColor, task.priority.fileFormat)
+    }
+    task.lists?.forEach { name ->
+        colorFor("list:$name")?.let { color ->
+            val token = "@$name"
+            val i = data.indexOf(token)
+            if (i != -1) {
+                ss.setSpan(
+                    ForegroundColorSpan(color), i, i + token.length,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
+    }
+    task.tags?.forEach { name ->
+        colorFor("project:$name")?.let { color ->
+            val token = "+$name"
+            val i = data.indexOf(token)
+            if (i != -1) {
+                ss.setSpan(
+                    ForegroundColorSpan(color), i, i + token.length,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
+    }
+}
+
 fun addInterval(dateTimeStr: String?, interval: String): DateTime? {
     return addInterval(dateTimeStr?.toDateTime(), interval)
 }
