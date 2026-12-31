@@ -24,6 +24,7 @@ import hirondelle.date4j.DateTime
 import nl.mpcjanssen.simpletask.databinding.AddTaskBinding
 import nl.mpcjanssen.simpletask.task.Priority
 import nl.mpcjanssen.simpletask.task.Task
+import nl.mpcjanssen.simpletask.task.UUIDToken
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import nl.mpcjanssen.simpletask.util.*
@@ -82,7 +83,10 @@ class AddTask : ThemedActionBarActivity() {
             if (task != null) TodoApplication.todoList.pendingEdits.add(task)
         }
         val pendingTasks =
-            TodoApplication.todoList.pendingEdits.map { it.inFileFormat(TodoApplication.config.useUUIDs) }
+            TodoApplication.todoList.pendingEdits.map { task ->
+                // Hide the stored uuid metadata while editing. It is restored on save.
+                task.showParts { token -> token !is UUIDToken }
+            }
         val preFillString: String = when {
             pendingTasks.isNotEmpty() -> {
                 setTitle(R.string.updatetask)
@@ -241,6 +245,12 @@ class AddTask : ThemedActionBarActivity() {
             }
         }
         val origTasks = todoList.pendingEdits
+        val origList = origTasks.toList()
+        enteredTasks.forEachIndexed { index, task ->
+            if (task.uuid == null) {
+                origList.getOrNull(index)?.uuid?.let { task.uuid = it }
+            }
+        }
         Log.i(TAG, "Saving ${enteredTasks.size} tasks, updating $origTasks tasks")
         todoList.update(origTasks, enteredTasks, TodoApplication.config.hasAppendAtEnd)
 
@@ -430,7 +440,7 @@ class AddTask : ThemedActionBarActivity() {
         if (currentLine != -1) {
             val t = Task(lines[currentLine])
             t.dueDate = newDueDate.toString()
-            lines[currentLine] = t.inFileFormat(TodoApplication.config.useUUIDs)
+            lines[currentLine] = t.text
             binding.taskText.setText(join(lines, "\n"))
         }
         restoreSelection(start, length, false)
@@ -454,7 +464,7 @@ class AddTask : ThemedActionBarActivity() {
         if (currentLine != -1) {
             val t = Task(lines[currentLine])
             t.thresholdDate = newThresholdDate.toString()
-            lines[currentLine] = t.inFileFormat(TodoApplication.config.useUUIDs)
+            lines[currentLine] = t.text
             binding.taskText.setText(join(lines, "\n"))
         }
         restoreSelection(start, length, false)
@@ -500,7 +510,7 @@ class AddTask : ThemedActionBarActivity() {
                 "Changing priority from " + t.priority.toString() + " to " + newPriority.toString()
             )
             t.priority = Priority.toPriority(newPriority.toString())
-            lines[currentLine] = t.inFileFormat(TodoApplication.config.useUUIDs)
+            lines[currentLine] = t.text
             binding.taskText.setText(join(lines, "\n"))
         }
         restoreSelection(start, length, true)
