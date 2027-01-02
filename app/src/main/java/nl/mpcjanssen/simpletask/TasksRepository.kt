@@ -88,6 +88,9 @@ class TasksRepository(
 
     fun setShowCompleted(show: Boolean) {
         config.showCompletedTasks = show
+        val query = config.mainQuery
+        query.hideCompleted = !show
+        config.mainQuery = query
         if (show) {
             todoList.loadDoneTasks()
         } else {

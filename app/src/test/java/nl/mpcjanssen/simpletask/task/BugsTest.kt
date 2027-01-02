@@ -19,7 +19,7 @@ class BugsTest : TestCase() {
     }
 
     fun testActiveSortNullCrash() {
-        val q = Query(luaModule = "test")
+        val q = Query()
         val mc = MultiComparator(q.getSort(null), todayAsString, true, false)
         Assert.assertNotNull(mc)
     }

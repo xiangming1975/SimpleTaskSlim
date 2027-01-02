@@ -51,9 +51,4 @@
         android:orderInCategory="9"
         android:title="@string/help"
         app:showAsAction="never" />
-    <item
-        android:id="@+id/open_lua"
-        android:orderInCategory="10"
-        android:title="@string/lua_open_config"
-        app:showAsAction="never" />
 </menu>

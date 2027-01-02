@@ -77,6 +77,12 @@ class FilterSortFragment : Fragment() {
             R.layout.single_filter, container, false
         ) as LinearLayout
 
+        val cbCaseSensitive = layout.findViewById<CheckBox>(R.id.cb_sort_case_sensitive)
+        cbCaseSensitive.isChecked = TodoApplication.config.sortCaseSensitive
+        cbCaseSensitive.setOnCheckedChangeListener { _, isChecked ->
+            TodoApplication.config.sortCaseSensitive = isChecked
+        }
+
         val keys = resources.getStringArray(R.array.sortKeys)
         for (item in originalItems!!) {
             val parts = item.split("!".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()

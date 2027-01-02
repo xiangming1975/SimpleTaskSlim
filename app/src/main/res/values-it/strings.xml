@@ -30,7 +30,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="save_task">Salva Task</string>
     <string name="update_task_failed">Non posso aggiornare il Task</string>
     <string name="sort">Ordina</string>
-    <string name="script">Script</string>
     <string name="filter">Filtro</string>
     <string name="main_no_items">Nessun Tasks da mostrare.</string>
     <string name="set_preferences">Impostazioni</string>

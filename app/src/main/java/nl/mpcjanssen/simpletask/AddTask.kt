@@ -96,7 +96,7 @@ class AddTask : ThemedActionBarActivity() {
             intent.hasExtra(Constants.EXTRA_PREFILL_TEXT) -> intent.getStringExtra(Constants.EXTRA_PREFILL_TEXT)
                 ?: ""
 
-            intent.hasExtra(Query.INTENT_JSON) -> Query(intent, luaModule = "from_intent").prefill
+            intent.hasExtra(Query.INTENT_JSON) -> Query(intent).prefill
             else -> ""
         }
         startText = preFillString

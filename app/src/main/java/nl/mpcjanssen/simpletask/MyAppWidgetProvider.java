@@ -28,7 +28,7 @@ public class MyAppWidgetProvider extends AppWidgetProvider {
 
     private static void putFilterExtras(Intent target, @NonNull SharedPreferences preferences, int widgetId) {
         // Log.d(tag, "putFilter extras  for appwidget " + widgetId);
-        Query filter = new Query(preferences, "widget" + widgetId);
+        Query filter = new Query(preferences);
         filter.saveInIntentTrusted(target);
     }
 
@@ -69,7 +69,7 @@ public class MyAppWidgetProvider extends AppWidgetProvider {
         // Instantiate the RemoteViews object for the App Widget layout.
         view.setRemoteAdapter(R.id.widgetlv, intent);
 
-        NamedQuery filter = NamedQuery.Companion.initFromPrefs(preferences, "widget" + widgetId, "no name");
+        NamedQuery filter = NamedQuery.Companion.initFromPrefs(preferences, "no name");
         view.setTextViewText(R.id.title, filter.getName());
 
         // Make sure we use different intents for the different pendingIntents or

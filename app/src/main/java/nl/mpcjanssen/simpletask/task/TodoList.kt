@@ -36,12 +36,13 @@ class TodoList(val config: Config) {
         private set
     private var todoItems = emptyList<Task>().toMutableList()
     private val doneItems = ArrayList<Task>()
+    private var doneTasksLoaded = false
     val pendingEdits = HashSet<Task>()
     internal val tag = TodoList::class.java.simpleName
 
     init {
         config.todoList?.let { todoItems.addAll(it.asSequence()) }
-        if (config.showCompletedTasks) loadDoneTasks()
+        if (config.showCompletedTasks || !config.mainQuery.hideCompleted) loadDoneTasks()
     }
 
     fun loadDoneTasks() {
@@ -59,19 +60,23 @@ class TodoList(val config: Config) {
         } catch (e: Exception) {
             Log.e(tag, "Loading done.txt failed", e)
         }
+        doneTasksLoaded = true
+    }
+
+    private fun ensureDoneTasksLoaded() {
+        if (!doneTasksLoaded) loadDoneTasks()
     }
 
     fun clearDoneTasks() {
         doneItems.clear()
+        doneTasksLoaded = false
     }
 
     fun isDoneTask(task: Task): Boolean = doneItems.any { it === task }
 
     fun add(items: List<Task>, atEnd: Boolean) {
         Log.d(tag, "Add task ${items.size} atEnd: $atEnd")
-        val updatedItems = items.map { item ->
-            Interpreter.onAddCallback(item) ?: item
-        }
+        val updatedItems = items
         if (atEnd) {
             todoItems.addAll(updatedItems)
         } else {
@@ -264,8 +269,7 @@ class TodoList(val config: Config) {
             sorts,
             TodoApplication.app.today,
             caseSensitive,
-            filter.createIsThreshold,
-            filter.luaModule
+            filter.createIsThreshold
         )
     }
 
@@ -281,7 +285,12 @@ class TodoList(val config: Config) {
         }
         val sortedItems = itemsToSort.sortedWith(comp.comparator)
         val result = filter.applyFilter(sortedItems, showSelected = true)
-        val allDoneTasks = if (includeDone && config.showCompletedTasks) doneItems.toList() else emptyList()
+        val allDoneTasks = if (includeDone && !filter.hideCompleted) {
+            ensureDoneTasksLoaded()
+            doneItems.toList()
+        } else {
+            emptyList()
+        }
         // Completed tasks loaded from done.txt must obey the same query filter as active tasks.
         val doneTasks = if (allDoneTasks.isEmpty()) emptyList() else
             filter.applyFilter(allDoneTasks, showSelected = false)
@@ -343,7 +352,7 @@ class TodoList(val config: Config) {
                     todoItems = newTodoItems
                     config.todoList = todoItems.toList()
                 }
-                if (config.showCompletedTasks) loadDoneTasks() else clearDoneTasks()
+                if (config.showCompletedTasks || !config.mainQuery.hideCompleted) loadDoneTasks() else clearDoneTasks()
                 mLists = null
                 mTags = null
                 // Update cache
@@ -440,7 +449,7 @@ class TodoList(val config: Config) {
                     eol
                 )
                 removeAll(tasks)
-                if (config.showCompletedTasks) doneItems.addAll(tasks)
+                if (doneTasksLoaded) doneItems.addAll(tasks)
                 notifyTasklistChanged(todoFile, save = true, refreshMainUI = true)
             } catch (e: Exception) {
                 Log.e(tag, "Task archiving failed", e)

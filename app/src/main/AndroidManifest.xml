@@ -49,12 +49,7 @@ You should have received a copy of the GNU General Public License along with Sim
             android:label="@string/help"
             android:parentActivityName=".Simpletask"
             tools:ignore="UnusedAttribute" />
-        <activity
-            android:name=".ScriptConfigScreen"
-            android:label="@string/lua_config_screen"
-            android:parentActivityName=".Simpletask"
-            tools:ignore="UnusedAttribute" />
-        <activity
+<activity
             android:name=".DebugInfoScreen"
             android:label="@string/debug_info"
             android:parentActivityName=".Preferences"

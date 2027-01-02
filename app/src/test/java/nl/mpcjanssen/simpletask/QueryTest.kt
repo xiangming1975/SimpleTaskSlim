@@ -13,7 +13,7 @@ class QueryTest {
 
     @Test
     fun getSortFallsBackToDefaultsWhenEmpty() {
-        val query = Query(luaModule = "test")
+        val query = Query()
         val defaults = arrayOf("completed", "by_prio")
         assertEquals(
             listOf("+!completed", "+!by_prio"),
@@ -23,7 +23,7 @@ class QueryTest {
 
     @Test
     fun getSortFallsBackToDefaultsWhenFirstKeyBlank() {
-        val query = Query(luaModule = "test")
+        val query = Query()
         query.setSort(ArrayList(listOf("")))
         assertEquals(
             Query.defaultSortList(arrayOf("by_due_date")),
@@ -33,7 +33,7 @@ class QueryTest {
 
     @Test
     fun getSortKeepsExplicitSort() {
-        val query = Query(luaModule = "test")
+        val query = Query()
         query.setSort(ArrayList(listOf("-!file_order")))
         assertEquals(
             listOf("-!file_order"),
@@ -58,7 +58,7 @@ class QueryTest {
 
     @Test
     fun clearResetsCriteriaIncludingSearch() {
-        val query = Query(luaModule = "test")
+        val query = Query()
         query.setSort(ArrayList(listOf("+!by_prio")))
         query.search = "milk"
         val cleared = query.clear()

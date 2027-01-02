@@ -105,12 +105,12 @@ class TaskAdapter(
                 is CompletedDateToken -> !TodoApplication.config.hasExtendedTaskView
                 is DueDateToken -> !TodoApplication.config.hasExtendedTaskView
                 is ThresholdDateToken -> !TodoApplication.config.hasExtendedTaskView
-                is ListToken -> !query.hideLists
-                is TagToken -> !query.hideTags
+                is ListToken -> TodoApplication.config.showLists
+                is TagToken -> TodoApplication.config.showTags
                 else -> true
             }
         }
-        val txt = Interpreter.onDisplayCallback(query.luaModule, task) ?: task.showParts(
+        val txt = task.showParts(
             tokensToShowFilter
         )
         val ss = SpannableString(txt)
@@ -159,7 +159,7 @@ class TaskAdapter(
         val relAge = getRelativeAge(task, TodoApplication.app)
         val relDue = getRelativeDueDate(task, TodoApplication.app)
         val relativeThresholdDate = getRelativeThresholdDate(task, TodoApplication.app)
-        if (!relAge.isNullOrEmpty() && !query.hideCreateDate) {
+        if (!relAge.isNullOrEmpty() && TodoApplication.config.showCreateDate) {
             taskAge.text = relAge
             taskAge.visibility = View.VISIBLE
         } else {
@@ -215,9 +215,24 @@ class TaskAdapter(
     }
     private val filterGeneration = AtomicInteger(0)
 
+    private var lastShowLists: Boolean? = null
+    private var lastShowTags: Boolean? = null
+    private var lastShowCreateDate: Boolean? = null
+
     internal fun setFilteredTasks(caller: Simpletask, newQuery: Query) {
         textSize = TodoApplication.config.tasklistTextSize
         Log.i(tag, "Text size = $textSize")
+        val showLists = TodoApplication.config.showLists
+        val showTags = TodoApplication.config.showTags
+        val showCreateDate = TodoApplication.config.showCreateDate
+        val displayOptionsChanged = lastShowLists != null && (
+            lastShowLists != showLists ||
+            lastShowTags != showTags ||
+            lastShowCreateDate != showCreateDate
+        )
+        lastShowLists = showLists
+        lastShowTags = showTags
+        lastShowCreateDate = showCreateDate
         query = newQuery
         val generation = filterGeneration.incrementAndGet()
         val oldLines = visibleLines
@@ -264,7 +279,11 @@ class TaskAdapter(
                     Log.i(tag, "Restoring scroll offset $position, $offset")
                     manager?.scrollToPositionWithOffset(position, offset)
                 }
-                diffResult.dispatchUpdatesTo(this@TaskAdapter)
+                if (displayOptionsChanged) {
+                    notifyDataSetChanged()
+                } else {
+                    diffResult.dispatchUpdatesTo(this@TaskAdapter)
+                }
             }
         }
     }
@@ -424,7 +443,7 @@ class TaskAdapter(
             val ids = manager.getAppWidgetIds(ComponentName(app, provider))
             for (id in ids) {
                 val prefs = app.getSharedPreferences(id.toString(), Context.MODE_PRIVATE)
-                val widgetQuery = Query(prefs, luaModule = "widget$id")
+                val widgetQuery = Query(prefs)
                 val widgetSorts = widgetQuery.getSort(TodoApplication.config.defaultSorts)
                 // Only follow the main list when the widget used the same sort as
                 // the main list before the drag; keep user-customised widget sorting.

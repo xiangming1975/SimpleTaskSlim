@@ -32,7 +32,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="save_task">Zapisz zadanie</string>
     <string name="update_task_failed">Nie można zaktualizować zadania</string>
     <string name="sort">Sortuj</string>
-    <string name="script">Skrypt</string>
     <string name="filter">Filtr</string>
     <string name="main_no_items">Brak zadań do wyświetlenia.</string>
     <string name="set_preferences">Ustawienia</string>
@@ -335,10 +334,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="filter_tab_header_prio">Prio</string>
     <string name="filter_tab_header_other">Inne</string>
     <string name="filter_tab_header_sort">Sortuj</string>
-    <string name="filter_tab_header_script">Skrypt</string>
-    <string name="script_tab_script_from_file">Skrypt z pliku</string>
-    <string name="script_tab_use_script">Użyj skryptu</string>
-    <string name="script_tab_script">Skrypt</string>
     <string name="saved_filters_exported"/>
     <string name="saved_filters_imported"/>
     <string name="taskview_extended_pref_title">Pokaż daty w osobnym wierszu</string>

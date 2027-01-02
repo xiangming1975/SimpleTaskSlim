@@ -9,7 +9,6 @@
     <string name="save_task">일정 저장</string>
     <string name="update_task_failed">일정을 업데이트 할 수 없음</string>
     <string name="sort">정렬</string>
-    <string name="script">스크립트</string>
     <string name="filter">필터</string>
     <string name="main_no_items">표시할 일정 없음.</string>
     <string name="set_preferences">설정</string>

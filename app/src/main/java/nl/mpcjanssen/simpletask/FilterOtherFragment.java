@@ -20,9 +20,6 @@ public class FilterOtherFragment extends Fragment {
 
     private CheckBox cbHideCompleted;
     private CheckBox cbHideFuture;
-    private CheckBox cbHideLists;
-    private CheckBox cbHideTags;
-    private CheckBox cbHideCreateDate;
     private CheckBox cbHideHidden;
     private CheckBox cbCreateAsThreshold;
 
@@ -46,9 +43,6 @@ public class FilterOtherFragment extends Fragment {
         Log.d(TAG, "onSaveInstanceState() this:" + this);
         outState.putBoolean(Query.INTENT_HIDE_COMPLETED_FILTER, getHideCompleted());
         outState.putBoolean(Query.INTENT_HIDE_FUTURE_FILTER, getHideFuture());
-        outState.putBoolean(Query.INTENT_HIDE_LISTS_FILTER, getHideLists());
-        outState.putBoolean(Query.INTENT_HIDE_TAGS_FILTER, getHideTags());
-        outState.putBoolean(Query.INTENT_HIDE_CREATE_DATE_FILTER, getHideCreateDate());
         outState.putBoolean(Query.INTENT_HIDE_HIDDEN_FILTER, getHideHidden());
         outState.putBoolean(Query.INTENT_CREATE_AS_THRESHOLD, getCreateAsThreshold());
     }
@@ -64,25 +58,16 @@ public class FilterOtherFragment extends Fragment {
 
         cbHideCompleted = layout.findViewById(R.id.cb_show_completed);
         cbHideFuture = layout.findViewById(R.id.cb_show_future);
-        cbHideLists = layout.findViewById(R.id.cb_show_lists);
-        cbHideTags = layout.findViewById(R.id.cb_show_tags);
-        cbHideCreateDate = layout.findViewById(R.id.cb_show_create_date);
         cbHideHidden = layout.findViewById(R.id.cb_show_hidden);
         cbCreateAsThreshold = layout.findViewById(R.id.cb_create_is_threshold);
         if (savedInstanceState != null) {
             cbHideCompleted.setChecked(!savedInstanceState.getBoolean(Query.INTENT_HIDE_COMPLETED_FILTER, false));
             cbHideFuture.setChecked(!savedInstanceState.getBoolean(Query.INTENT_HIDE_FUTURE_FILTER, false));
-            cbHideLists.setChecked(!savedInstanceState.getBoolean(Query.INTENT_HIDE_LISTS_FILTER, false));
-            cbHideTags.setChecked(!savedInstanceState.getBoolean(Query.INTENT_HIDE_TAGS_FILTER, false));
-            cbHideCreateDate.setChecked(!savedInstanceState.getBoolean(Query.INTENT_HIDE_CREATE_DATE_FILTER, false));
             cbHideHidden.setChecked(!savedInstanceState.getBoolean(Query.INTENT_HIDE_HIDDEN_FILTER, true));
             cbCreateAsThreshold.setChecked(savedInstanceState.getBoolean(Query.INTENT_CREATE_AS_THRESHOLD, false));
         } else {
             cbHideCompleted.setChecked(!arguments.getBoolean(Query.INTENT_HIDE_COMPLETED_FILTER, false));
             cbHideFuture.setChecked(!arguments.getBoolean(Query.INTENT_HIDE_FUTURE_FILTER, false));
-            cbHideLists.setChecked(!arguments.getBoolean(Query.INTENT_HIDE_LISTS_FILTER, false));
-            cbHideTags.setChecked(!arguments.getBoolean(Query.INTENT_HIDE_TAGS_FILTER, false));
-            cbHideCreateDate.setChecked(!arguments.getBoolean(Query.INTENT_HIDE_CREATE_DATE_FILTER, false));
             cbHideHidden.setChecked(!arguments.getBoolean(Query.INTENT_HIDE_HIDDEN_FILTER, true));
             cbCreateAsThreshold.setChecked(arguments.getBoolean(Query.INTENT_CREATE_AS_THRESHOLD, false));
         }
@@ -90,9 +75,6 @@ public class FilterOtherFragment extends Fragment {
         CompoundButton.OnCheckedChangeListener listener = (buttonView, isChecked) -> syncToViewModel();
         cbHideCompleted.setOnCheckedChangeListener(listener);
         cbHideFuture.setOnCheckedChangeListener(listener);
-        cbHideLists.setOnCheckedChangeListener(listener);
-        cbHideTags.setOnCheckedChangeListener(listener);
-        cbHideCreateDate.setOnCheckedChangeListener(listener);
         cbHideHidden.setOnCheckedChangeListener(listener);
         cbCreateAsThreshold.setOnCheckedChangeListener(listener);
 
@@ -111,9 +93,6 @@ public class FilterOtherFragment extends Fragment {
         vm.updateOther(
             getHideCompleted(),
             getHideFuture(),
-            getHideLists(),
-            getHideTags(),
-            getHideCreateDate(),
             getHideHidden(),
             getCreateAsThreshold()
         );
@@ -143,33 +122,6 @@ public class FilterOtherFragment extends Fragment {
             return arguments.getBoolean(Query.INTENT_HIDE_HIDDEN_FILTER, true);
         } else {
             return !cbHideHidden.isChecked();
-        }
-    }
-
-    public boolean getHideLists() {
-        Bundle arguments = getArguments();
-        if (cbHideLists == null) {
-            return arguments.getBoolean(Query.INTENT_HIDE_LISTS_FILTER, false);
-        } else {
-            return !cbHideLists.isChecked();
-        }
-    }
-
-    public boolean getHideTags() {
-        Bundle arguments = getArguments();
-        if (cbHideTags == null) {
-            return arguments.getBoolean(Query.INTENT_HIDE_TAGS_FILTER, false);
-        } else {
-            return !cbHideTags.isChecked();
-        }
-    }
-
-    public boolean getHideCreateDate() {
-        Bundle arguments = getArguments();
-        if (cbHideCreateDate == null) {
-            return arguments.getBoolean(Query.INTENT_HIDE_CREATE_DATE_FILTER, false);
-        } else {
-            return !cbHideCreateDate.isChecked();
         }
     }
 

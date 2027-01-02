@@ -171,14 +171,18 @@ class Preferences : ThemedPreferenceActivity(), SharedPreferences.OnSharedPrefer
         }
     }
 
-    class AppearancePrefFragment : PrefFragment(R.xml.appearance_preferences) {
-        override fun onCreate(savedInstanceState: Bundle?) {
-            super.onCreate(savedInstanceState)
-            findPreference(getString(R.string.task_colors_key))
-                ?.setOnPreferenceClickListener {
-                    startActivity(Intent(activity, TaskColorsActivity::class.java))
-                    true
-                }
+    class AppearancePrefFragment : PrefFragment(R.xml.appearance_preferences)
+
+    class TaskColorsPrefFragment : PrefFragment(R.xml.task_colors_preferences) {
+        private var launched = false
+
+        override fun onResume() {
+            super.onResume()
+            if (!launched) {
+                launched = true
+                startActivity(Intent(activity, TaskColorsActivity::class.java))
+                activity?.finish()
+            }
         }
     }
 

@@ -7,7 +7,6 @@
     <string name="save_task">Сачувај задатак</string>
     <string name="sort">Сортирај</string>
     <string name="update_task_failed">Не могу да ажурирам задатак</string>
-    <string name="script">Скрипта</string>
     <string name="filter">Филтер</string>
     <string name="main_no_items">Нема задатака за приказ.</string>
     <string name="set_preferences">Поставке</string>
@@ -157,20 +156,11 @@
     <string name="task_text_ellipsizing_marquee">Сасечено: веома дугачак тек</string>
     <string name="filter_tab_header_other">Остало</string>
     <string name="filter_tab_header_sort">Сортирање</string>
-    <string name="filter_tab_header_script">Скрипте</string>
-    <string name="script_tab_script_from_file">Скрипте из фајла</string>
-    <string name="script_tab_use_script">Користи скрипте</string>
-    <string name="script_tab_test">Тест</string>
-    <string name="script_tab_test_task">Тестирај задатак</string>
-    <string name="script_tab_script">Скрипте</string>
-    <string name="script_tab_true_task_shown">Приказане</string>
-    <string name="script_tab_false_task_not_shown">Неприказане</string>
     <string name="action_pop_up_call">Позови:</string>
     <string name="action_pop_up_sms">СМС:</string>
     <string name="quick_filter_tag_header_inverted">Обрнуто</string>
     <string name="saved_filters_exported">Филтери извезени</string>
     <string name="saved_filters_imported">Филтери увезени</string>
-    <string name="toast_lua_config_imported">Луа конфигурација увезена</string>
     <string name="widget_header_transparency_title">Провидност заглавља</string>
     <string name="widget_background_transparency_title">Провидност позадине</string>
     <string name="widget_extended_pref_summary">Приказуј датуме на засебној линији</string>
@@ -183,9 +173,6 @@
     <string name="show_empty_lists_title">Приказуј празна заглавља</string>
     <string name="show_empty_lists_summary">Приказује заглавља чак иако су сви задаци испод тог заглавља сакривени.</string>
     <string name="save_filter">Сачувај тренутни филтер</string>
-    <string name="lua_error">Луа грешка</string>
-    <string name="lua_config_screen">Луа конфигурација</string>
-    <string name="lua_run">Покрени</string>
     <string name="unComplete">Поништи завршавање</string>
     <string name="show_edittext_hint_title">Приказуј савете</string>
     <string name="show_edittext_hint_summary">Приказује савете за време додавања задатака.</string>
@@ -225,7 +212,6 @@
     <string name="completed">Завршено</string>
     <string name="by_creation_date">Датум креирања</string>
     <string name="by_completion_date">Датум завршетка</string>
-    <string name="by_lua">Луа скрипта</string>
     <string name="add_filter_shortcut">На почетни екран</string>
     <string name="rename_filter_message">Унесите ново име сачуваног филтера:</string>
     <string name="filter_show_completed">Прикажи завршене задатке</string>
@@ -296,10 +282,6 @@
     <string name="experimental_summary">Укључи експерименталне могућности</string>
     <string name="keep_selection_title">Задржи избор</string>
     <string name="keep_selection_summary">Задржи избор задатака после измена.</string>
-    <string name="lua_config_export">Сачувај и извези</string>
-    <string name="lua_config_import">Увези</string>
-    <string name="lua_config_share">Подели</string>
-    <string name="lua_open_config">Луа конфигурација</string>
     <string name="use_uuid_title">Додели UUID сваком задатку</string>
     <string name="nav_drawer_hint">Сачувај тренутни филтер
 \n користећи дугме за чување</string>
@@ -323,7 +305,6 @@
     <string name="task_added">Задатак додат у Simpletask</string>
     <string name="calendar_disp_name">Simpletask подсетници</string>
     <string name="calendar_exists_warning">Упозорење: календар са истим именом већ постоји, преписујем…</string>
-    <string name="lua_config_import_export">Увези/извези Луа конфигурацију</string>
     <string name="invalid_certificate_msg">Сертификат са сервера није исправан. Да ли желите да наставите\?</string>
     <string name="invalid_certificate_title">Неисправан сертификат.</string>
     <string name="use_list_and_tags_icons_title">Користи иконице</string>

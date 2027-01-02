@@ -7,7 +7,6 @@
     <string name="save_task">Lagre gjøremål</string>
     <string name="update_task_failed">Kunne ikke oppdatere gjøremål</string>
     <string name="sort">Sorter</string>
-    <string name="script">Skript</string>
     <string name="filter">Filter</string>
     <string name="main_no_items">Ingen gjøremål å vise.</string>
     <string name="set_preferences">Innstillinger</string>
@@ -101,20 +100,11 @@
     <string name="filter_tab_header_prio">Prio</string>
     <string name="filter_tab_header_other">Annet</string>
     <string name="filter_tab_header_sort">Sorter</string>
-    <string name="filter_tab_header_script">Skript</string>
-    <string name="script_tab_script_from_file">Skript fra fil</string>
-    <string name="script_tab_use_script">Bruk skript</string>
-    <string name="script_tab_test">Test</string>
-    <string name="script_tab_test_task">Test gjøremål</string>
-    <string name="script_tab_script">Skript</string>
-    <string name="script_tab_true_task_shown">Skru på for å vise gjøremål</string>
-    <string name="script_tab_false_task_not_shown">Skru av for å skjule gjøremål</string>
     <string name="action_pop_up_call">Ring:</string>
     <string name="action_pop_up_sms">SMS:</string>
     <string name="quick_filter_tag_header_inverted">Invertert</string>
     <string name="saved_filters_exported">Filter eksportert</string>
     <string name="saved_filters_imported">Filter importert</string>
-    <string name="toast_lua_config_imported">Lua-oppsett importert</string>
     <string name="widget_header_transparency_title">Gjennomsiktighet for hode</string>
     <string name="widget_background_transparency_title">Gjennomsiktighet for bakgrunn</string>
     <string name="widget_extended_pref_title">Vis datofelt</string>
@@ -234,14 +224,6 @@
     <string name="experimental_summary">Skru på eksperimentelle funksjoner</string>
     <string name="keep_selection_title">Behold utvalg</string>
     <string name="keep_selection_summary">Behold gjøremålsutvalg etter endringer.</string>
-    <string name="lua_error">Lua-feil</string>
-    <string name="lua_config_screen">Lua-oppsett</string>
-    <string name="lua_run">Kjør</string>
-    <string name="lua_config_import_export">Importer/eksporter Lua-oppsett</string>
-    <string name="lua_config_export">Lagre og eksporter</string>
-    <string name="lua_config_import">Importer</string>
-    <string name="lua_config_share">Del</string>
-    <string name="lua_open_config">Lua-oppsett</string>
     <string name="defer_threshold">Sett terskeldato</string>
     <string name="insert_threshold">Sett inn terskeldato</string>
     <string name="tasktexthint">\@Diskuter +Paris-problem med +Hector @Troy 
@@ -319,7 +301,6 @@
     <string name="dropbox_open">Forsikre deg om at du ha synkronisert alle endringer med Dropbox, eller delt din fullstendige oppgaveliste hvis du ikke er tilkoblet Dropbox.
 \nAlle endringer som ikke har blitt synkroniserte vil gå tapt etter at en ny fil åpnes.</string>
     <string name="in_future">Terskeldato i framtiden</string>
-    <string name="by_lua">Lua-skript</string>
     <string name="calendar_exists_warning">Advarsel: En kalender med samme navn finnes allerede, overskriver…</string>
     <string name="use_uuid_title">Tildel hver oppgave en UUID</string>
     <string name="nav_drawer_hint">Lagre nåværende filter
@@ -338,8 +319,8 @@
     <string name="pin_notification">Fest som merknad</string>
     <string name="channel_name">Fest merknader</string>
     <string name="file_encryption_password">Filkrypteringspassord</string>
-    <string name="channel_description">Kanal for gjøremål festet som merknader</string>
     <string name="password_already_set_summary">Passord allerede satt. Å sette et nytt passord overskriver det eksisterede, og de kan hende du ikke vil få tilgang til filer hvis du glemmer det.</string>
     <string name="pref_key__default_encryption_password">pref_key__default_encryption_password</string>
     <string name="pref_key__set_encryption_password">pref_key__set_encryption_password</string>
-    </resources>
+        <string name="channel_description">Kanal for gjøremål festet som merknader</string>
+</resources>

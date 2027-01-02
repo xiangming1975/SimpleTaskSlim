@@ -62,7 +62,6 @@
     <string name="action_settings">Nastavenia</string>
     <string name="name">Názov</string>
     <string name="date">Dátum</string>
-    <string name="script">Skript</string>
     <string name="main_no_items">Žiadne úlohy na zobrazenie.</string>
     <string name="search">Hľadať</string>
     <string name="update_tags">Aktualizácia značky</string>
@@ -98,14 +97,6 @@
     <string name="calendar_reminder_days_title">Dní dopredu</string>
     <string name="filter_tab_header_prio">Priorita</string>
     <string name="filter_tab_header_sort">Zoradenie</string>
-    <string name="filter_tab_header_script">Skript</string>
-    <string name="script_tab_script_from_file">Skript zo súboru</string>
-    <string name="script_tab_use_script">Použiť skript</string>
-    <string name="script_tab_test">Test</string>
-    <string name="script_tab_test_task">Testovacia úloha</string>
-    <string name="script_tab_script">Skript</string>
-    <string name="script_tab_true_task_shown">Zobrazené</string>
-    <string name="script_tab_false_task_not_shown">Nezobrazené</string>
     <string name="action_pop_up_call">Volanie:</string>
     <string name="quick_filter_tag_header_inverted">Obrátené</string>
     <string name="widget_header_transparency_title">Priehľadnosť hlavičky</string>
@@ -188,7 +179,6 @@
     <string name="task_text_ellipsizing_marquee">Značka: veľmi dlhý te</string>
     <string name="saved_filters_exported">Filtre exportované</string>
     <string name="saved_filters_imported">Filtre importované</string>
-    <string name="toast_lua_config_imported">Nastavenie Lua importované</string>
     <string name="widget_extended_pref_title">Zobraziť pás s dátumom</string>
     <string name="widget_extended_pref_summary">Zobraziť dátumy na samostatnom riadku</string>
     <string name="taskview_extended_pref_title">Zobraziť dátumy na samostatnom riadku</string>
@@ -245,7 +235,6 @@
     <string name="by_due_date">Termín</string>
     <string name="by_threshold_date">Hraničný dátum</string>
     <string name="by_completion_date">Dátum dokončenia</string>
-    <string name="by_lua">Lua skript</string>
     <string name="filter_select_all">Vybrať všetko</string>
     <string name="rename_filter_message">Zadajte názov pre uložený filter:</string>
     <string name="update_filter">Aktualizovať</string>
@@ -313,14 +302,6 @@
     <string name="experimental_summary">Zapnúť experimentálne funkcie</string>
     <string name="keep_selection_title">Ponechať výber</string>
     <string name="keep_selection_summary">Po zmenách zachovať výber úloh.</string>
-    <string name="lua_error">Chyba Lua</string>
-    <string name="lua_config_screen">Nastavenie Lua</string>
-    <string name="lua_run">Spustiť</string>
-    <string name="lua_config_import_export">Importovat/exportovať nastavenia Lua</string>
-    <string name="lua_config_export">Uložiť a exportovať</string>
-    <string name="lua_config_import">Import</string>
-    <string name="lua_config_share">Zdieľať</string>
-    <string name="lua_open_config">Nastavenia Lua</string>
     <string name="use_uuid_title">Každému z úloh priradiť jedinečný identifikátor (UUID)</string>
     <string name="nav_drawer_hint">Aktuálny filter uložíte
 \nstlačením tlačidla Uložiť</string>

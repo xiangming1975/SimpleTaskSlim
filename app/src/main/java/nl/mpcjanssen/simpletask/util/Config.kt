@@ -18,7 +18,10 @@ class Config(app: TodoApplication) : Preferences(app) {
                 getString(R.string.widget_theme_pref_key),
                 getString(R.string.widget_extended_pref_key),
                 getString(R.string.widget_background_transparency),
-                getString(R.string.widget_header_transparency)
+                getString(R.string.widget_header_transparency),
+                getString(R.string.show_lists_pref_key),
+                getString(R.string.show_tags_pref_key),
+                getString(R.string.show_create_date_pref_key)
             )
         ) {
             TodoApplication.app.redrawWidgets()
@@ -75,15 +78,13 @@ class Config(app: TodoApplication) : Preferences(app) {
 
     var lastScrollOffset by IntPreference(R.string.ui_last_scroll_offset, -1)
 
-    var luaConfig by StringPreference(R.string.lua_config, "")
-
     var isWordWrap by BooleanPreference(R.string.word_wrap_key, true)
 
     var isCapitalizeTasks by BooleanPreference(R.string.capitalize_tasks, true)
 
     val showTodoPath by BooleanPreference(R.string.show_todo_path, false)
 
-    val sortCaseSensitive by BooleanPreference(R.string.ui_sort_case_sensitive, true)
+    var sortCaseSensitive by BooleanPreference(R.string.ui_sort_case_sensitive, true)
 
     private val _windowsEOL by BooleanPreference(R.string.line_breaks_pref_key, false)
     val eol: String
@@ -135,7 +136,7 @@ class Config(app: TodoApplication) : Preferences(app) {
 
     private val _activeTheme by StringPreference(R.string.theme_pref_key, "light_darkactionbar")
     private val activeThemeString: String
-        get() = Interpreter.configTheme() ?: _activeTheme
+        get() = _activeTheme
 
     private val dateBarSize by IntPreference(R.string.datebar_relative_size, 80)
     val dateBarRelativeSize: Float
@@ -145,10 +146,6 @@ class Config(app: TodoApplication) : Preferences(app) {
 
     val tasklistTextSize: Float
         get() {
-            val luaValue = Interpreter.tasklistTextSize()
-            if (luaValue != null) {
-                return luaValue
-            }
             val customSize by BooleanPreference(R.string.custom_font_size, false)
             if (!customSize) {
                 return 14.0f
@@ -250,7 +247,7 @@ class Config(app: TodoApplication) : Preferences(app) {
             val jsonFilters = JSONObject(savedQueriesJSONString)
             jsonFilters.keys().forEach { name ->
                 val json = jsonFilters.getJSONObject(name)
-                val newQuery = NamedQuery(name, Query(json, luaModule = "mainui"))
+                val newQuery = NamedQuery(name, Query(json))
                 queries.add(newQuery)
             }
             return queries
@@ -281,7 +278,7 @@ class Config(app: TodoApplication) : Preferences(app) {
     }
 
     var mainQuery: Query
-        get() = Query(this.prefs, luaModule = "mainui")
+        get() = Query(this.prefs)
         set(value) {
             // Update the intent so we won't get the old applyFilter after.
             // switching back to app later. Fixes [1c5271ee2e
@@ -290,6 +287,12 @@ class Config(app: TodoApplication) : Preferences(app) {
         }
 
     val idleBeforeSaveSeconds by IntPreference(R.string.idle_before_save, 5)
+
+    var showLists by BooleanPreference(R.string.show_lists_pref_key, true)
+
+    var showTags by BooleanPreference(R.string.show_tags_pref_key, true)
+
+    var showCreateDate by BooleanPreference(R.string.show_create_date_pref_key, true)
 
     var uppercaseHeaders by BooleanPreference(R.string.uppercase_headers, true)
 

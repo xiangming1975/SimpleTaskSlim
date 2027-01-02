@@ -6,7 +6,6 @@
     <string name="save_task">Feladat mentése</string>
     <string name="update_task_failed">Nem sikerült frissíteni a feladatot</string>
     <string name="sort">Rendezés</string>
-    <string name="script">Szkript</string>
     <string name="filter">Szűrés</string>
     <string name="main_no_items">Nincs megjeleníthető feladat.</string>
     <string name="set_preferences">Beállítások</string>
@@ -130,15 +129,6 @@
     <string name="filter_tab_header_prio">PRIO</string>
     <string name="filter_tab_header_other">EGYÉB</string>
     <string name="filter_tab_header_sort">RENDEZ</string>
-    <string name="filter_tab_header_script">SZKRIPT</string>
-
-    <string name="script_tab_script_from_file">Szkript fájlból</string>
-    <string name="script_tab_use_script">Szkript használata</string>
-    <string name="script_tab_test">TESZT</string>
-    <string name="script_tab_test_task">Tesztfeladat</string>
-    <string name="script_tab_script">Szkript</string>
-    <string name="script_tab_true_task_shown">True, a feladat megjelenik</string>
-    <string name="script_tab_false_task_not_shown">False, a feladat nem jelenik meg</string>
 
     <string name="quick_filter_tag_header_inverted">FORDÍTOTT</string>
     <string name="widget_header_transparency_title">Fejléc átlátszósága</string>
@@ -181,7 +171,6 @@
 
     <string name="saved_filters_exported">Szűrők exportálva</string>
     <string name="saved_filters_imported">Szűrők importálva</string>
-    <string name="toast_lua_config_imported">Lua config importálva</string>
 
     <string name="split_actionbar_pref_title">Osztott menüsáv</string>
     <string name="split_actionbar_pref_summary">Osztott menüsáv használatával a menü gombjai megjelennek a képernyő alján. Kikapcsolva a feladatlistának több helye lesz a képernyőn.</string>
@@ -377,14 +366,4 @@
 
     <string name="keep_selection_title">Kijelölés megtartása</string>
     <string name="keep_selection_summary">A feladatok kijelöltek maradnak a változtatások elmentése után.</string>
-
-
-    <string name="lua_error">Lua hiba</string>
-    <string name="lua_config_screen">Lua konfiguráció</string>
-    <string name="lua_run">Futtatás</string>
-    <string name="lua_config_import_export">Lua konfiguráció importálása/exportálása</string>
-    <string name="lua_config_export">Mentés és export</string>
-    <string name="lua_config_import">Import</string>
-    <string name="lua_config_share">Megosztás</string>
-    <string name="lua_open_config">Lua config</string>
 </resources>

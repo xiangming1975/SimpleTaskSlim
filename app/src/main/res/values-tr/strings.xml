@@ -7,7 +7,6 @@
     <string name="save_task">Görevi kaydet</string>
     <string name="update_task_failed">Görev güncellenemedi</string>
     <string name="sort">Sırala</string>
-    <string name="script">Komut dosyası</string>
     <string name="filter">Filtre</string>
     <string name="main_no_items">Görüntülenecek görev yok.</string>
     <string name="set_preferences">Ayarlar</string>
@@ -139,20 +138,11 @@
     <string name="filter_tab_header_prio">Önce</string>
     <string name="filter_tab_header_other">Diğer</string>
     <string name="filter_tab_header_sort">Sırala</string>
-    <string name="filter_tab_header_script">Script</string>
-    <string name="script_tab_script_from_file">Dosyadan script</string>
-    <string name="script_tab_use_script">Script\'i kullan</string>
-    <string name="script_tab_test">Test et</string>
-    <string name="script_tab_test_task">Test görevi</string>
-    <string name="script_tab_script">Script</string>
-    <string name="script_tab_true_task_shown">Gösterilen</string>
-    <string name="script_tab_false_task_not_shown">Gösterilmeyen</string>
     <string name="action_pop_up_call">Çağrı:</string>
     <string name="action_pop_up_sms">SMS:</string>
     <string name="quick_filter_tag_header_inverted">Ters</string>
     <string name="saved_filters_exported">Filtreler dışa aktarıldı</string>
     <string name="saved_filters_imported">Filtreler içe aktarıldı</string>
-    <string name="toast_lua_config_imported">Lua yapılandırması içe aktarıldı</string>
     <string name="widget_header_transparency_title">Başlık saydamlığı</string>
     <string name="widget_background_transparency_title">Arka plan saydamlığı</string>
     <string name="widget_extended_pref_title">Tarih çubuğunu göster</string>
@@ -236,7 +226,6 @@
     <string name="by_due_date">Bitiş Tarihi</string>
     <string name="by_threshold_date">Eşik Tarihi</string>
     <string name="by_completion_date">Tamamlanma Tarihi</string>
-    <string name="by_lua">Lua Scripti</string>
     <string name="filter_select_all">Tümünü seç</string>
     <string name="filter_clear_all">Filtreyi temizle</string>
     <string name="filter_invert">Filtreyi ters çevir</string>
@@ -330,14 +319,6 @@
     <string name="experimental_summary">Deneysel özellikleri etkinleştir</string>
     <string name="keep_selection_title">Seçimi koru</string>
     <string name="keep_selection_summary">Değişikliklerden sonra görev seçimini koru.</string>
-    <string name="lua_error">Lua hatası</string>
-    <string name="lua_config_screen">Lua yapılandırması</string>
-    <string name="lua_run">Çalıştır</string>
-    <string name="lua_config_import_export">Lua yapılandırmasını içe/dışa aktar</string>
-    <string name="lua_config_export">Kaydet ve dışa aktar</string>
-    <string name="lua_config_import">İçe aktar</string>
-    <string name="lua_config_share">Paylaş</string>
-    <string name="lua_open_config">Lua yapılandırması</string>
     <string name="use_uuid_title">Her göreve bir UUID ata</string>
     <string name="nav_drawer_hint">Mevcut filtreyi kaydet
 \n butonunu kullanarak kaydet</string>
@@ -351,7 +332,7 @@
     <string name="password_already_set_summary">Parola zaten ayarlandı. Yeni bir parola belirlemek mevcut parolanın üzerine yazacaktır ve parolayı unutmanız durumunda dosyalara artık erişemeyebilirsiniz.</string>
     <string name="pin_notification">Bildirim olarak sabitle</string>
     <string name="channel_name">Bildirimleri sabitle</string>
-    <string name="channel_description">Bildirim olarak sabitlenen görevler için kanal</string>
     <string name="file_encryption_password">Dosya şifreleme parolası</string>
     <string name="uppercase_headers_title">Liste başlıklarını büyük harf yap</string>
+    <string name="channel_description">Bildirim olarak sabitlenen görevler için kanal</string>
 </resources>

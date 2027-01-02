@@ -152,11 +152,6 @@ class HelpScreen : ThemedActionBarActivity() {
                 return true
             }
 
-            R.id.menu_script -> {
-                showMarkdownAsset(wvHelp!!, this, "script.$helpLocale.md")
-                return true
-            }
-
             R.id.menu_intents -> {
                 showMarkdownAsset(
                     wvHelp!!, this, "intents.$helpLocale.md"

@@ -16,7 +16,7 @@ object QueryStore {
             val jsonFilters = JSONObject(contents)
             jsonFilters.keys().forEach { name ->
                 val json = jsonFilters.getJSONObject(name)
-                val newQuery = Query(json, luaModule = "mainui")
+                val newQuery = Query(json)
                 save(newQuery, name)
             }
         }
@@ -82,7 +82,7 @@ object LegacyQueryStore {
 
     fun get(id: String): NamedQuery {
         val prefs = prefs(id)
-        return NamedQuery.initFromPrefs(prefs, "mainui", id)
+        return NamedQuery.initFromPrefs(prefs, id)
     }
 
     private fun prefs(id: String): SharedPreferences {

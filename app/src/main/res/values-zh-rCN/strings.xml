@@ -7,7 +7,6 @@
     <string name="save_task">保存任务</string>
     <string name="update_task_failed">无法更新任务</string>
     <string name="sort">排序</string>
-    <string name="script">脚本</string>
     <string name="filter">筛选</string>
     <string name="main_no_items">没有需要显示的任务。</string>
     <string name="set_preferences">设置</string>
@@ -49,10 +48,6 @@
     <string name="preference_interface">接口</string>
     <string name="preference_widget">窗口小部件</string>
     <string name="preference_other">Advanced</string>
-    <string name="lua_open_config">Lua 配置</string>
-    <string name="lua_config_share">分享</string>
-    <string name="lua_config_export">保存并导出</string>
-    <string name="lua_config_import">导入</string>
     <string name="dropbox_logout_pref_title">退出登录</string>
     <string name="dropbox_logout_pref_summary">退出 Dropbox 登录。</string>
     <string name="TODOTXTPATH_title">文件位置</string>
@@ -76,8 +71,6 @@
     <string name="line_breaks_pref_summary">使用对 Windows 友好的换行符</string>
     <string name="recur_from_original_date_pref_title">重复任务使用初始日期</string>
     <string name="recur_from_original_date_pref_summary">在周期性任务再次创建时，增加任务中的初始日期。取消选中此项将以当前日期为基准增加。</string>
-    <string name="lua_config_import_export">导入/导出 Lua 配置</string>
-    <string name="lua_run">运行</string>
     <string name="manual_sync_pref_title">手动同步</string>
     <string name="manual_sync_pref_summary">不要自动将每一个更改都上传到 Dropbox。</string>
     <string name="resume_sync_pref_title">恢复同步</string>
@@ -120,8 +113,6 @@
     <string name="show_todo_path_title">显示 todo 文件存储位置</string>
     <string name="show_todo_path_summary">目录缩写为第一个字母</string>
     <string name="show_fast_scroll_title">快速滚动</string>
-    <string name="lua_config_screen">Lua 配置</string>
-    <string name="lua_error">Lua 错误</string>
     <string name="experimental_title">实验性</string>
     <string name="experimental_summary">启用实验性功能</string>
     <string name="keep_selection_title">保留选择</string>
@@ -168,21 +159,12 @@
     <string name="task_text_ellipsizing_start">省略开始：……文本</string>
     <string name="task_text_ellipsizing_end">省略结尾：很长……</string>
     <string name="filter_tab_header_prio">优先级</string>
-    <string name="filter_tab_header_other">其他</string>
+    <string name="filter_tab_header_other">可见性</string>
     <string name="filter_tab_header_sort">排序</string>
-    <string name="filter_tab_header_script">脚本</string>
-    <string name="script_tab_script_from_file">文件脚本</string>
-    <string name="script_tab_use_script">使用脚本</string>
-    <string name="script_tab_test">测试</string>
-    <string name="script_tab_test_task">测试任务</string>
-    <string name="script_tab_script">脚本</string>
-    <string name="script_tab_true_task_shown">显示</string>
-    <string name="script_tab_false_task_not_shown">不显示</string>
     <string name="action_pop_up_call">呼叫：</string>
     <string name="action_pop_up_sms">短信：</string>
     <string name="quick_filter_tag_header_inverted">反向选择</string>
     <string name="saved_filters_exported">筛选器已导出</string>
-    <string name="toast_lua_config_imported">Lua 配置已导入</string>
     <string name="sort_case_sensitive_summary">排序清单、标签和已保存筛选器时区分大小写。</string>
     <string name="todotxt_terms_summary">使用“场景”和“项目”的说法，而不是“清单”和“标签”</string>
     <string name="about_settings_header">关于</string>
@@ -246,7 +228,6 @@
     <string name="by_due_date">截止日期</string>
     <string name="by_threshold_date">启动日期</string>
     <string name="by_completion_date">完成日期</string>
-    <string name="by_lua">Lua 脚本</string>
     <string name="filter_select_all">选择全部</string>
     <string name="filter_clear_all">清除筛选器</string>
     <string name="filter_invert">反向筛选</string>
@@ -343,7 +324,6 @@
     <string name="password_already_set_summary">密码已设置。 设置新密码将覆盖现有密码，如果忘记密码，你将无法再访问文件。</string>
     <string name="pin_notification">固定为通知</string>
     <string name="channel_name">固定通知</string>
-    <string name="channel_description">固定为通知的任务频道</string>
     <string name="show_filter_drawer">已保存筛选器</string>
     <string name="uppercase_headers_title">大写列表标题</string>
     <string name="filter_saved">筛选器已保存</string>
@@ -358,5 +338,15 @@
     <string name="task_colors_empty">暂无可着色的条目。请先添加带列表、项目或优先级的任务。</string>
     <string name="task_colors_reset">恢复默认</string>
     <string name="task_colors_invalid">颜色无效，请用 #RRGGBB 格式</string>
+    <string name="pref_category_appearance">外观</string>
+    <string name="pref_category_task_display">任务显示</string>
+    <string name="pref_category_terminology">术语</string>
+    <string name="pref_category_interaction">交互</string>
+    <string name="pref_category_task_behavior">任务处理</string>
+    <string name="pref_category_sharing">分享</string>
+    <string name="pref_category_file_storage">文件与存储</string>
+    <string name="pref_category_data">数据</string>
+    <string name="pref_category_debug">调试</string>
 
+    <string name="channel_description">固定为通知的任务频道</string>
 </resources>

@@ -11,17 +11,11 @@ import org.junit.Test
 class Phase1RegressionTest {
     @Test
     fun queryClearResetsAllFilterState() {
-        val query = Query(luaModule = "test")
+        val query = Query()
         query.hideCompleted = true
         query.hideFuture = true
         query.hideHidden = false
-        query.hideLists = true
-        query.hideTags = true
-        query.hideCreateDate = true
         query.createIsThreshold = true
-        query.script = "return true"
-        query.scriptTestTask = "test"
-        query.useScript = true
         query.contextsNot = true
         query.projectsNot = true
         query.prioritiesNot = true
@@ -32,13 +26,7 @@ class Phase1RegressionTest {
         assertFalse(query.hideCompleted)
         assertFalse(query.hideFuture)
         assertTrue(query.hideHidden)
-        assertFalse(query.hideLists)
-        assertFalse(query.hideTags)
-        assertFalse(query.hideCreateDate)
         assertFalse(query.createIsThreshold)
-        assertNull(query.script)
-        assertNull(query.scriptTestTask)
-        assertFalse(query.useScript)
         assertFalse(query.contextsNot)
         assertFalse(query.projectsNot)
         assertFalse(query.prioritiesNot)
@@ -48,7 +36,7 @@ class Phase1RegressionTest {
 
     @Test
     fun excludeListsMakeQueryActiveAndClear() {
-        val query = Query(luaModule = "test")
+        val query = Query()
         query.contextsExclude.add("home")
         query.projectsExclude.add("work")
         assertTrue(query.hasFilter())
@@ -61,7 +49,7 @@ class Phase1RegressionTest {
 
     @Test
     fun hideFlagsMakeQueryActive() {
-        val query = Query(luaModule = "test")
+        val query = Query()
         query.hideFuture = true
         assertTrue(query.hasFilter())
         query.clear()
@@ -90,8 +78,7 @@ class Phase1RegressionTest {
             tasks,
             ArrayList(listOf("in_future")),
             "none",
-            false,
-            null
+            false
         )
         assertEquals(1, headers.size)
     }

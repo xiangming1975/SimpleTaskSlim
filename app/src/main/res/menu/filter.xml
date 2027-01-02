@@ -18,9 +18,4 @@
         android:orderInCategory="210"
         android:title="@string/save_filter"
         app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_filter_load_script"
-        android:orderInCategory="220"
-        android:title="@string/script_tab_script_from_file"
-        app:showAsAction="never" />
 </menu>

@@ -40,14 +40,10 @@ data class AppWidgetRemoteViewsFactory(val intent: Intent) : RemoteViewsService.
         Log.d(TAG, "Creating view for widget: $widgetId")
     }
 
-    fun moduleName(): String {
-        return "widget$widgetId"
-    }
-
     fun updateFilter(): Query {
         Log.d(TAG, "Getting applyFilter from preferences for widget $widgetId")
         val preferences = TodoApplication.app.getSharedPreferences("" + widgetId, 0)
-        val filter = Query(preferences, luaModule = moduleName())
+        val filter = Query(preferences)
         Log.d(TAG, "Retrieved widget $widgetId query")
         return filter
     }
@@ -103,13 +99,13 @@ data class AppWidgetRemoteViewsFactory(val intent: Intent) : RemoteViewsService.
                 is CompletedDateToken -> false
                 is DueDateToken -> false
                 is ThresholdDateToken -> false
-                is ListToken -> !currentFilter.hideLists
-                is TagToken -> !currentFilter.hideTags
+                is ListToken -> TodoApplication.config.showLists
+                is TagToken -> TodoApplication.config.showTags
                 else -> true
             }
         }
 
-        val txt = Interpreter.onDisplayCallback(currentFilter.luaModule, task) ?: task.showParts(
+        val txt = task.showParts(
             tokensToShowFilter
         ).trim { it <= ' ' }
         val ss = SpannableString(txt)
@@ -152,7 +148,7 @@ data class AppWidgetRemoteViewsFactory(val intent: Intent) : RemoteViewsService.
         val relDue = getRelativeDueDate(task, TodoApplication.app)
         val relThres = getRelativeThresholdDate(task, TodoApplication.app)
         var anyDateShown = false
-        if (!relAge.isNullOrEmpty() && !filter.hideCreateDate) {
+        if (!relAge.isNullOrEmpty() && TodoApplication.config.showCreateDate) {
             rv.setTextViewText(R.id.taskage, relAge)
             anyDateShown = true
         } else {

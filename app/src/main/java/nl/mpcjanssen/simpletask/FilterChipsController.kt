@@ -105,15 +105,6 @@ class FilterChipsController(
                 changeQuery { q -> q.search = null }
             }
         }
-        if (query.useScript || !query.script.isNullOrEmpty()) {
-            addChip(activity.getString(R.string.script), ChipStyle.INCLUDE) {
-                changeQuery { q ->
-                    q.useScript = false
-                    q.script = null
-                    q.scriptTestTask = null
-                }
-            }
-        }
         if (query.hideCompleted) {
             addChip(activity.getString(R.string.filter_chip_hide_completed), ChipStyle.OPTION) {
                 changeQuery { q -> q.hideCompleted = false }
@@ -127,21 +118,6 @@ class FilterChipsController(
         if (!query.hideHidden) {
             addChip(activity.getString(R.string.filter_chip_show_hidden), ChipStyle.OPTION) {
                 changeQuery { q -> q.hideHidden = true }
-            }
-        }
-        if (query.hideLists) {
-            addChip(activity.getString(R.string.filter_chip_hide_lists), ChipStyle.OPTION) {
-                changeQuery { q -> q.hideLists = false }
-            }
-        }
-        if (query.hideTags) {
-            addChip(activity.getString(R.string.filter_chip_hide_tags), ChipStyle.OPTION) {
-                changeQuery { q -> q.hideTags = false }
-            }
-        }
-        if (query.hideCreateDate) {
-            addChip(activity.getString(R.string.filter_chip_hide_create_date), ChipStyle.OPTION) {
-                changeQuery { q -> q.hideCreateDate = false }
             }
         }
         if (query.createIsThreshold) {

@@ -139,8 +139,7 @@ fun addHeaderLines(
     visibleTasks: List<Task>,
     sorts: List<String>,
     no_header: String,
-    createIsThreshold: Boolean,
-    moduleName: String?
+    createIsThreshold: Boolean
 ): List<VisibleLine> {
     var firstGroupSortIndex = 0
     if (sorts.isNotEmpty() && (sorts[0].contains("completed") || sorts[0].contains("future"))) {
@@ -157,14 +156,9 @@ fun addHeaderLines(
     val result = ArrayList<VisibleLine>()
     var count = 0
     var headerIndex = -1
-    val luaGrouping = moduleName != null && Interpreter.hasOnGroupCallback(moduleName)
     for (item in visibleTasks) {
         val t = item
-        val newHeader = if (moduleName != null && luaGrouping) {
-            Interpreter.onGroupCallback(moduleName, t)
-        } else {
-            null
-        } ?: t.getHeader(firstSort, no_header, createIsThreshold)
+        val newHeader = t.getHeader(firstSort, no_header, createIsThreshold)
         if (header != newHeader) {
             // Close the previous group: headers are immutable, so insert the final
             // "title (count)" value before starting the next group.
@@ -200,7 +194,7 @@ fun addHeaderLines(
 fun addHeaderLines(visibleTasks: List<Task>, filter: Query, no_header: String): List<VisibleLine> {
     val sorts = filter.getSort(TodoApplication.config.defaultSorts)
     return addHeaderLines(
-        visibleTasks, sorts, no_header, filter.createIsThreshold, filter.luaModule
+        visibleTasks, sorts, no_header, filter.createIsThreshold
     )
 }
 

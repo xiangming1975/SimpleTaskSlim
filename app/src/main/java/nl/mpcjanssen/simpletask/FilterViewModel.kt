@@ -70,18 +70,12 @@ class FilterViewModel : ViewModel() {
     fun updateOther(
         hideCompleted: Boolean,
         hideFuture: Boolean,
-        hideLists: Boolean,
-        hideTags: Boolean,
-        hideCreateDate: Boolean,
         hideHidden: Boolean,
         createIsThreshold: Boolean
     ) {
         if (!initialized) return
         query.hideCompleted = hideCompleted
         query.hideFuture = hideFuture
-        query.hideLists = hideLists
-        query.hideTags = hideTags
-        query.hideCreateDate = hideCreateDate
         query.hideHidden = hideHidden
         query.createIsThreshold = createIsThreshold
     }
@@ -89,12 +83,5 @@ class FilterViewModel : ViewModel() {
     fun updateSorts(selected: List<String>) {
         if (!initialized) return
         query.setSort(ArrayList(selected))
-    }
-
-    fun updateScript(useScript: Boolean, script: String?, testTask: String?) {
-        if (!initialized) return
-        query.useScript = useScript
-        query.script = script
-        query.scriptTestTask = testTask
     }
 }

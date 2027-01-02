@@ -22,12 +22,7 @@
         android:orderInCategory="100"
         android:title="Intents"
         app:showAsAction="never" />
-    <item
-        android:id="@+id/menu_script"
-        android:orderInCategory="100"
-        android:title="Scripting"
-        app:showAsAction="never" />
-    <item
+<item
         android:id="@+id/menu_myn"
         android:orderInCategory="100"
         android:title="Tutorial: MYN"

@@ -5,6 +5,9 @@
         android:fragment="nl.mpcjanssen.simpletask.Preferences$AppearancePrefFragment"
         android:title="@string/preference_appearance" />
     <header
+        android:fragment="nl.mpcjanssen.simpletask.Preferences$TaskColorsPrefFragment"
+        android:title="@string/task_colors_pref_title" />
+    <header
         android:fragment="nl.mpcjanssen.simpletask.Preferences$InterfacePrefFragment"
         android:title="@string/todotxt_ui_settings_header" />
     <header

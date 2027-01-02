@@ -366,11 +366,6 @@ class Simpletask : ThemedNoActionBarActivity() {
         }
     }
 
-    private fun openLuaConfig() {
-        val i = Intent(this, ScriptConfigScreen::class.java)
-        startActivity(i)
-    }
-
     private fun showHelp() {
         val i = Intent(this, HelpScreen::class.java)
         startActivity(i)
@@ -389,9 +384,7 @@ class Simpletask : ThemedNoActionBarActivity() {
     private fun selectedTasksAsString(): String {
         val result = ArrayList<String>()
         TodoApplication.todoList.selectedTasks.forEach { task ->
-            val luaTxt =
-                Interpreter.onDisplayCallback(TodoApplication.config.mainQuery.luaModule, task)
-            result.add(luaTxt ?: task.inFileFormat(TodoApplication.config.useUUIDs))
+            result.add(task.inFileFormat(TodoApplication.config.useUUIDs))
         }
 
         return join(result, "\n")
@@ -418,8 +411,9 @@ class Simpletask : ThemedNoActionBarActivity() {
                     }
                 }
 
-                val newQuery = Query(currentIntent, "mainui")
+                val newQuery = Query(currentIntent)
                 TodoApplication.config.mainQuery = newQuery
+                TodoApplication.config.showCompletedTasks = !newQuery.hideCompleted
                 // Query is saved clear action from intent
                 currentIntent.action = ""
                 newQuery
@@ -595,12 +589,9 @@ class Simpletask : ThemedNoActionBarActivity() {
                 }
 
                 inflater.inflate(R.menu.main, menu)
-                if (!resources.getBoolean(R.bool.has_lua)) {
-                    menu.findItem(R.id.open_lua)?.isVisible = false
-                }
                 menu.findItem(R.id.show_completed_tasks)?.apply {
                     isCheckable = true
-                    isChecked = TodoApplication.config.showCompletedTasks
+                    isChecked = !TodoApplication.config.mainQuery.hideCompleted
                 }
 
                 populateSearch(menu)
@@ -873,13 +864,12 @@ class Simpletask : ThemedNoActionBarActivity() {
             }
 
             R.id.help -> showHelp()
-            R.id.open_lua -> if (resources.getBoolean(R.bool.has_lua)) openLuaConfig()
             R.id.sync -> {
                 broadcastFileSync()
             }
 
             R.id.show_completed_tasks -> {
-                viewModel.setShowCompleted(!TodoApplication.config.showCompletedTasks)
+                viewModel.setShowCompleted(TodoApplication.config.mainQuery.hideCompleted)
                 invalidateOptionsMenu()
                 uiHandler.forEvent(Event.FILTER_CHANGED)
             }
@@ -951,9 +941,7 @@ class Simpletask : ThemedNoActionBarActivity() {
         if (checkedTasks.size == 1) {
             // Set the task as title
             val task = checkedTasks[0]
-            val luaTxt =
-                Interpreter.onDisplayCallback(TodoApplication.config.mainQuery.luaModule, task)
-            calendarTitle = luaTxt ?: task.text
+            calendarTitle = task.text
         } else {
             // Set the tasks as description
             calendarDescription = selectedTasksAsString()

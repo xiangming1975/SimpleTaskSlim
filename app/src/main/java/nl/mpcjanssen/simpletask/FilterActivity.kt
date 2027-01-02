@@ -39,9 +39,7 @@ class FilterActivity : ThemedNoActionBarActivity() {
     private var pagerAdapter: FilterPagerAdapter? = null
     private var tabLayoutMediator: TabLayoutMediator? = null
     private var pageChangeCallback: ViewPager2.OnPageChangeCallback? = null
-    private var scriptFragment: FilterScriptFragment? = null
     private lateinit var filterViewModel: FilterViewModel
-    private lateinit var environment: String
     private var m_page = 0
 
     public override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,16 +55,8 @@ class FilterActivity : ThemedNoActionBarActivity() {
         supportActionBar?.setHomeAsUpIndicator(R.drawable.ic_close_white_24dp)
 
         val intent = intent
-        environment = if (intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE) {
+        if (intent.action == AppWidgetManager.ACTION_APPWIDGET_CONFIGURE) {
             asWidgetConfigure = true
-            val id = if (intent.hasExtra(Constants.EXTRA_WIDGET_ID)) {
-                intent.getIntExtra(Constants.EXTRA_WIDGET_ID, 0)
-            } else {
-                intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
-            }
-            "widget$id"
-        } else {
-            "mainui"
         }
 
         val context = applicationContext
@@ -78,19 +68,19 @@ class FilterActivity : ThemedNoActionBarActivity() {
             } else if (asWidgetConfigure) {
                 setTitle(R.string.create_widget)
             }
-            mFilter = Query(intent, luaModule = environment)
+            mFilter = Query(intent)
         } else if (!asWidgetConfigure) {
-            mFilter = Query(intent, luaModule = environment)
+            mFilter = Query(intent)
         } else if (intent.getBooleanExtra(Constants.EXTRA_WIDGET_RECONFIGURE, false)) {
             asWidgetReConfigure = true
             asWidgetConfigure = false
             setTitle(R.string.config_widget)
             val prefsName = intent.getIntExtra(Constants.EXTRA_WIDGET_ID, -1).toString()
             val preferences = context.getSharedPreferences(prefsName, MODE_PRIVATE)
-            mFilter = Query(preferences, luaModule = environment)
+            mFilter = Query(preferences)
         } else {
             setTitle(R.string.create_widget)
-            mFilter = Query(prefs, luaModule = environment)
+            mFilter = Query(prefs)
         }
 
         filterViewModel = ViewModelProvider(this)[FilterViewModel::class.java]
@@ -109,7 +99,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
                 add(PRIO_TAB)
                 add(OTHER_TAB)
                 add(SORT_TAB)
-                if (resources.getBoolean(R.bool.has_lua)) add(SCRIPT_TAB)
             }
             filterViewModel.initialize(
                 mFilter, initialContexts, initialProjects, initialPriorities, initialSorts, tabs
@@ -162,7 +151,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
             PRIO_TAB -> getString(R.string.filter_tab_header_prio)
             OTHER_TAB -> getString(R.string.filter_tab_header_other)
             SORT_TAB -> getString(R.string.filter_tab_header_sort)
-            SCRIPT_TAB -> getString(R.string.filter_tab_header_script)
             else -> type
         }
     }
@@ -171,9 +159,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
         // Inflate the menu; this adds items to the action bar if it is present.
         val inflater = menuInflater
         inflater.inflate(R.menu.filter, menu)
-        if (!resources.getBoolean(R.bool.has_lua)) {
-            menu.findItem(R.id.menu_filter_load_script)?.isVisible = false
-        }
         m_menu = menu
         return true
     }
@@ -199,9 +184,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
 
             R.id.menu_filter_saved -> showSavedFiltersDialog()
             R.id.menu_filter_save -> saveCurrentFilter()
-            R.id.menu_filter_load_script -> openScript { contents ->
-                runOnMainThread(Runnable { setScript(contents) })
-            }
         }
         return true
     }
@@ -241,7 +223,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
     }
 
     private fun rebuildPager() {
-        scriptFragment = null
         tabLayoutMediator?.detach()
         pagerAdapter = FilterPagerAdapter()
         pager?.adapter = pagerAdapter
@@ -255,7 +236,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
     }
 
     private fun saveCurrentFilter() {
-        updateFilterFromFragments()
         val alert = AlertDialog.Builder(this)
         alert.setTitle(R.string.save_filter)
         alert.setMessage(R.string.save_filter_message)
@@ -275,31 +255,9 @@ class FilterActivity : ThemedNoActionBarActivity() {
         alert.show()
     }
 
-    private fun openScript(file_read: (String) -> Unit) {
-        val dialog = FileDialog()
-        dialog.addFileListener(object : FileDialog.FileSelectedListener {
-            override fun fileSelected(file: File) {
-                Thread(Runnable {
-                    try {
-                        FileStore.readFile(file, file_read)
-                    } catch (e: IOException) {
-                        showToastShort(this@FilterActivity, "Failed to load script.")
-                        e.printStackTrace()
-                    }
-                }).start()
-            }
-        })
-        // val startFolder = TodoApplication.config.todoFile.parentFile ?: File("/"
-        val startFolder =
-            TodoApplication.config.todoFile.parentFile ?: Environment.getExternalStorageDirectory()
-        dialog.createFileDialog(this@FilterActivity, FileStore, startFolder, txtOnly = false)
-    }
-
     private fun createFilterIntent(): Intent {
         val target = Intent(this, Simpletask::class.java)
         target.action = Constants.INTENT_START_FILTER
-
-        updateFilterFromFragments()
 
         mFilter.saveInIntentTrusted(target)
         target.putExtra("name", mFilter.proposedName)
@@ -307,24 +265,7 @@ class FilterActivity : ThemedNoActionBarActivity() {
         return target
     }
 
-    private fun updateFilterFromFragments() {
-        // Fragments write their state into FilterViewModel as the user edits.
-        // Only the script fragment needs a final sync because its text fields are free-form.
-        scriptFragment?.let { scrf ->
-            filterViewModel.updateScript(scrf.useScript, scrf.script, scrf.testTask)
-        }
-    }
-
-    private fun setScript(script: String?) {
-        if (script == null) return
-        val current = filterViewModel.query
-        filterViewModel.updateScript(current.useScript, script, current.scriptTestTask)
-        scriptFragment?.script = script
-    }
-
     private fun updateWidget() {
-        updateFilterFromFragments()
-
         val widgetId = intent.getIntExtra(Constants.EXTRA_WIDGET_ID, 0)
         Log.i(TAG, "Saving settings for widget $widgetId")
         val preferences = applicationContext.getSharedPreferences("" + widgetId, MODE_PRIVATE)
@@ -336,8 +277,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
     private fun createWidget(name: String) {
         val intent = intent
         val extras = intent.extras
-
-        updateFilterFromFragments()
 
         if (extras != null) {
             val mAppWidgetId: Int
@@ -375,7 +314,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
 
         alert.setTitle("Create widget")
         alert.setMessage("Widget title")
-        updateFilterFromFragments()
         val name: String = mFilter.proposedName
 
         // Set an EditText view to get user input
@@ -445,9 +383,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
                     arguments = Bundle().apply {
                         putBoolean(Query.INTENT_HIDE_COMPLETED_FILTER, query.hideCompleted)
                         putBoolean(Query.INTENT_HIDE_FUTURE_FILTER, query.hideFuture)
-                        putBoolean(Query.INTENT_HIDE_LISTS_FILTER, query.hideLists)
-                        putBoolean(Query.INTENT_HIDE_TAGS_FILTER, query.hideTags)
-                        putBoolean(Query.INTENT_HIDE_CREATE_DATE_FILTER, query.hideCreateDate)
                         putBoolean(Query.INTENT_HIDE_HIDDEN_FILTER, query.hideHidden)
                         putBoolean(Query.INTENT_CREATE_AS_THRESHOLD, query.createIsThreshold)
                         putString(TAB_TYPE, OTHER_TAB)
@@ -457,17 +392,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
                     arguments = Bundle().apply {
                         putStringArrayList(FILTER_ITEMS, vm.sorts)
                         putString(TAB_TYPE, SORT_TAB)
-                    }
-                }
-                SCRIPT_TAB -> FilterScriptFragment().also { scriptTab ->
-                    scriptFragment = scriptTab
-                }.apply {
-                    arguments = Bundle().apply {
-                        putString(Query.INTENT_LUA_MODULE, environment)
-                        putBoolean(Query.INTENT_USE_SCRIPT_FILTER, query.useScript)
-                        putString(Query.INTENT_SCRIPT_FILTER, query.script)
-                        putString(Query.INTENT_SCRIPT_TEST_TASK_FILTER, query.scriptTestTask)
-                        putString(TAB_TYPE, SCRIPT_TAB)
                     }
                 }
                 else -> Fragment()
@@ -483,7 +407,6 @@ class FilterActivity : ThemedNoActionBarActivity() {
         const val PRIO_TAB = "prio"
         const val OTHER_TAB = "other"
         const val SORT_TAB = "sort"
-        const val SCRIPT_TAB = "script"
 
         // Constants for saving state
         const val FILTER_ITEMS = "items"

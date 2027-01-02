@@ -8,7 +8,6 @@
     <string name="save_task">タスクを保存</string>
     <string name="update_task_failed">タスクを更新できませんでした</string>
     <string name="sort">並べ替え</string>
-    <string name="script">スクリプト</string>
     <string name="filter">フィルター</string>
     <string name="main_no_items">表示するタスクはありません。</string>
     <string name="set_preferences">設定</string>
@@ -286,14 +285,6 @@
     <string name="date">日付</string>
     <string name="experimental_title">実験的</string>
     <string name="experimental_summary">実験的な機能を有効にします</string>
-    <string name="lua_error">Lua エラー</string>
-    <string name="lua_config_screen">Lua の構成</string>
-    <string name="lua_run">実行</string>
-    <string name="lua_config_import_export">Lua 構成のインポート/エクスポート</string>
-    <string name="lua_config_export">保存とエクスポート</string>
-    <string name="lua_config_import">インポート</string>
-    <string name="lua_config_share">共有</string>
-    <string name="lua_open_config">Lua の設定</string>
     <string name="unComplete">完了を取り消す</string>
     <string name="tasktexthint">+ヘクトール と +パリ の問題を @議論 @Troy 
 \n+ヘクトール に、ぐずぐずしないよう伝える @Troy 
@@ -308,21 +299,11 @@
     <string name="filter_tab_header_prio">優先</string>
     <string name="filter_tab_header_other">その他</string>
     <string name="filter_tab_header_sort">ソート</string>
-    <string name="filter_tab_header_script">スクリプト</string>
-    <string name="script_tab_script_from_file">ファイルからスクリプト</string>
-    <string name="script_tab_use_script">スクリプトを使用</string>
-    <string name="script_tab_test">テスト</string>
-    <string name="script_tab_test_task">タスクのテスト</string>
-    <string name="script_tab_script">スクリプト</string>
-    <string name="script_tab_true_task_shown">表示</string>
-    <string name="script_tab_false_task_not_shown">非表示</string>
     <string name="action_pop_up_call">電話:</string>
     <string name="action_pop_up_sms">SMS:</string>
     <string name="quick_filter_tag_header_inverted">反転</string>
     <string name="saved_filters_exported">フィルターをエクスポートしました</string>
-    <string name="toast_lua_config_imported">Lua 設定をインポートしました</string>
     <string name="saved_filters_imported">フィルターをインポートしました</string>
-    <string name="by_lua">Lua スクリプト</string>
     <string name="use_uuid_title">各タスクに UUID を割り当てる</string>
     <string name="nav_drawer_hint">保存ボタンを使用して
 \n現在のフィルターを保存</string>

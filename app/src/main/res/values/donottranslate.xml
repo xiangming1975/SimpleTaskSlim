@@ -39,7 +39,6 @@ You should have received a copy of the GNU General Public License along with Tod
         <item>@string/by_due_date</item>
         <item>@string/by_threshold_date</item>
         <item>@string/by_completion_date</item>
-        <item>@string/by_lua</item>
     </string-array>
 
     <!-- Will be prepended with "+!" or "-!" depending on direction -->
@@ -55,7 +54,6 @@ You should have received a copy of the GNU General Public License along with Tod
         <item>by_due_date</item>
         <item>by_threshold_date</item>
         <item>by_completion_date</item>
-        <item>by_lua</item>
     </string-array>
 
     <!-- Available options for deferring -->
@@ -169,7 +167,6 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="datebar_relative_size" translatable="false">datebar_delta_sp</string>
     <string name="latest_changelog_shown" translatable="false">latest_changelog_shown</string>
     <string name="right_drawer_demonstrated" translatable="false">right_drawer_demonstrated</string>
-    <string name="lua_config" translatable="false">lua_config</string>
     <string name="ui_show_calendarview" translatable="false">ui_show_calendarview</string>
     <string name="ui_last_scroll_position" translatable="false">ui_last_scroll_position</string>
     <string name="ui_last_scroll_offset" translatable="false">ui_last_scroll_offset</string>
@@ -179,4 +176,7 @@ You should have received a copy of the GNU General Public License along with Tod
     <string name="query_store" translatable="false">query_store</string>
     <string name="idle_before_save" translatable="false">idle_before_save</string>
     <string name="show_completed_tasks_key" translatable="false">show_completed_tasks</string>
+    <string name="show_lists_pref_key" translatable="false">show_lists</string>
+    <string name="show_tags_pref_key" translatable="false">show_tags</string>
+    <string name="show_create_date_pref_key" translatable="false">show_create_date</string>
 </resources>

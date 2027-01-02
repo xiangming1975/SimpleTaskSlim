@@ -9,10 +9,8 @@ class MultiComparator(
     sorts: ArrayList<String>,
     today: String,
     caseSensitve: Boolean,
-    createIsThreshold: Boolean,
-    moduleName: String? = null
+    createIsThreshold: Boolean
 ) {
-    // val luaCache: MutableMap<Task, String> = HashMap<Task, String>();
     var comparator: Comparator<Task> = compareBy { null }
     var fileOrder = true
 
@@ -75,17 +73,6 @@ class MultiComparator(
                 }
 
                 "by_completion_date" -> comp = { it.completionDate ?: lastDate }
-                "by_lua" -> {
-                    if (moduleName == null || !Interpreter.hasOnSortCallback(moduleName)) {
-                        continue@label
-                    }
-                    comp = {
-                        Interpreter.onSortCallback(moduleName, it)
-                        // luaCache[it] ?: Interpreter.onSortCallback(moduleName, it).also { str ->
-                        //     luaCache[it] = str
-                        // }
-                    }
-                }
 
                 else -> {
                     Log.w("MultiComparator", "Unknown sort: $sort")
